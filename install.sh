@@ -216,16 +216,38 @@ copy_if_absent() { # src dst
 copy_if_absent "$DATA_DIR/config/default-config.json" "$CONF_DIR/config.json"
 copy_if_absent "$DATA_DIR/themes/catppuccin-mocha.json" "$STATE_DIR/scheme.json"
 for f in "$DATA_DIR"/hypr/*.conf; do
+    # hyprland-default.conf is the base-session starter — it belongs in
+    # ~/.config/hypr/hyprland.conf, not in Aether's own hypr dir.
+    [[ "$(basename "$f")" == "hyprland-default.conf" ]] && continue
     copy_if_absent "$f" "$CONF_DIR/hypr/$(basename "$f")"
 done
 run mkdir -p "$HOME/Pictures/Screenshots" "$HOME/Videos/Recordings"
 run chmod 700 "$HOME/Pictures/Screenshots" "$HOME/Videos/Recordings"
 
 # ------------------------------------------------------- hyprland integration --
+# Find an installed terminal emulator (the starter config needs one to be useful).
+ensure_terminal() {
+    AETHER_TERMINAL=""
+    local t
+    for t in kitty alacritty foot wezterm konsole ghostty; do
+        if command -v "$t" >/dev/null 2>&1; then AETHER_TERMINAL="$t"; break; fi
+    done
+    if [[ -z "$AETHER_TERMINAL" ]]; then
+        warn "No terminal emulator detected — the starter config needs one to open a shell."
+        if confirm "Install kitty (Hyprland's default terminal)?"; then
+            run sudo pacman -S --needed --noconfirm kitty
+            AETHER_TERMINAL="kitty"
+        else
+            AETHER_TERMINAL="kitty"
+            warn "Keeping \$terminal = kitty in the config — set it to your terminal of choice."
+        fi
+    fi
+}
+
 MARK_BEGIN="# >>> aether (managed block, do not edit) >>>"
 MARK_END="# <<< aether <<<"
 if [[ -f "$HYPR_CONF" ]]; then
-    if grep -qF "$MARK_BEGIN" "$HYPR_CONF"; then
+    if grep -qF "$MARK_BEGIN" "$HYPR_CONF" || grep -qF "aether/hypr/aether.conf" "$HYPR_CONF"; then
         ok "hyprland.conf already sources Aether."
     elif confirm "Add ONE marker-wrapped 'source' line to $HYPR_CONF? (a timestamped backup is made)"; then
         run cp "$HYPR_CONF" "$HYPR_CONF.bak.aether-$TS"
@@ -240,8 +262,25 @@ if [[ -f "$HYPR_CONF" ]]; then
         warn "Skipped. Add manually:  source = $CONF_DIR/hypr/aether.conf"
     fi
 else
-    warn "No hyprland.conf found at $HYPR_CONF — add this line to yours:"
-    warn "  source = $CONF_DIR/hypr/aether.conf"
+    # No Hyprland config at all — give the user a complete, working starter so
+    # the shell actually comes up after install. This is what makes Aether
+    # work out of the box on a fresh Hyprland install.
+    info "No hyprland.conf found at $HYPR_CONF."
+    if confirm "Install Aether's starter Hyprland config so you get a working session that autostarts the shell?"; then
+        ensure_terminal
+        run mkdir -p "$(dirname "$HYPR_CONF")"
+        if [[ $DRY_RUN -eq 0 ]]; then
+            install -m 644 "$DATA_DIR/hypr/hyprland-default.conf" "$HYPR_CONF"
+            [[ "$AETHER_TERMINAL" != "kitty" ]] && \
+                sed -i "s#^\$terminal = kitty#\$terminal = $AETHER_TERMINAL#" "$HYPR_CONF"
+        else
+            run echo "write starter config to $HYPR_CONF (terminal: ${AETHER_TERMINAL:-kitty})"
+        fi
+        ok "Wrote $HYPR_CONF (terminal: ${AETHER_TERMINAL:-kitty}). It's yours — edit freely."
+    else
+        warn "Skipped. Aether won't autostart until your hyprland.conf contains:"
+        warn "  source = $CONF_DIR/hypr/aether.conf"
+    fi
 fi
 
 # ------------------------------------------------------------------- services --

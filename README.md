@@ -72,9 +72,14 @@ The installer will:
 4. Install the `aether` CLI to `~/.local/bin`.
 5. Write a default config to `~/.config/aether/` **only if none exists** (existing
    files are backed up, never overwritten).
-6. Offer to add **one line** to your `hyprland.conf`:
-   `source = ~/.config/aether/hypr/aether.conf` — that's the entire footprint in
-   your config, and it's wrapped in markers so `aether uninstall` removes it cleanly.
+6. Wire up Hyprland:
+   - If you **already have** a `hyprland.conf`, it offers to add **one line** —
+     `source = ~/.config/aether/hypr/aether.conf` — wrapped in markers so
+     `aether uninstall` removes it cleanly. That's the entire footprint.
+   - If you have **no** `hyprland.conf` (fresh Hyprland install), it offers to
+     drop in a complete **starter config** that gives you a working session
+     (sensible keybinds, a terminal on `Super+Q`, monitor/input defaults) and
+     autostarts the shell. Edit it freely afterwards — it's yours.
 
 Useful flags: `--dry-run` (show what would happen), `--no-aur` (skip AUR, print
 manual instructions), `--ref <tag|commit>` (pin an exact version).
