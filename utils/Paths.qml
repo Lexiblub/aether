@@ -1,0 +1,25 @@
+pragma Singleton
+import Quickshell
+import QtQuick
+
+Singleton {
+    readonly property string home: Quickshell.env("HOME")
+    readonly property string config: `${Quickshell.env("XDG_CONFIG_HOME") || `${home}/.config`}/aether`
+    readonly property string state: `${Quickshell.env("XDG_STATE_HOME") || `${home}/.local/state`}/aether`
+    readonly property string cache: `${Quickshell.env("XDG_CACHE_HOME") || `${home}/.cache`}/aether`
+    readonly property string data: `${Quickshell.env("XDG_DATA_HOME") || `${home}/.local/share`}/aether`
+    readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") || `/run/user/${Quickshell.env("UID")}`
+
+    readonly property string scripts: `${data}/scripts`
+    readonly property string themes: `${data}/themes`
+    readonly property string schemeFile: `${state}/scheme.json`
+    readonly property string wallpaperStateFile: `${state}/wallpaper`
+
+    function expandHome(path: string): string {
+        return path.startsWith("~") ? home + path.slice(1) : path;
+    }
+
+    function shortenHome(path: string): string {
+        return path.startsWith(home) ? "~" + path.slice(home.length) : path;
+    }
+}

@@ -1,0 +1,3 @@
+singleton Paths 1.0 Paths.qml
+singleton Icons 1.0 Icons.qml
+Fuzzy 1.0 Fuzzy.js

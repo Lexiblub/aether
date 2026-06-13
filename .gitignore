@@ -1,0 +1,13 @@
+# Editor / OS noise
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# QML tooling cache
+.qmlls.ini
+.cache/
+
+# Local experiments
+/local/

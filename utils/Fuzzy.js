@@ -1,0 +1,54 @@
+// Lightweight fzf-style fuzzy matcher.
+// score(): higher is better, -1 means no match.
+.pragma library
+
+function score(needle, haystack) {
+    if (!needle)
+        return 0;
+    const n = needle.toLowerCase();
+    const h = haystack.toLowerCase();
+
+    // Exact / prefix / substring fast paths
+    if (h === n) return 1000;
+    if (h.startsWith(n)) return 900 - h.length;
+    const sub = h.indexOf(n);
+    if (sub >= 0) return 700 - sub - h.length * 0.1;
+
+    // Subsequence walk with adjacency + word-boundary bonuses
+    let s = 0, hi = 0, prev = -2;
+    for (let ni = 0; ni < n.length; ni++) {
+        const ch = n[ni];
+        let found = -1;
+        while (hi < h.length) {
+            if (h[hi] === ch) { found = hi; break; }
+            hi++;
+        }
+        if (found < 0)
+            return -1;
+        s += 10;
+        if (found === prev + 1) s += 15;                       // consecutive
+        if (found === 0 || " -_./".includes(h[found - 1])) s += 20; // word start
+        prev = found;
+        hi = found + 1;
+    }
+    return s - h.length * 0.5;
+}
+
+// items: array, key: function(item) -> array of strings to match against
+function filter(needle, items, keysOf, limit) {
+    if (!needle)
+        return items.slice(0, limit);
+    const scored = [];
+    for (const item of items) {
+        let best = -1;
+        for (const k of keysOf(item)) {
+            if (!k) continue;
+            const sc = score(needle, k);
+            if (sc > best) best = sc;
+        }
+        if (best >= 0)
+            scored.push({ item, best });
+    }
+    scored.sort((a, b) => b.best - a.best);
+    return scored.slice(0, limit).map(e => e.item);
+}

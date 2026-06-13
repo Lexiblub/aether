@@ -1,0 +1,27 @@
+import QtQuick
+import QtQuick.Controls
+import qs.config
+
+TextField {
+    id: root
+
+    color: Theme.onSurface
+    placeholderTextColor: Theme.onSurfaceVariant
+    font.family: Appearance.font.family
+    font.pixelSize: Appearance.font.normal
+    leftPadding: Appearance.padding.large
+    rightPadding: Appearance.padding.large
+    topPadding: Appearance.padding.normal
+    bottomPadding: Appearance.padding.normal
+
+    background: Rectangle {
+        radius: Appearance.rounding.normal
+        color: Theme.surfaceContainerHigh
+        border.width: root.activeFocus ? 2 : 0
+        border.color: Theme.primary
+
+        Behavior on border.width {
+            NumberAnimation { duration: Appearance.anim.fast }
+        }
+    }
+}

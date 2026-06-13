@@ -1,0 +1,74 @@
+# Maintainer: Lexiblub
+pkgname=aether-shell-git
+_pkgname=aether
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="A fluid, secure, endlessly customizable desktop shell for Hyprland"
+arch=('any')
+url="https://github.com/Lexiblub/aether"
+license=('MIT')
+depends=(
+    'quickshell-git'
+    'hyprland'
+    'pipewire'
+    'wireplumber'
+    'networkmanager'
+    'upower'
+    'power-profiles-daemon'
+    'bluez'
+    'bluez-utils'
+    'brightnessctl'
+    'grim'
+    'slurp'
+    'wl-clipboard'
+    'cliphist'
+    'hyprpicker'
+    'wf-recorder'
+    'hypridle'
+    'libsecret'
+    'libnotify'
+    'jq'
+    'curl'
+)
+optdepends=(
+    'matugen-bin: dynamic Material You color schemes from wallpaper'
+    'ttf-material-symbols-variable-git: icon font (strongly recommended)'
+    'inter-font: default interface font'
+    'ttf-jetbrains-mono-nerd: default monospace font'
+    'ollama: local AI assistant'
+)
+makedepends=('git')
+provides=('aether-shell')
+conflicts=('aether-shell')
+source=("git+https://github.com/Lexiblub/aether.git")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd "$srcdir/$_pkgname"
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+package() {
+    cd "$srcdir/$_pkgname"
+
+    # Shell sources -> /usr/share/aether
+    install -dm755 "$pkgdir/usr/share/$_pkgname"
+    cp -r config modules services widgets utils themes data hypr scripts shell.qml \
+        "$pkgdir/usr/share/$_pkgname/"
+
+    # CLI
+    install -Dm755 bin/aether "$pkgdir/usr/bin/aether"
+
+    # Docs & license
+    install -Dm644 README.md "$pkgdir/usr/share/doc/$_pkgname/README.md"
+    install -Dm644 SECURITY.md "$pkgdir/usr/share/doc/$_pkgname/SECURITY.md"
+    install -Dm644 docs/CONFIGURING.md "$pkgdir/usr/share/doc/$_pkgname/CONFIGURING.md"
+    install -Dm644 docs/KEYBINDS.md "$pkgdir/usr/share/doc/$_pkgname/KEYBINDS.md"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+# Note: the AUR package installs system-wide. To use it, link the shell into
+# your Quickshell config dir and copy the integration files:
+#   ln -sfn /usr/share/aether ~/.config/quickshell/aether
+# Most users will prefer install.sh from the repo, which sets up the per-user
+# config, systemd clipboard service, and Hyprland integration automatically.

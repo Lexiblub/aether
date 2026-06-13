@@ -1,0 +1,24 @@
+[Unit]
+Description=Aether clipboard history watcher (sensitive-data filtering)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=%h/.local/share/aether/scripts/clipboard-watch.sh
+Restart=on-failure
+RestartSec=2
+# Hardening — this service needs only the wayland socket and ~/.cache/cliphist
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.cache
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+[Install]
+WantedBy=graphical-session.target

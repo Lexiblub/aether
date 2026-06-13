@@ -1,0 +1,74 @@
+{
+  "appearance": {
+    "scheme": "catppuccin-mocha",
+    "darkMode": true,
+    "rounding": 1.0,
+    "spacing": 1.0,
+    "fontScale": 1.0,
+    "animationSpeed": 1.0,
+    "panelOpacity": 0.85,
+    "fontFamily": "Inter",
+    "monoFontFamily": "JetBrainsMono Nerd Font"
+  },
+  "bar": {
+    "position": "left",
+    "floating": false,
+    "size": 44,
+    "showWorkspaces": true,
+    "workspaceCount": 5,
+    "showActiveWindow": true,
+    "showMedia": true,
+    "showTray": true,
+    "showClock": true,
+    "clock24h": true,
+    "showStatusIcons": true,
+    "showBattery": true
+  },
+  "launcher": {
+    "maxResults": 8,
+    "showActions": true,
+    "width": 560
+  },
+  "notifs": {
+    "popupTimeout": 5000,
+    "actionOnClick": true,
+    "maxVisible": 4
+  },
+  "osd": {
+    "timeout": 1500
+  },
+  "wallpaper": {
+    "directory": "~/Pictures/Wallpapers"
+  },
+  "weather": {
+    "enabled": false,
+    "locationName": "",
+    "latitude": "",
+    "longitude": "",
+    "fahrenheit": false
+  },
+  "ai": {
+    "enabled": false,
+    "provider": "ollama",
+    "ollamaUrl": "http://127.0.0.1:11434",
+    "ollamaModel": "llama3.2",
+    "anthropicModel": "claude-opus-4-8",
+    "openaiModel": "gpt-4o-mini",
+    "systemPrompt": "You are a concise, helpful desktop assistant. Prefer short answers."
+  },
+  "clipboard": {
+    "maxItems": 200
+  },
+  "lock": {
+    "showClock": true,
+    "blurWallpaper": true
+  },
+  "session": {
+    "confirmActions": true,
+    "logoutCommand": "hyprctl dispatch exit"
+  },
+  "security": {
+    "captureNotifications": true,
+    "lockBeforeSuspend": true
+  }
+}

@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# aether — CLI for the Aether shell. Thin wrapper over Quickshell IPC.
+set -euo pipefail
+
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/aether"
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/aether"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/aether"
+
+ipc() { qs -c aether ipc call "$@"; }
+
+running() { qs -c aether ipc call ping ping >/dev/null 2>&1; }
+
+ensure_running() {
+    if ! running; then
+        echo ":: Shell not running — starting it..."
+        (qs -c aether >/dev/null 2>&1 &)
+        for _ in $(seq 1 50); do running && return 0; sleep 0.1; done
+        echo "EE Could not reach the shell. Try 'aether doctor'." >&2
+        exit 1
+    fi
+}
+
+usage() {
+    cat <<'EOF'
+aether — a fluid, secure desktop shell for Hyprland
+
+Usage:
+  aether                          start the shell (foreground)
+  aether daemon                   start detached
+  aether toggle <panel>           launcher|controlcenter|session|assistant|capture|settings
+  aether lock                     lock the session (PAM)
+  aether wallpaper <path> | -r    set wallpaper (+ dynamic colors); -r = random
+  aether scheme <name>            preset name, or 'dynamic' for Material You
+  aether shot [region|window|screen]   screenshot (default: region)
+  aether record [toggle|start|stop]    screen recording (default: toggle)
+  aether pick                     color picker (copies hex to clipboard)
+  aether settings                 open the settings app
+  aether emoji | clip             open launcher in emoji / clipboard mode
+  aether dnd                      toggle do-not-disturb
+  aether doctor                   check dependencies and permissions
+  aether update                   update to the latest version (shows changelog first)
+  aether uninstall [--purge]      remove Aether
+  aether ipc <target> <fn> [...]  raw IPC passthrough
+EOF
+}
+
+doctor() {
+    local fail=0
+    chk() {
+        if command -v "$1" >/dev/null 2>&1; then printf '  ok    %s\n' "$1"
+        else printf '  MISS  %-18s -> install: %s\n' "$1" "$2"; fail=1; fi
+    }
+    echo ":: Binaries"
+    chk qs            "quickshell-git (AUR)"
+    chk matugen       "matugen-bin (AUR)"
+    chk grim          "pacman -S grim"
+    chk slurp         "pacman -S slurp"
+    chk wl-copy       "pacman -S wl-clipboard"
+    chk cliphist      "pacman -S cliphist"
+    chk hyprpicker    "pacman -S hyprpicker"
+    chk wf-recorder   "pacman -S wf-recorder"
+    chk brightnessctl "pacman -S brightnessctl"
+    chk nmcli         "pacman -S networkmanager"
+    chk bluetoothctl  "pacman -S bluez-utils"
+    chk secret-tool   "pacman -S libsecret"
+    chk jq            "pacman -S jq"
+    chk hypridle      "pacman -S hypridle"
+
+    echo ":: Fonts"
+    if fc-list 2>/dev/null | grep -qi "Material Symbols Rounded"; then printf '  ok    Material Symbols Rounded\n'
+    else printf '  MISS  Material Symbols Rounded -> ttf-material-symbols-variable-git (AUR)\n'; fail=1; fi
+
+    echo ":: Permissions"
+    for d in "$CONF_DIR" "$STATE_DIR"; do
+        [[ -d "$d" ]] || continue
+        local mode; mode=$(stat -c '%a' "$d")
+        if [[ "$mode" == "700" ]]; then printf '  ok    %s is 0700\n' "$d"
+        else printf '  WARN  %s is %s (expected 700) -> chmod 700 "%s"\n' "$d" "$mode" "$d"; fi
+    done
+
+    echo ":: Session"
+    [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && printf '  ok    Hyprland session\n' \
+        || printf '  WARN  not inside a Hyprland session\n'
+    running && printf '  ok    shell responding to IPC\n' || printf '  WARN  shell not running\n'
+
+    [[ $fail -eq 0 ]] && echo ":: All required dependencies present." || exit 1
+}
+
+update() {
+    [[ -d "$DATA_DIR/.git" ]] || { echo "EE $DATA_DIR is not a git checkout." >&2; exit 1; }
+    git -C "$DATA_DIR" fetch origin main
+    local range
+    range="$(git -C "$DATA_DIR" rev-parse --short HEAD)..$(git -C "$DATA_DIR" rev-parse --short origin/main)"
+    if [[ -z "$(git -C "$DATA_DIR" log HEAD..origin/main --oneline)" ]]; then
+        echo ":: Already up to date."; return
+    fi
+    echo ":: Incoming changes ($range):"
+    git -C "$DATA_DIR" log HEAD..origin/main --oneline
+    read -r -p ":: Apply? [y/N] " r
+    [[ "$r" =~ ^[Yy] ]] || { echo ":: Aborted."; return; }
+    git -C "$DATA_DIR" pull --ff-only origin main
+    echo ":: Updated. Restart the shell: pkill -f 'qs -c aether'; aether daemon"
+}
+
+cmd="${1:-}"
+case "$cmd" in
+    "")            exec qs -c aether ;;
+    daemon)        (qs -c aether >/dev/null 2>&1 &); echo ":: started" ;;
+    toggle)        ensure_running; ipc drawers toggle "${2:?panel name required}" ;;
+    lock)          ensure_running; ipc lock lock ;;
+    wallpaper)
+        ensure_running
+        if [[ "${2:-}" == "-r" ]]; then ipc wallpaper random
+        else
+            [[ -f "${2:-}" ]] || { echo "EE not a file: ${2:-<missing>}" >&2; exit 1; }
+            ipc wallpaper set "$(realpath "$2")"
+        fi ;;
+    scheme)        ensure_running; ipc scheme set "${2:?scheme name required}" ;;
+    shot)          exec "$DATA_DIR/scripts/screenshot.sh" "${2:-region}" ;;
+    record)        exec "$DATA_DIR/scripts/record.sh" "${2:-toggle}" ;;
+    pick)          exec "$DATA_DIR/scripts/colorpick.sh" ;;
+    settings)      ensure_running; ipc drawers open settings ;;
+    emoji)         ensure_running; ipc launcher open ":" ;;
+    clip)          ensure_running; ipc launcher open ";" ;;
+    dnd)           ensure_running; ipc notifs toggleDnd ;;
+    doctor)        doctor ;;
+    update)        update ;;
+    uninstall)     shift; exec "$DATA_DIR/uninstall.sh" "$@" ;;
+    ipc)           shift; ipc "$@" ;;
+    help|-h|--help) usage ;;
+    *)             usage; exit 1 ;;
+esac

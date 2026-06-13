@@ -1,0 +1,97 @@
+import Quickshell
+import QtQuick
+import QtQuick.Layouts
+import qs.config
+import qs.widgets
+
+ColumnLayout {
+    spacing: Appearance.padding.large
+
+    SettingsGroup {
+        title: "ABOUT"
+
+        RowLayout {
+            spacing: Appearance.padding.large
+
+            StyledText {
+                text: "✦"
+                color: Theme.primary
+                font.pixelSize: 48
+            }
+
+            ColumnLayout {
+                spacing: 0
+
+                StyledText {
+                    text: "Aether"
+                    font.pixelSize: Appearance.font.larger
+                    font.weight: 700
+                }
+                StyledText {
+                    text: "A fluid, secure, endlessly customizable shell for Hyprland"
+                    color: Theme.onSurfaceVariant
+                    font.pixelSize: Appearance.font.small
+                }
+                StyledText {
+                    text: "v0.1.0 · MIT · github.com/Lexiblub/aether"
+                    color: Theme.outline
+                    font.pixelSize: Appearance.font.small
+                }
+            }
+        }
+
+        component LinkRow: RowLayout {
+            id: linkRow
+
+            property string icon: "link"
+            property string label: ""
+            property string url: ""
+
+            Layout.fillWidth: true
+            spacing: Appearance.padding.normal
+
+            MaterialIcon {
+                text: linkRow.icon
+                font.pixelSize: Appearance.font.large
+                color: Theme.primary
+            }
+            StyledText {
+                Layout.fillWidth: true
+                text: linkRow.label
+            }
+            StyledRect {
+                implicitWidth: openText.implicitWidth + Appearance.padding.large * 2
+                implicitHeight: 30
+                radius: Appearance.rounding.full
+                color: Theme.surfaceContainerHigh
+
+                StyledText {
+                    id: openText
+                    anchors.centerIn: parent
+                    text: "Open"
+                    font.pixelSize: Appearance.font.small
+                    color: Theme.onSurfaceVariant
+                }
+                StateLayer {
+                    onClicked: Qt.openUrlExternally(linkRow.url)
+                }
+            }
+        }
+
+        LinkRow { icon: "code"; label: "Source & issues"; url: "https://github.com/Lexiblub/aether" }
+        LinkRow { icon: "shield"; label: "Security policy / report a vulnerability"; url: "https://github.com/Lexiblub/aether/security/advisories/new" }
+        LinkRow { icon: "menu_book"; label: "Configuration reference"; url: "https://github.com/Lexiblub/aether/blob/main/docs/CONFIGURING.md" }
+    }
+
+    SettingsGroup {
+        title: "CREDITS"
+
+        StyledText {
+            Layout.fillWidth: true
+            wrapMode: Text.Wrap
+            font.pixelSize: Appearance.font.small
+            color: Theme.onSurfaceVariant
+            text: "Built on Quickshell by outfoxxed. Inspired by Caelestia (caelestia-dots) and Ambxst (Axenide). Dynamic colors by matugen. Thank you to all of them — Aether exists because their work is excellent."
+        }
+    }
+}
