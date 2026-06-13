@@ -38,10 +38,12 @@ PACMAN_DEPS=(
     brightnessctl
     grim slurp wl-clipboard cliphist hyprpicker wf-recorder
     hypridle
-    libsecret libnotify
+    libsecret gnome-keyring libnotify
     inter-font ttf-jetbrains-mono-nerd
     qt6-multimedia-ffmpeg
 )
+# Services Aether's features depend on. Installed above; enabled (with consent) below.
+SYSTEM_SERVICES=(NetworkManager bluetooth power-profiles-daemon)
 AUR_DEPS=(
     quickshell-git
     matugen-bin
@@ -113,6 +115,29 @@ confirm "Continue?" || die "Aborted."
 # ------------------------------------------------------------- repo packages --
 info "Installing official-repo dependencies (sudo pacman)..."
 run sudo pacman -S --needed --noconfirm "${PACMAN_DEPS[@]}"
+
+# --------------------------------------------------------------- compositor --
+# Aether is a shell, not a compositor — it needs Hyprland to draw on.
+if ! command -v Hyprland >/dev/null 2>&1; then
+    warn "Hyprland is not installed. Aether runs *inside* Hyprland and cannot start without it."
+    if confirm "Install Hyprland now?"; then
+        run sudo pacman -S --needed --noconfirm hyprland
+    else
+        warn "Skipping. Install Hyprland yourself before launching Aether (pacman -S hyprland)."
+    fi
+fi
+
+# ------------------------------------------------------------------ services --
+# Wi-Fi, Bluetooth and power-profile toggles do nothing unless these run.
+info "Aether's network/bluetooth/power features need these system services:"
+printf '     %s\n' "${SYSTEM_SERVICES[@]}"
+if confirm "Enable and start them now (sudo systemctl enable --now)?"; then
+    for svc in "${SYSTEM_SERVICES[@]}"; do
+        run sudo systemctl enable --now "$svc.service"
+    done
+else
+    warn "Skipped. Enable later with: sudo systemctl enable --now ${SYSTEM_SERVICES[*]}"
+fi
 
 # -------------------------------------------------------------- AUR packages --
 install_aur() {

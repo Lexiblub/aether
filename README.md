@@ -47,6 +47,11 @@ See [SECURITY.md](SECURITY.md) for the full threat model and how to report vulne
 
 ## Installation (Arch Linux)
 
+> **Aether is a shell, not an OS.** You need a working **Arch Linux** install and
+> **Hyprland** that you can already launch. The installer offers to install Hyprland
+> if it's missing and to enable the services features depend on (NetworkManager,
+> Bluetooth, power-profiles-daemon), but it cannot install the base OS for you.
+
 ```sh
 # 1. Download the installer and READ it. Never pipe scripts you haven't read into your shell.
 curl -fsSL https://raw.githubusercontent.com/Lexiblub/aether/main/install.sh -o aether-install.sh
