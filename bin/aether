@@ -198,7 +198,9 @@ doctor() {
 
     echo ":: Laptop"
     local light
-    if compgen -G '/sys/class/power_supply/BAT*' >/dev/null; then ok "battery"; else note "no battery"; fi
+    if [[ "$(busctl --system get-property org.freedesktop.UPower /org/freedesktop/UPower/devices/DisplayDevice \
+        org.freedesktop.UPower.Device IsPresent 2>/dev/null)" == "b true" ]]; then ok "battery"
+    else note "no battery"; fi
     if busctl --system get-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles \
         org.freedesktop.UPower.PowerProfiles ActiveProfile >/dev/null 2>&1; then ok "power profiles"
     else note "no power profiles, so no power saver on battery -> sudo systemctl enable --now power-profiles-daemon"; fi
