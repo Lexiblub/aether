@@ -20,13 +20,26 @@ Singleton {
 
     function rotate(to: string): void {
         orientation = to;
+        apply.tries = 0;
         apply.running = false;
         apply.running = true;
     }
 
     Process {
         id: apply
+        property int tries: 0
         command: [`${Paths.scripts}/rotate.sh`, root.orientation, Config.rotation.output]
+        // Hyprland can be too busy to answer, for example while the laptop wakes up
+        onExited: code => {
+            if (code !== 0 && ++tries < 5)
+                again.restart();
+        }
+    }
+
+    Timer {
+        id: again
+        interval: 2000
+        onTriggered: apply.running = true
     }
 
     Connections {

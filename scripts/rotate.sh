@@ -25,16 +25,21 @@ IFS=$'\t' read -r name now mode position scale <<<"$screen"
 memory="${XDG_RUNTIME_DIR:?}/aether-rotation"
 base="$now"
 if [[ -r "$memory" ]]; then
-    read -r saved_base left_at <"$memory" || true
-    [[ "$now" != "${left_at:-}" ]] || base="$saved_base"
+    read -r saved_base left_at or_at <"$memory" || true
+    [[ "$now" != "${left_at:-}" && "$now" != "${or_at:-}" ]] || base="$saved_base"
 fi
 transform=$(((base + turn) % 4))
 [[ "$transform" != "$now" ]] || exit 0
-echo "$base $transform" >"$memory"
+
+# While Hyprland is busy, for example when the laptop wakes up, it can turn the
+# screen and still not answer in time. So until it says ok, note both positions.
+echo "$base $now $transform" >"$memory"
 
 # Hyprland resets everything that a rule for a screen leaves out, so pass the
 # current mode, position and scale along.
-hyprctl eval "
+answer="$(hyprctl eval "
     hl.monitor({ output = '$name', mode = '$mode', position = '$position', scale = $scale, transform = $transform })
     hl.config({ input = { touchdevice = { transform = $transform }, tablet = { transform = $transform } } })
-" >/dev/null
+" 2>&1)" || true
+[[ "$answer" == ok ]] || { echo "rotate.sh: Hyprland did not confirm: $answer" >&2; exit 1; }
+echo "$base $transform" >"$memory"
