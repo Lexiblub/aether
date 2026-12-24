@@ -6,6 +6,7 @@ set -euo pipefail
 RUNTIME="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
 PIDFILE="$RUNTIME/aether-record.pid"
 METAFILE="$RUNTIME/aether-record.file"
+NOTEFILE="$RUNTIME/aether-record.note"
 DIR="$HOME/Videos/Recordings"
 
 is_recording() { [[ -f "$PIDFILE" ]] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
@@ -25,7 +26,7 @@ start() {
     echo $! > "$PIDFILE"
     echo "$file" > "$METAFILE"
     chmod 600 "$PIDFILE" "$METAFILE"
-    notify-send -a "Aether" -u critical "● Recording started" "Super+Shift+R to stop"
+    notify-send -a "Aether" -u critical -p "● Recording started" "Super+Shift+R to stop" > "$NOTEFILE"
 }
 
 stop() {
@@ -33,9 +34,11 @@ stop() {
     kill -INT "$(cat "$PIDFILE")" 2>/dev/null || true
     sleep 0.5
     local file=""; [[ -f "$METAFILE" ]] && file="$(cat "$METAFILE")"
-    rm -f "$PIDFILE" "$METAFILE"
+    local note=""; [[ -f "$NOTEFILE" ]] && note="$(cat "$NOTEFILE")"
+    rm -f "$PIDFILE" "$METAFILE" "$NOTEFILE"
     [[ -n "$file" && -f "$file" ]] && chmod 600 "$file"
-    notify-send -a "Aether" "Recording saved" "${file:-done}"
+    # It takes the place of "Recording started", which would stay otherwise
+    notify-send -a "Aether" -r "${note:-0}" "Recording saved" "${file:-done}"
 }
 
 case "${1:-toggle}" in
