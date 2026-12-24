@@ -29,9 +29,10 @@ file, so you never *have* to touch JSON. But it's all here if you prefer.
 | `monoFontFamily` | string | `"JetBrainsMono Nerd Font"` | Monospace font |
 
 Bundled schemes: `catppuccin-mocha`, `catppuccin-latte`, `gruvbox-dark`, `nord`,
-`tokyonight`, `rose-pine`, plus `dynamic`. Add your own by dropping a JSON file
-with the same keys into `~/.local/share/aether/themes/` and adding its name to
-the presets list (or just set it as the active `scheme`).
+`tokyonight`, `rose-pine`, plus `dynamic`.
+
+For colors of your own, edit the scheme in use, `~/.local/state/aether/scheme.json`. The
+shell follows as you save. Picking a scheme in the settings replaces it, so keep a copy.
 
 ### `bar`
 
@@ -95,18 +96,68 @@ are filtered out before storage (see [SECURITY.md](../SECURITY.md)).
 
 ### `session`
 `confirmActions` (true) — destructive power actions need a second click.
-`logoutCommand` (`"hyprctl dispatch exit"`).
+`logoutCommand` (`""`) — what "Log out" runs. Empty means: leave Hyprland. If you start
+Hyprland with uwsm, for example, set it to `"uwsm stop"`.
 
 ### `security`
-`captureNotifications` (true) — visible notification on every capture.
-`lockBeforeSuspend` (true) — lock before the system sleeps.
+`lockBeforeSuspend` (true) — lock before the system sleeps, however that starts:
+the menu, the lid, or because nobody is there.
 
-## Per-monitor and advanced tweaks
+### `power`
 
-Hyprland-side integration lives in `~/.config/aether/hypr/` — `binds.conf`,
-`rules.conf`, `exec.conf`, `hypridle.conf`. These are plain Hyprland config and
-yours to edit; Aether only ever appends a single `source` line to your
-`hyprland.conf`.
+Settings → Power. A time of `0` means never.
+
+| Key | Default | Notes |
+|---|---|---|
+| `saverOnBattery` | `true` | Power-saver profile while unplugged, and back to the one you had when plugged in |
+| `lowBatteryWarnings` | `true` | At 20 %, 10 % and 5 % |
+| `lockAfter` | `5` | Minutes without input |
+| `screenOffAfter` | `6` | Minutes. On the lock screen it is always one minute |
+| `sleepAfterOnBattery` | `10` | Minutes |
+| `sleepAfterPluggedIn` | `30` | Minutes |
+
+A program that asks to keep the screen on, such as a video player, puts all of this on
+hold, and so does **Keep awake** in the control center. While music plays, the laptop
+does not sleep, but the screen still turns off and locks.
+
+**If you run a hypridle of your own, it stays in charge.** Aether notices it a few
+seconds after login, and the last four settings then do nothing. To use them, remove
+hypridle from your autostart and log in again. You do not have to start hypridle
+yourself: Aether runs it to lock the screen before the laptop sleeps.
+
+### `keyboardLight`
+`offAfter` (60) — seconds without input until the keyboard light goes off. `0` = never.
+
+### `rotation`
+| Key | Default | Notes |
+|---|---|---|
+| `auto` | `true` | Follow the tilt sensor of a 2-in-1 |
+| `output` | `""` | The screen to turn, as named by `hyprctl monitors`. Empty means the built-in one |
+
+## Hyprland
+
+What Aether asks of Hyprland is in a few small Lua files in
+`~/.local/share/aether/hypr/`:
+
+| File | What it does |
+|---|---|
+| `aether-binds.lua` | the keys, see [KEYBINDS.md](KEYBINDS.md) |
+| `aether-rules.lua` | blur and animations of the panels |
+| `aether-startup.lua` | starts the shell |
+| `aether.lua` | loads the other three |
+
+Your `hyprland.lua` loads them through the marked block at its top. Leave the block
+there: Aether takes its keys first and then gives back every key that your config binds
+further down.
+
+To change one of the files, copy it to `~/.config/aether/hypr/`, run `hyprctl reload` once
+and edit the copy. It is used instead of the original, and updates leave it alone. For
+small things you do not need that. Your own config is read last, so what it says counts:
+
+```lua
+-- in your hyprland.lua: no blur behind the panels
+hl.layer_rule({ match = { namespace = "aether-.*" }, blur = false })
+```
 
 ## Resetting
 

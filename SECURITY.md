@@ -8,12 +8,17 @@ This document is the contract.
 ## Threat model & guarantees
 
 ### Installation
-- `install.sh` **refuses to run as root**. Privilege escalation happens only through
-  `sudo pacman` for package installation, and each escalation is announced.
+- `install.sh` **refuses to run as root**. It uses `sudo` for two things: to install
+  packages from Arch's own repositories (`pacman`), and to start the system services
+  they bring (`systemctl enable --now`, and `udevadm trigger` for a tilt sensor). Each
+  one is announced.
 - Everything is fetched over HTTPS from GitHub. `--ref <tag|commit>` pins an exact
   version; `aether update` shows the incoming commit log before applying it.
-- The installer never edits dotfiles outside `~/.config/aether/` except for one
-  marker-wrapped `source` line in `hyprland.conf`, added only with your confirmation.
+- The only file of yours that the installer edits is `hyprland.lua`: it gets one small
+  marker-wrapped block at its top, added only with your confirmation, after a backup.
+  Aether's own files go to `~/.local/share/aether` and `~/.config/aether`, with a link
+  in `~/.config/quickshell` and `~/.local/bin` and one service in
+  `~/.config/systemd/user`. `aether uninstall` removes all of them.
 - We intentionally do **not** advertise `curl | sh`. Download, read, then run.
 
 ### Secrets
@@ -29,14 +34,17 @@ This document is the contract.
   `WlSessionLock` and authenticates through **PAM** (`pam_unix` et al.).
 - Fail-closed: if the shell process dies while locked, the compositor keeps the
   session locked (protocol guarantee — there is no "crash to unlocked desktop").
+  Aether then starts again by itself and shows the lock screen.
+- Before sleep, the laptop waits until the screen really is locked (`hypridle` holds
+  a systemd inhibitor lock until then).
 - Authentication attempts are rate-limited by PAM's own faillock configuration;
   Aether adds no bypass paths and caches no credentials.
 
 ### Clipboard history
 - Entries carrying `x-kde-passwordManagerHint` (set by KeePassXC, Bitwarden, etc.)
   are **never stored**.
-- History is stored by `cliphist` in `~/.cache/cliphist/db` (mode 0600). A
-  "clear history" action and a max-age option are exposed in settings.
+- History is stored by `cliphist` in `~/.cache/cliphist`, a folder only you can open.
+  "Wipe clipboard" in the launcher's actions (`>`) clears it.
 
 ### Screen capture
 - Every screenshot/recording triggers a visible notification. There is no silent
@@ -48,10 +56,17 @@ This document is the contract.
 - Default network surface: **zero outbound calls**.
 - Opt-in surfaces, each individually toggleable in settings: Open-Meteo (weather),
   Ollama on localhost (local AI), Anthropic/OpenAI APIs (cloud AI).
+- One exception: some music players, Spotify for example, give the album cover as a web
+  address. The control center loads the cover from there.
+- Text from outside — notifications, window titles, Wi-Fi names, clipboard entries, AI
+  answers — cannot make Aether load anything. Pictures in it are not fetched.
 - No telemetry, no update phone-home (`aether update` is an explicit git pull).
 
 ### File permissions
-- `~/.config/aether` and `~/.local/state/aether` are created `0700`; files `0600`.
+- `~/.config/aether` and `~/.local/state/aether` are created `0700`: nobody else can
+  open them, whatever the permissions of the files in them.
+- Wi-Fi passwords go to NetworkManager through stdin, never through a command line,
+  which other users could read.
 
 ## Out of scope
 - Compromise of the user account itself (a process running as you can already do
