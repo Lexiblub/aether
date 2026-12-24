@@ -47,6 +47,21 @@ rotation are taken care of.
 
 See [SECURITY.md](SECURITY.md) for the full threat model and how to report vulnerabilities.
 
+## Try it first
+
+You can look at Aether in a virtual laptop, in a window of its own. Nothing else on your
+computer changes:
+
+```sh
+sudo pacman -S --needed qemu-desktop
+git clone https://github.com/Lexiblub/aether
+bash aether/try-in-vm.sh
+```
+
+The first time, it downloads Arch's official image and installs Hyprland and Aether in it,
+which takes a few minutes. After that, the same command opens it within seconds. If it
+gets stuck, close the window and run it again. `--remove` deletes it.
+
 ## Installation (Arch Linux)
 
 > **Aether is a shell, not an OS.** You need a working **Arch Linux** install and
