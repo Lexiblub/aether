@@ -5,8 +5,8 @@ import qs.config
 TextField {
     id: root
 
-    color: Theme.onSurface
-    placeholderTextColor: Theme.onSurfaceVariant
+    color: Theme.overSurface
+    placeholderTextColor: Theme.overSurfaceVariant
     font.family: Appearance.font.family
     font.pixelSize: Appearance.font.normal
     leftPadding: Appearance.padding.large

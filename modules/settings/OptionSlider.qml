@@ -27,7 +27,7 @@ ColumnLayout {
         }
         StyledText {
             text: root.fmt(root.value)
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
             font.pixelSize: Appearance.font.small
         }
     }

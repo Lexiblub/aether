@@ -33,7 +33,7 @@ ColumnLayout {
                 ? `Current: ${Config.weather.locationName} (${Config.weather.latitude}, ${Config.weather.longitude})`
                 : "No location set"
             font.pixelSize: Appearance.font.small
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
         }
 
         RowLayout {
@@ -81,7 +81,7 @@ ColumnLayout {
                     MaterialIcon {
                         text: "location_on"
                         font.pixelSize: Appearance.font.large
-                        color: Theme.onSurfaceVariant
+                        color: Theme.overSurfaceVariant
                     }
                     StyledText {
                         Layout.fillWidth: true

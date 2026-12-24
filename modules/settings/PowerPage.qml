@@ -1,0 +1,116 @@
+import QtQuick
+import QtQuick.Layouts
+import qs.config
+import qs.services
+import qs.widgets
+
+ColumnLayout {
+    spacing: Appearance.padding.large
+
+    component Note: StyledText {
+        Layout.fillWidth: true
+        wrapMode: Text.Wrap
+        font.pixelSize: Appearance.font.small
+        color: Theme.overSurfaceVariant
+    }
+
+    SettingsGroup {
+        title: "ON BATTERY"
+        visible: Battery.present
+
+        OptionToggle {
+            label: "Power saver"
+            desc: "Switch to the power-saver profile while unplugged, and back when plugged in"
+            checked: Config.power.saverOnBattery
+            onToggled: v => Config.power.saverOnBattery = v
+        }
+
+        Note {
+            visible: !Power.available
+            text: "This has no effect right now: no program that offers power profiles is running. Install power-profiles-daemon."
+        }
+
+        OptionToggle {
+            label: "Low battery warnings"
+            desc: "At 20%, 10% and 5%"
+            checked: Config.power.lowBatteryWarnings
+            onToggled: v => Config.power.lowBatteryWarnings = v
+        }
+    }
+
+    SettingsGroup {
+        id: away
+
+        title: "WHEN NOBODY IS THERE"
+
+        component Minutes: OptionSlider {
+            from: 0
+            to: 60
+            stepSize: 1
+            fmt: v => v > 0 ? `${Math.round(v)} min` : "Never"
+        }
+
+        Note {
+            visible: Idle.owner === "you"
+            text: "You run hypridle with settings of your own, so it decides about all of this and Aether stays out of the way. To use these settings, remove hypridle from your autostart and log in again."
+        }
+
+        Minutes {
+            enabled: Idle.active
+            label: "Lock"
+            value: Config.power.lockAfter
+            onMoved: v => Config.power.lockAfter = Math.round(v)
+        }
+
+        Minutes {
+            enabled: Idle.active
+            label: "Turn off the screen"
+            value: Config.power.screenOffAfter
+            onMoved: v => Config.power.screenOffAfter = Math.round(v)
+        }
+
+        Minutes {
+            enabled: Idle.active
+            visible: Battery.present
+            label: "Sleep, on battery"
+            value: Config.power.sleepAfterOnBattery
+            onMoved: v => Config.power.sleepAfterOnBattery = Math.round(v)
+        }
+
+        Minutes {
+            enabled: Idle.active
+            label: Battery.present ? "Sleep, plugged in" : "Sleep"
+            value: Config.power.sleepAfterPluggedIn
+            onMoved: v => Config.power.sleepAfterPluggedIn = Math.round(v)
+        }
+
+        Note {
+            text: "Videos keep the screen on, and music keeps the laptop awake."
+        }
+    }
+
+    SettingsGroup {
+        title: "KEYBOARD LIGHT"
+        visible: KeyboardLight.available
+
+        OptionSlider {
+            label: "Turn off when not typing"
+            value: Config.keyboardLight.offAfter
+            from: 0; to: 300; stepSize: 10
+            fmt: v => v > 0 ? `${Math.round(v)} s` : "Never"
+            onMoved: v => Config.keyboardLight.offAfter = Math.round(v)
+        }
+    }
+
+    SettingsGroup {
+        title: "ROTATION"
+        visible: ScreenRotation.available
+
+        OptionToggle {
+            label: "Rotate automatically"
+            desc: "Turn the screen when you turn or fold the laptop"
+            checked: Config.rotation.auto
+            onToggled: v => Config.rotation.auto = v
+        }
+    }
+}

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.services
 import qs.widgets
 
 StyledRect {
@@ -32,10 +33,10 @@ StyledRect {
             StyledText {
                 Layout.fillWidth: true
                 visible: text.length > 0
-                text: root.notif?.body ?? ""
+                text: Notifs.body(root.notif)
                 textFormat: Text.StyledText
                 font.pixelSize: Appearance.font.small
-                color: Theme.onSurfaceVariant
+                color: Theme.overSurfaceVariant
                 maximumLineCount: 2
                 wrapMode: Text.Wrap
             }

@@ -16,7 +16,8 @@ GridLayout {
     rowSpacing: Appearance.padding.small
 
     Repeater {
-        model: Config.bar.workspaceCount
+        // Always show the current one, even past the configured number
+        model: Math.max(Config.bar.workspaceCount, root.activeId)
 
         StyledRect {
             id: pill
@@ -30,7 +31,7 @@ GridLayout {
             implicitWidth: root.vertical ? 10 : (active ? 28 : 10)
             implicitHeight: root.vertical ? (active ? 28 : 10) : 10
             radius: Appearance.rounding.full
-            color: active ? Theme.primary : occupied ? Theme.onSurfaceVariant : Theme.outlineVariant
+            color: active ? Theme.primary : occupied ? Theme.overSurfaceVariant : Theme.outlineVariant
 
             Behavior on implicitWidth {
                 NumberAnimation {
@@ -48,7 +49,7 @@ GridLayout {
             }
 
             StateLayer {
-                onClicked: Hyprland.dispatch(`workspace ${pill.wsId}`)
+                onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${pill.wsId} })`)
             }
         }
     }

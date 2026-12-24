@@ -41,7 +41,7 @@ ColumnLayout {
                     id: wpText
                     anchors.centerIn: parent
                     text: "🎲 Random wallpaper"
-                    color: Theme.onSecondaryContainer
+                    color: Theme.overSecondaryContainer
                     font.pixelSize: Appearance.font.small
                 }
                 StateLayer {
@@ -54,7 +54,7 @@ ColumnLayout {
                 text: WallpaperSvc.current || "No wallpaper set"
                 elide: Text.ElideMiddle
                 font.pixelSize: Appearance.font.small
-                color: Theme.onSurfaceVariant
+                color: Theme.overSurfaceVariant
             }
         }
 

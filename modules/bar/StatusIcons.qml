@@ -26,7 +26,7 @@ StyledRect {
         MaterialIcon {
             Layout.alignment: Qt.AlignCenter
             text: Network.ethernet ? "lan" : Icons.wifi(Network.strength, Network.connected)
-            color: Network.connected ? Theme.onSurfaceVariant : Theme.error
+            color: Network.connected ? Theme.overSurfaceVariant : Theme.error
             font.pixelSize: Appearance.font.large
         }
 
@@ -34,14 +34,14 @@ StyledRect {
             Layout.alignment: Qt.AlignCenter
             visible: BluetoothSvc.powered
             text: BluetoothSvc.connectedCount > 0 ? "bluetooth_connected" : "bluetooth"
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
             font.pixelSize: Appearance.font.large
         }
 
         MaterialIcon {
             Layout.alignment: Qt.AlignCenter
             text: Icons.volume(Audio.volume, Audio.muted)
-            color: Audio.muted ? Theme.error : Theme.onSurfaceVariant
+            color: Audio.muted ? Theme.error : Theme.overSurfaceVariant
             font.pixelSize: Appearance.font.large
         }
 
@@ -55,18 +55,38 @@ StyledRect {
 
         MaterialIcon {
             Layout.alignment: Qt.AlignCenter
-            visible: Config.bar.showBattery && Battery.present
-            text: Icons.battery(Battery.percentage, Battery.charging)
-            color: Battery.low ? Theme.error : Theme.onSurfaceVariant
+            visible: Idle.keepAwake
+            text: "coffee"
+            color: Theme.overSurfaceVariant
             font.pixelSize: Appearance.font.large
         }
 
-        StyledText {
+        GridLayout {
             Layout.alignment: Qt.AlignCenter
-            visible: Config.bar.showBattery && Battery.present && !root.vertical
-            text: `${Math.round(Battery.percentage * 100)}%`
-            font.pixelSize: Appearance.font.small
-            color: Battery.low ? Theme.error : Theme.onSurfaceVariant
+            visible: Config.bar.showBattery && Battery.present
+            columns: root.vertical ? 1 : -1
+            rows: root.vertical ? -1 : 1
+            columnSpacing: 2
+            rowSpacing: 0
+
+            readonly property color color: Battery.low ? Theme.error
+                : Battery.charging ? Theme.primary : Theme.overSurfaceVariant
+
+            MaterialIcon {
+                Layout.alignment: Qt.AlignCenter
+                text: Icons.battery(Battery.percentage, Battery.charging)
+                color: parent.color
+                font.pixelSize: Appearance.font.large
+            }
+
+            StyledText {
+                Layout.alignment: Qt.AlignCenter
+                // The bar is narrow: no room for a % sign below the icon
+                text: root.vertical ? Battery.percent : `${Battery.percent}%`
+                font.pixelSize: Appearance.font.small
+                font.weight: 600
+                color: parent.color
+            }
         }
     }
 

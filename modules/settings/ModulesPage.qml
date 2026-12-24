@@ -26,6 +26,13 @@ ColumnLayout {
             fmt: v => `${Math.round(v)}px`
             onMoved: v => Config.launcher.width = Math.round(v)
         }
+
+        OptionToggle {
+            label: "Find actions too"
+            desc: "Lock, screenshot and so on, without typing > first"
+            checked: Config.launcher.showActions
+            onToggled: v => Config.launcher.showActions = v
+        }
     }
 
     SettingsGroup {
@@ -37,6 +44,21 @@ ColumnLayout {
             from: 2000; to: 15000; stepSize: 500
             fmt: v => `${(v / 1000).toFixed(1)}s`
             onMoved: v => Config.notifs.popupTimeout = Math.round(v)
+        }
+
+        OptionSlider {
+            label: "Popups at once"
+            value: Config.notifs.maxVisible
+            from: 1; to: 8; stepSize: 1
+            fmt: v => `${Math.round(v)}`
+            onMoved: v => Config.notifs.maxVisible = Math.round(v)
+        }
+
+        OptionToggle {
+            label: "Click opens the app"
+            desc: "For notifications that support it"
+            checked: Config.notifs.actionOnClick
+            onToggled: v => Config.notifs.actionOnClick = v
         }
     }
 
@@ -78,6 +100,7 @@ ColumnLayout {
         }
         OptionText {
             label: "Logout command"
+            placeholder: "Leave empty to let Hyprland exit"
             value: Config.session.logoutCommand
             onEdited: v => Config.session.logoutCommand = v
         }
@@ -98,7 +121,7 @@ ColumnLayout {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             font.pixelSize: Appearance.font.small
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
             text: "Entries flagged by password managers (x-kde-passwordManagerHint) are never stored — filtering happens in the watcher before anything reaches the history database."
         }
 

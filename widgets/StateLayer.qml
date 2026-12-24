@@ -8,7 +8,7 @@ import qs.config
 Rectangle {
     id: root
 
-    property color layerColor: Theme.onSurface
+    property color layerColor: Theme.overSurface
     property alias cursorShape: mouse.cursorShape
     property alias enabled: mouse.enabled
 

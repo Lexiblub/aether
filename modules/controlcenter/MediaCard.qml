@@ -32,7 +32,7 @@ StyledRect {
                 anchors.centerIn: parent
                 visible: !Players.artUrl
                 text: "music_note"
-                color: Theme.onSurfaceVariant
+                color: Theme.overSurfaceVariant
             }
         }
 
@@ -49,7 +49,7 @@ StyledRect {
                 Layout.fillWidth: true
                 text: Players.artist
                 font.pixelSize: Appearance.font.small
-                color: Theme.onSurfaceVariant
+                color: Theme.overSurfaceVariant
             }
         }
 

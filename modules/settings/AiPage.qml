@@ -64,7 +64,7 @@ ColumnLayout {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             font.pixelSize: Appearance.font.small
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
             text: `Keys are stored in your system keyring via libsecret — never in config files, never in logs, never in process arguments. Status: ${Ai.keyPresent ? "✓ key present" : "✗ no key stored"}`
         }
 
@@ -89,11 +89,11 @@ ColumnLayout {
                     id: saveText
                     anchors.centerIn: parent
                     text: "Save to keyring"
-                    color: Theme.onPrimary
+                    color: Theme.overPrimary
                     font.pixelSize: Appearance.font.small
                 }
                 StateLayer {
-                    layerColor: Theme.onPrimary
+                    layerColor: Theme.overPrimary
                     onClicked: {
                         if (keyField.text.length > 0) {
                             Ai.storeKey(keyField.text);

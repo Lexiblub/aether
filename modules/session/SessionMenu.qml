@@ -35,15 +35,20 @@ PanelWindow {
 
     readonly property list<var> actions: [
         { id: "lock", icon: "lock", label: "Lock", run: () => { Visibilities.close("session"); Visibilities.locked = true; } },
-        { id: "logout", icon: "logout", label: "Log out", run: () => Quickshell.execDetached(["sh", "-c", Config.session.logoutCommand]) },
-        { id: "suspend", icon: "dark_mode", label: "Suspend", run: () => {
-            if (Config.security.lockBeforeSuspend) Visibilities.locked = true;
-            Quickshell.execDetached(["systemctl", "suspend"]);
-            Visibilities.close("session");
-        } },
+        { id: "logout", icon: "logout", label: "Log out", run: () => win.logOut() },
+        { id: "suspend", icon: "dark_mode", label: "Suspend", run: () => { Visibilities.close("session"); Idle.sleep(); } },
         { id: "reboot", icon: "restart_alt", label: "Reboot", run: () => Quickshell.execDetached(["systemctl", "reboot"]) },
         { id: "shutdown", icon: "power_settings_new", label: "Shut down", run: () => Quickshell.execDetached(["systemctl", "poweroff"]) }
     ]
+
+    function logOut(): void {
+        // "hyprctl dispatch exit" was the default before Hyprland 0.55. It no longer works.
+        const own = Config.session.logoutCommand;
+        if (own && own !== "hyprctl dispatch exit")
+            Quickshell.execDetached(["sh", "-c", own]);
+        else
+            Hyprland.dispatch("hl.dsp.exit()");
+    }
 
     function trigger(action): void {
         // Destructive actions ask twice unless the user disabled confirmation
@@ -89,7 +94,7 @@ PanelWindow {
                 Keys.onEscapePressed: Visibilities.close("session")
 
                 StateLayer {
-                    layerColor: tile.isArmed ? Theme.onError : Theme.onSurface
+                    layerColor: tile.isArmed ? Theme.overError : Theme.overSurface
                     onClicked: win.trigger(tile.modelData)
                 }
 
@@ -101,14 +106,14 @@ PanelWindow {
                         Layout.alignment: Qt.AlignHCenter
                         text: tile.modelData.icon
                         font.pixelSize: Appearance.font.huge
-                        color: tile.isArmed ? Theme.onError : Theme.onSurface
+                        color: tile.isArmed ? Theme.overError : Theme.overSurface
                         fill: tile.isArmed ? 1 : 0
                     }
 
                     StyledText {
                         Layout.alignment: Qt.AlignHCenter
                         text: tile.isArmed ? "Sure?" : tile.modelData.label
-                        color: tile.isArmed ? Theme.onError : Theme.onSurfaceVariant
+                        color: tile.isArmed ? Theme.overError : Theme.overSurfaceVariant
                         font.pixelSize: Appearance.font.small
                     }
                 }

@@ -2,7 +2,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
-import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 import qs.config
@@ -29,7 +28,32 @@ PanelWindow {
     readonly property string mode: [":", ";", ">"].includes(query.charAt(0)) ? query.charAt(0) : ""
     readonly property string needle: mode ? query.slice(1) : query
     property int selected: 0
-    property list<var> results: []
+
+    // Every result has a name and run(), and may have a desc and one of these
+    // pictures: app (icon name), symbol (Material symbol) or glyph (emoji)
+    readonly property list<var> results: {
+        const max = Config.launcher.maxResults;
+        switch (mode) {
+        case ":":
+            return Fuzzy.filter(needle, emojiFile.parsed, e => [e.n, e.k], max).map(e => ({
+                name: e.n, glyph: e.e, run: () => Quickshell.execDetached(["wl-copy", e.e])
+            }));
+        case ";":
+            return Fuzzy.filter(needle, ClipboardSvc.entries, e => [e.preview], max).map(e => ({
+                name: e.preview, symbol: e.isImage ? "image" : "notes", run: () => ClipboardSvc.copy(e.line)
+            }));
+        case ">":
+            return Fuzzy.filter(needle, actions, a => [a.name, a.desc], max);
+        }
+        const visibleApps = DesktopEntries.applications.values.filter(a => !a.noDisplay)
+            .sort((a, b) => a.name.localeCompare(b.name));
+        const apps = Fuzzy.filter(needle, visibleApps, a => [a.name, a.genericName, a.comment], max).map(a => ({
+            name: a.name, desc: a.comment || a.genericName, app: a.icon, run: () => a.execute()
+        }));
+        if (needle && Config.launcher.showActions)
+            apps.push(...Fuzzy.filter(needle, actions, a => [a.name], 2));
+        return apps.slice(0, max);
+    }
 
     HyprlandFocusGrab {
         windows: [win]
@@ -43,54 +67,29 @@ PanelWindow {
             selected = 0;
             ClipboardSvc.refresh();
             field.forceActiveFocus();
-            recompute();
         }
     }
 
-    onQueryChanged: {
-        selected = 0;
-        recompute();
-    }
-
-    function recompute(): void {
-        const max = Config.launcher.maxResults;
-        if (mode === ":") {
-            results = Fuzzy.filter(needle, emojiData.list, e => [e.n, e.k], max);
-        } else if (mode === ";") {
-            results = Fuzzy.filter(needle, ClipboardSvc.entries, e => [e.preview], max);
-        } else if (mode === ">") {
-            results = Fuzzy.filter(needle, actions, a => [a.name, a.desc], max);
-        } else {
-            const apps = DesktopEntries.applications.values.filter(a => !a.noDisplay);
-            results = Fuzzy.filter(needle, apps, a => [a.name, a.genericName, a.comment], max);
-        }
-    }
+    onQueryChanged: selected = 0
 
     function activate(item): void {
         if (!item)
             return;
-        if (mode === ":")
-            Quickshell.execDetached(["wl-copy", item.e]);
-        else if (mode === ";")
-            ClipboardSvc.copy(item.line);
-        else if (mode === ">")
-            item.run();
-        else
-            item.execute();
         Visibilities.close("launcher");
+        item.run();
     }
 
     readonly property list<var> actions: [
-        { icon: "lock", name: "Lock", desc: "Lock the session", run: () => Visibilities.locked = true },
-        { icon: "settings", name: "Settings", desc: "Open the Aether settings app", run: () => Visibilities.open("settings", "") },
-        { icon: "wallpaper", name: "Random wallpaper", desc: "Pick a random wallpaper", run: () => WallpaperSvc.random() },
-        { icon: "palette", name: "Dynamic colors", desc: "Generate scheme from wallpaper", run: () => WallpaperSvc.setScheme("dynamic") },
-        { icon: "screenshot_region", name: "Screenshot", desc: "Capture a region", run: () => Quickshell.execDetached([`${Paths.scripts}/screenshot.sh`, "region"]) },
-        { icon: "screen_record", name: "Record screen", desc: "Toggle screen recording", run: () => Quickshell.execDetached([`${Paths.scripts}/record.sh`, "toggle"]) },
-        { icon: "colorize", name: "Color picker", desc: "Pick a color from the screen", run: () => Quickshell.execDetached([`${Paths.scripts}/colorpick.sh`]) },
-        { icon: "notifications_off", name: "Do not disturb", desc: "Toggle notification popups", run: () => Notifs.toggleDnd() },
-        { icon: "smart_toy", name: "Assistant", desc: "Open the AI assistant", run: () => Visibilities.open("assistant", "") },
-        { icon: "delete_sweep", name: "Wipe clipboard", desc: "Clear all clipboard history", run: () => ClipboardSvc.wipe() }
+        { symbol: "lock", name: "Lock", desc: "Lock the session", run: () => Visibilities.locked = true },
+        { symbol: "settings", name: "Settings", desc: "Open the Aether settings app", run: () => Visibilities.open("settings", "") },
+        { symbol: "wallpaper", name: "Random wallpaper", desc: "Pick a random wallpaper", run: () => WallpaperSvc.random() },
+        { symbol: "palette", name: "Dynamic colors", desc: "Generate scheme from wallpaper", run: () => WallpaperSvc.setScheme("dynamic") },
+        { symbol: "screenshot_region", name: "Screenshot", desc: "Capture a region", run: () => Quickshell.execDetached([`${Paths.scripts}/screenshot.sh`, "region"]) },
+        { symbol: "screen_record", name: "Record screen", desc: "Toggle screen recording", run: () => Quickshell.execDetached([`${Paths.scripts}/record.sh`, "toggle"]) },
+        { symbol: "colorize", name: "Color picker", desc: "Pick a color from the screen", run: () => Quickshell.execDetached([`${Paths.scripts}/colorpick.sh`]) },
+        { symbol: "notifications_off", name: "Do not disturb", desc: "Toggle notification popups", run: () => Notifs.toggleDnd() },
+        { symbol: "smart_toy", name: "Assistant", desc: "Open the AI assistant", run: () => Visibilities.open("assistant", "") },
+        { symbol: "delete_sweep", name: "Wipe clipboard", desc: "Clear all clipboard history", run: () => ClipboardSvc.wipe() }
     ]
 
     FileView {
@@ -105,7 +104,6 @@ PanelWindow {
             }
         }
     }
-    readonly property var emojiData: ({ list: emojiFile.parsed })
 
     StyledRect {
         id: content
@@ -133,7 +131,7 @@ PanelWindow {
                 TextInput {
                     id: field
                     Layout.fillWidth: true
-                    color: Theme.onSurface
+                    color: Theme.overSurface
                     font.family: Appearance.font.family
                     font.pixelSize: Appearance.font.large
                     clip: true
@@ -148,7 +146,7 @@ PanelWindow {
                     StyledText {
                         visible: !field.text
                         text: "Search apps —  : emoji   ; clipboard   > actions"
-                        color: Theme.onSurfaceVariant
+                        color: Theme.overSurfaceVariant
                         font.pixelSize: Appearance.font.large
                     }
                 }
@@ -185,26 +183,22 @@ PanelWindow {
                             anchors.rightMargin: Appearance.padding.normal
                             spacing: Appearance.padding.normal
 
-                            // App icon
-                            IconImage {
-                                visible: win.mode === ""
-                                implicitSize: 28
-                                source: win.mode === "" ? Quickshell.iconPath(row.modelData.icon, "application-x-executable") : ""
+                            AppIcon {
+                                visible: row.modelData.app !== undefined
+                                size: 28
+                                name: row.modelData.app ?? ""
                             }
 
-                            // Emoji glyph
                             StyledText {
-                                visible: win.mode === ":"
-                                text: win.mode === ":" ? row.modelData.e : ""
+                                visible: text.length > 0
+                                text: row.modelData.glyph ?? ""
                                 font.pixelSize: 24
                             }
 
-                            // Action / clipboard icon
                             MaterialIcon {
-                                visible: win.mode === ">" || win.mode === ";"
-                                text: win.mode === ">" ? row.modelData.icon
-                                    : (row.modelData.isImage ? "image" : "notes")
-                                color: row.sel ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+                                visible: text.length > 0
+                                text: row.modelData.symbol ?? ""
+                                color: row.sel ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
                             }
 
                             ColumnLayout {
@@ -213,20 +207,16 @@ PanelWindow {
 
                                 StyledText {
                                     Layout.fillWidth: true
-                                    text: win.mode === ":" ? row.modelData.n
-                                        : win.mode === ";" ? row.modelData.preview
-                                        : row.modelData.name
-                                    color: row.sel ? Theme.onPrimaryContainer : Theme.onSurface
+                                    text: row.modelData.name
+                                    color: row.sel ? Theme.overPrimaryContainer : Theme.overSurface
                                 }
 
                                 StyledText {
                                     Layout.fillWidth: true
                                     visible: text.length > 0
-                                    text: win.mode === ">" ? row.modelData.desc
-                                        : win.mode === "" ? (row.modelData.comment || row.modelData.genericName || "")
-                                        : ""
+                                    text: row.modelData.desc ?? ""
                                     font.pixelSize: Appearance.font.small
-                                    color: row.sel ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+                                    color: row.sel ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
                                     opacity: 0.8
                                 }
                             }
@@ -243,7 +233,7 @@ PanelWindow {
                     Layout.alignment: Qt.AlignHCenter
                     Layout.margins: Appearance.padding.large
                     text: win.mode === ";" ? "Clipboard history is empty" : "No results"
-                    color: Theme.onSurfaceVariant
+                    color: Theme.overSurfaceVariant
                 }
             }
         }

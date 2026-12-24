@@ -53,7 +53,7 @@ Rectangle {
             text: Qt.formatDateTime(clock.date, Config.bar.clock24h ? "HH:mm" : "hh:mm AP")
             font.pixelSize: 88
             font.weight: 700
-            color: Theme.onSurface
+            color: Theme.overSurface
         }
 
         StyledText {
@@ -62,7 +62,7 @@ Rectangle {
             Layout.topMargin: -Appearance.padding.larger
             text: Qt.formatDateTime(clock.date, "dddd, d MMMM")
             font.pixelSize: Appearance.font.large
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
         }
 
         // Password pill
@@ -104,7 +104,7 @@ Rectangle {
                     enabled: !root.authenticating
                     echoMode: TextInput.Password
                     passwordCharacter: "●"
-                    color: Theme.onSurface
+                    color: Theme.overSurface
                     font.family: Appearance.font.family
                     font.pixelSize: Appearance.font.large
                     focus: true
@@ -113,7 +113,7 @@ Rectangle {
                     StyledText {
                         visible: !field.text && !root.authenticating
                         text: "Password"
-                        color: Theme.onSurfaceVariant
+                        color: Theme.overSurfaceVariant
                     }
                 }
 

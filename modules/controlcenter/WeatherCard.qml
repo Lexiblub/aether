@@ -33,7 +33,7 @@ StyledRect {
             StyledText {
                 text: Config.weather.locationName
                 font.pixelSize: Appearance.font.small
-                color: Theme.onSurfaceVariant
+                color: Theme.overSurfaceVariant
             }
         }
 
@@ -44,12 +44,12 @@ StyledRect {
             StyledText {
                 text: `💧 ${Math.round(Weather.humidity)}%`
                 font.pixelSize: Appearance.font.small
-                color: Theme.onSurfaceVariant
+                color: Theme.overSurfaceVariant
             }
             StyledText {
                 text: `🌬 ${Math.round(Weather.wind)} km/h`
                 font.pixelSize: Appearance.font.small
-                color: Theme.onSurfaceVariant
+                color: Theme.overSurfaceVariant
             }
         }
     }

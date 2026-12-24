@@ -4,8 +4,8 @@ import QtQuick
 import qs.services
 
 /**
- * Hyprland global shortcuts. Bound in hypr/binds.conf as:
- *   bind = SUPER, Space, global, aether:launcher
+ * Hyprland global shortcuts. hypr/aether-binds.lua gives them keys. To use one
+ * in your own config: hl.bind("SUPER + Space", hl.dsp.global("aether:launcher"))
  */
 Scope {
     GlobalShortcut {
@@ -85,6 +85,11 @@ Scope {
     }
     GlobalShortcut {
         appid: "aether"
+        name: "micMute"
+        onPressed: Audio.toggleMicMute()
+    }
+    GlobalShortcut {
+        appid: "aether"
         name: "brightnessUp"
         onPressed: Brightness.increment()
     }
@@ -92,5 +97,25 @@ Scope {
         appid: "aether"
         name: "brightnessDown"
         onPressed: Brightness.decrement()
+    }
+    GlobalShortcut {
+        appid: "aether"
+        name: "kbdLightUp"
+        onPressed: KeyboardLight.increment()
+    }
+    GlobalShortcut {
+        appid: "aether"
+        name: "kbdLightDown"
+        onPressed: KeyboardLight.decrement()
+    }
+    GlobalShortcut {
+        appid: "aether"
+        name: "kbdLightToggle"
+        onPressed: KeyboardLight.toggle()
+    }
+    GlobalShortcut {
+        appid: "aether"
+        name: "autoRotate"
+        onPressed: ScreenRotation.toggleAuto()
     }
 }

@@ -5,7 +5,7 @@ import qs.config
 import qs.services
 
 /**
- * IPC surface for the `aether` CLI: qs -c aether ipc call <target> <fn> [...]
+ * IPC surface for the `aether` CLI: aether ipc <target> <fn> [...]
  * Security note: there is deliberately NO unlock function — IPC can lock the
  * session but never unlock it. Unlock happens only through PAM on the lock UI.
  */
@@ -61,6 +61,46 @@ Scope {
         }
         function get(): string {
             return Theme.scheme.name;
+        }
+    }
+
+    IpcHandler {
+        target: "brightness"
+        function up(): void {
+            Brightness.increment();
+        }
+        function down(): void {
+            Brightness.decrement();
+        }
+        function set(percent: int): void {
+            Brightness.set(percent / 100);
+        }
+    }
+
+    IpcHandler {
+        target: "light"
+        function up(): void {
+            KeyboardLight.increment();
+        }
+        function down(): void {
+            KeyboardLight.decrement();
+        }
+        function toggle(): void {
+            KeyboardLight.toggle();
+        }
+        function set(percent: int): void {
+            KeyboardLight.set(percent / 100);
+        }
+    }
+
+    IpcHandler {
+        target: "rotation"
+        function toggleAuto(): void {
+            ScreenRotation.toggleAuto();
+        }
+        function rotate(orientation: string): void {
+            Config.rotation.auto = false; // or the sensor would turn it back
+            ScreenRotation.rotate(orientation);
         }
     }
 

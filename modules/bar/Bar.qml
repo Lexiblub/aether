@@ -35,6 +35,11 @@ Variants {
         implicitWidth: vertical ? Config.bar.size : 0
         implicitHeight: vertical ? 0 : Config.bar.size
 
+        IdleInhibitor {
+            window: win
+            enabled: Idle.keepAwake
+        }
+
         StyledRect {
             anchors.fill: parent
             color: Theme.panel(Theme.surface)
@@ -64,7 +69,7 @@ Variants {
                 Item { Layout.fillWidth: !win.vertical; Layout.fillHeight: win.vertical }
 
                 ActiveWindow {
-                    visible: Config.bar.showActiveWindow
+                    visible: Config.bar.showActiveWindow && !!toplevel
                     vertical: win.vertical
                     Layout.alignment: Qt.AlignCenter
                     Layout.maximumWidth: win.vertical ? win.width : 320

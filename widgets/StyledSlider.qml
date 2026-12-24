@@ -34,7 +34,7 @@ Slider {
             anchors.leftMargin: Appearance.padding.normal
             anchors.verticalCenter: parent.verticalCenter
             font.pixelSize: Appearance.font.large
-            color: root.visualPosition > 0.12 ? Theme.onPrimary : Theme.onSurfaceVariant
+            color: root.visualPosition > 0.12 ? Theme.overPrimary : Theme.overSurfaceVariant
         }
     }
 
@@ -44,7 +44,7 @@ Slider {
         width: 4
         height: root.implicitHeight - 8
         radius: 2
-        color: Theme.onSurface
+        color: Theme.overSurface
         visible: root.pressed || root.hovered
     }
 }

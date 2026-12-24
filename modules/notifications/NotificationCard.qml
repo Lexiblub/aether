@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 StyledRect {
@@ -12,6 +13,10 @@ StyledRect {
     property var notif
     property bool isPopup: false
     readonly property bool critical: notif?.urgency === NotificationUrgency.Critical
+
+    // What a click on the notification itself does, for apps that offer it
+    readonly property var clickAction: Config.notifs.actionOnClick
+        ? notif?.actions.find(a => a.identifier === "default") ?? null : null
 
     implicitHeight: layout.implicitHeight + Appearance.padding.large * 2
     radius: Appearance.rounding.large
@@ -23,6 +28,14 @@ StyledRect {
         running: root.isPopup && !root.critical
         interval: root.notif?.expireTimeout > 0 ? root.notif.expireTimeout : Config.notifs.popupTimeout
         onTriggered: Notifs.removePopup(root.notif)
+    }
+
+    StateLayer {
+        visible: root.clickAction !== null
+        onClicked: {
+            root.clickAction.invoke();
+            root.notif?.dismiss();
+        }
     }
 
     ColumnLayout {
@@ -37,7 +50,7 @@ StyledRect {
             IconImage {
                 visible: source.toString().length > 0
                 implicitSize: 36
-                source: root.notif?.image || root.notif?.appIcon || ""
+                source: Icons.app(root.notif?.image) || Icons.app(root.notif?.appIcon)
                 asynchronous: true
             }
 
@@ -69,19 +82,20 @@ StyledRect {
         StyledText {
             Layout.fillWidth: true
             visible: text.length > 0
-            text: root.notif?.body ?? ""
+            text: Notifs.body(root.notif)
             textFormat: Text.StyledText
             wrapMode: Text.Wrap
             maximumLineCount: 4
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
         }
 
         RowLayout {
-            visible: (root.notif?.actions?.length ?? 0) > 0
+            visible: buttons.count > 0
             spacing: Appearance.padding.small
 
             Repeater {
-                model: root.notif?.actions ?? []
+                id: buttons
+                model: (root.notif?.actions ?? []).filter(a => a !== root.clickAction)
 
                 StyledRect {
                     required property var modelData
@@ -96,7 +110,7 @@ StyledRect {
                         anchors.centerIn: parent
                         text: parent.modelData.text
                         font.pixelSize: Appearance.font.small
-                        color: Theme.onSecondaryContainer
+                        color: Theme.overSecondaryContainer
                     }
 
                     StateLayer {

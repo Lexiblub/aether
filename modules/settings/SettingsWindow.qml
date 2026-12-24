@@ -26,6 +26,7 @@ LazyLoader {
             { icon: "palette", label: "Appearance" },
             { icon: "space_dashboard", label: "Bar" },
             { icon: "tune", label: "Modules" },
+            { icon: "battery_android_bolt", label: "Power" },
             { icon: "smart_toy", label: "AI" },
             { icon: "partly_cloudy_day", label: "Weather" },
             { icon: "shield", label: "Security" },
@@ -51,10 +52,9 @@ LazyLoader {
                         Layout.bottomMargin: Appearance.padding.large
                         spacing: Appearance.padding.normal
 
-                        StyledText {
-                            text: "✦"
+                        MaterialIcon {
+                            text: "asterisk"
                             color: Theme.primary
-                            font.pixelSize: Appearance.font.larger
                         }
                         StyledText {
                             text: "Aether"
@@ -91,13 +91,13 @@ LazyLoader {
                                     text: navItem.modelData.icon
                                     fill: navItem.active ? 1 : 0
                                     font.pixelSize: Appearance.font.large
-                                    color: navItem.active ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+                                    color: navItem.active ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
                                 }
                                 StyledText {
                                     Layout.fillWidth: true
                                     text: navItem.modelData.label
                                     font.weight: navItem.active ? 600 : 400
-                                    color: navItem.active ? Theme.onPrimaryContainer : Theme.onSurface
+                                    color: navItem.active ? Theme.overPrimaryContainer : Theme.overSurface
                                 }
                             }
                         }
@@ -129,10 +129,11 @@ LazyLoader {
                     AppearancePage { visible: win.page === 0 }
                     BarPage { visible: win.page === 1 }
                     ModulesPage { visible: win.page === 2 }
-                    AiPage { visible: win.page === 3 }
-                    WeatherPage { visible: win.page === 4 }
-                    SecurityPage { visible: win.page === 5 }
-                    AboutPage { visible: win.page === 6 }
+                    PowerPage { visible: win.page === 3 }
+                    AiPage { visible: win.page === 4 }
+                    WeatherPage { visible: win.page === 5 }
+                    SecurityPage { visible: win.page === 6 }
+                    AboutPage { visible: win.page === 7 }
                 }
             }
         }

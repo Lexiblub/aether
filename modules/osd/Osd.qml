@@ -10,11 +10,19 @@ import qs.widgets
 PanelWindow {
     id: win
 
-    property string kind: "volume"   // volume | brightness
-    readonly property real value: kind === "volume" ? Audio.volume : Brightness.value
-    readonly property string icon: kind === "volume"
-        ? Icons.volume(Audio.volume, Audio.muted)
-        : Icons.brightness(Brightness.value)
+    property string kind: "volume"   // volume | mic | brightness | keyboard
+    readonly property var shown: {
+        switch (kind) {
+        case "mic":
+            return { icon: Audio.micMuted ? "mic_off" : "mic", text: Audio.micMuted ? "Microphone off" : "Microphone on" };
+        case "brightness":
+            return { icon: Icons.brightness(Brightness.value), value: Brightness.value };
+        case "keyboard":
+            return { icon: KeyboardLight.value > 0 ? "backlight_high" : "backlight_low", value: KeyboardLight.value };
+        default:
+            return { icon: Icons.volume(Audio.volume, Audio.muted), value: Audio.volume, muted: Audio.muted };
+        }
+    }
 
     visible: false
     color: "transparent"
@@ -27,6 +35,8 @@ PanelWindow {
     implicitHeight: 56
 
     function show(which: string): void {
+        if (Visibilities.controlcenter)
+            return; // its sliders show the same
         kind = which;
         visible = true;
         hideTimer.restart();
@@ -35,11 +45,17 @@ PanelWindow {
     Connections {
         target: Audio
         function onVolumeAdjusted(): void { win.show("volume"); }
+        function onMicAdjusted(): void { win.show("mic"); }
     }
 
     Connections {
         target: Brightness
         function onAdjusted(): void { win.show("brightness"); }
+    }
+
+    Connections {
+        target: KeyboardLight
+        function onAdjusted(): void { win.show("keyboard"); }
     }
 
     Timer {
@@ -62,23 +78,25 @@ PanelWindow {
             spacing: Appearance.padding.normal
 
             MaterialIcon {
-                text: win.icon
+                text: win.shown.icon
                 color: Theme.primary
                 fill: 1
             }
 
             // Track
             Rectangle {
+                visible: !win.shown.text
                 Layout.fillWidth: true
                 implicitHeight: 8
                 radius: Appearance.rounding.full
                 color: Theme.surfaceContainerHighest
 
                 Rectangle {
-                    width: Math.max(parent.height, parent.width * Math.min(1, win.value))
+                    visible: (win.shown.value ?? 0) > 0
+                    width: Math.max(parent.height, parent.width * Math.min(1, win.shown.value ?? 0))
                     height: parent.height
                     radius: parent.radius
-                    color: Theme.primary
+                    color: win.shown.muted ? Theme.outline : Theme.primary
 
                     Behavior on width {
                         NumberAnimation { duration: Appearance.anim.fast }
@@ -87,9 +105,10 @@ PanelWindow {
             }
 
             StyledText {
-                text: `${Math.round(win.value * 100)}%`
+                Layout.fillWidth: !!win.shown.text
+                text: win.shown.text ?? `${Math.round(win.shown.value * 100)}%`
                 font.pixelSize: Appearance.font.small
-                color: Theme.onSurfaceVariant
+                color: Theme.overSurfaceVariant
             }
         }
     }

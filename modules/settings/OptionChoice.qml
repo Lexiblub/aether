@@ -45,7 +45,7 @@ ColumnLayout {
                     anchors.centerIn: parent
                     text: chip.modelData
                     font.pixelSize: Appearance.font.small
-                    color: chip.active ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+                    color: chip.active ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
                 }
 
                 StateLayer {

@@ -25,7 +25,7 @@ Switch {
             width: root.checked ? 22 : 14
             height: width
             radius: Appearance.rounding.full
-            color: root.checked ? Theme.onPrimary : Theme.outline
+            color: root.checked ? Theme.overPrimary : Theme.outline
 
             Behavior on x {
                 NumberAnimation {

@@ -29,7 +29,7 @@ RowLayout {
             text: root.desc
             wrapMode: Text.Wrap
             font.pixelSize: Appearance.font.small
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
         }
     }
 

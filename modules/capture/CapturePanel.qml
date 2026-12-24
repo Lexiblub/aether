@@ -93,7 +93,7 @@ PanelWindow {
                             Layout.alignment: Qt.AlignHCenter
                             text: tool.modelData.label
                             font.pixelSize: Appearance.font.small
-                            color: Theme.onSurfaceVariant
+                            color: Theme.overSurfaceVariant
                         }
                     }
                 }

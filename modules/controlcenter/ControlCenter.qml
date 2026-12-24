@@ -2,9 +2,11 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 PanelWindow {
@@ -72,7 +74,7 @@ PanelWindow {
                         StyledText {
                             text: Qt.formatDateTime(clock.date, "d MMMM yyyy")
                             font.pixelSize: Appearance.font.small
-                            color: Theme.onSurfaceVariant
+                            color: Theme.overSurfaceVariant
                         }
                     }
 
@@ -118,7 +120,7 @@ PanelWindow {
                 // ----- sliders -----
                 StyledSlider {
                     Layout.fillWidth: true
-                    icon: "volume_up"
+                    icon: Icons.volume(Audio.volume, Audio.muted)
                     value: Audio.volume
                     onMoved: Audio.setVolume(value)
                 }
@@ -131,8 +133,24 @@ PanelWindow {
                     onMoved: Brightness.set(value)
                 }
 
+                StyledSlider {
+                    Layout.fillWidth: true
+                    visible: KeyboardLight.available
+                    icon: "backlight_high"
+                    value: KeyboardLight.value
+                    stepSize: KeyboardLight.stepSize
+                    snapMode: Slider.SnapAlways
+                    onMoved: KeyboardLight.set(value)
+                }
+
+                BatteryCard {
+                    Layout.fillWidth: true
+                    visible: Battery.present
+                }
+
                 PowerProfileRow {
                     Layout.fillWidth: true
+                    visible: Power.available
                 }
 
                 MediaCard {
@@ -179,8 +197,8 @@ PanelWindow {
                 StyledText {
                     visible: Notifs.count === 0
                     Layout.alignment: Qt.AlignHCenter
-                    text: "All caught up ✦"
-                    color: Theme.onSurfaceVariant
+                    text: "All caught up"
+                    color: Theme.overSurfaceVariant
                 }
             }
         }

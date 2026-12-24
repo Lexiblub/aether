@@ -21,12 +21,12 @@ StyledRect {
     MaterialIcon {
         id: iconText
         anchors.centerIn: parent
-        color: root.active ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+        color: root.active ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
         fill: root.active ? 1 : 0
     }
 
     StateLayer {
-        layerColor: root.active ? Theme.onPrimaryContainer : Theme.onSurface
+        layerColor: root.active ? Theme.overPrimaryContainer : Theme.overSurface
         onClicked: root.clicked()
     }
 }

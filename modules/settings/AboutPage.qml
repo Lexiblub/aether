@@ -13,8 +13,8 @@ ColumnLayout {
         RowLayout {
             spacing: Appearance.padding.large
 
-            StyledText {
-                text: "✦"
+            MaterialIcon {
+                text: "asterisk"
                 color: Theme.primary
                 font.pixelSize: 48
             }
@@ -29,7 +29,7 @@ ColumnLayout {
                 }
                 StyledText {
                     text: "A fluid, secure, endlessly customizable shell for Hyprland"
-                    color: Theme.onSurfaceVariant
+                    color: Theme.overSurfaceVariant
                     font.pixelSize: Appearance.font.small
                 }
                 StyledText {
@@ -70,7 +70,7 @@ ColumnLayout {
                     anchors.centerIn: parent
                     text: "Open"
                     font.pixelSize: Appearance.font.small
-                    color: Theme.onSurfaceVariant
+                    color: Theme.overSurfaceVariant
                 }
                 StateLayer {
                     onClicked: Qt.openUrlExternally(linkRow.url)
@@ -90,7 +90,7 @@ ColumnLayout {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
             font.pixelSize: Appearance.font.small
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
             text: "Built on Quickshell by outfoxxed. Inspired by Caelestia (caelestia-dots) and Ambxst (Axenide). Dynamic colors by matugen. Thank you to all of them — Aether exists because their work is excellent."
         }
     }

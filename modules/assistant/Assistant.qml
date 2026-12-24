@@ -67,7 +67,7 @@ PanelWindow {
                     StyledText {
                         text: Ai.model
                         font.pixelSize: Appearance.font.small
-                        color: Theme.onSurfaceVariant
+                        color: Theme.overSurfaceVariant
                     }
                 }
 
@@ -83,7 +83,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         text: Ai.isLocal ? "local" : "cloud"
                         font.pixelSize: Appearance.font.small
-                        color: Ai.isLocal ? Theme.onSecondaryContainer : Theme.onTertiary
+                        color: Ai.isLocal ? Theme.overSecondaryContainer : Theme.overTertiary
                     }
                 }
 
@@ -120,7 +120,7 @@ PanelWindow {
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     text: "The assistant is off by default — nothing leaves this machine until you turn it on. Local mode (Ollama) keeps it that way even when enabled."
-                    color: Theme.onSurfaceVariant
+                    color: Theme.overSurfaceVariant
                 }
                 StyledRect {
                     Layout.alignment: Qt.AlignHCenter
@@ -133,11 +133,11 @@ PanelWindow {
                         id: enableText
                         anchors.centerIn: parent
                         text: "Enable assistant"
-                        color: Theme.onPrimary
+                        color: Theme.overPrimary
                         font.weight: 600
                     }
                     StateLayer {
-                        layerColor: Theme.onPrimary
+                        layerColor: Theme.overPrimary
                         onClicked: {
                             Config.ai.enabled = true;
                             Config.save();
@@ -183,10 +183,11 @@ PanelWindow {
                             anchors.margins: Appearance.padding.normal
                             anchors.leftMargin: Appearance.padding.large
                             anchors.rightMargin: Appearance.padding.large
-                            text: bubbleWrap.modelData.content || (Ai.busy ? "…" : "")
+                            // The invisible space keeps an answer from loading pictures from the web
+                            text: bubbleWrap.modelData.content.replace(/!\[/g, "!\u200b[") || (Ai.busy ? "…" : "")
                             wrapMode: Text.Wrap
                             textFormat: Text.MarkdownText
-                            color: bubbleWrap.user ? Theme.onPrimaryContainer : Theme.onSurface
+                            color: bubbleWrap.user ? Theme.overPrimaryContainer : Theme.overSurface
                         }
                     }
                 }

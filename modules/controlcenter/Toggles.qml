@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 import qs.config
@@ -56,15 +57,47 @@ GridLayout {
 
     ToggleTile {
         Layout.fillWidth: true
+        icon: "coffee"
+        label: "Keep awake"
+        sublabel: Idle.keepAwake ? "Until you turn it off" : "Off"
+        checked: Idle.keepAwake
+        onToggled: Idle.keepAwake = !Idle.keepAwake
+    }
+
+    ToggleTile {
+        Layout.fillWidth: true
+        visible: ScreenRotation.available
+        icon: Icons.rotation(ScreenRotation.orientation, ScreenRotation.auto)
+        label: "Auto-rotate"
+        sublabel: ScreenRotation.auto ? "On" : "Locked"
+        checked: ScreenRotation.auto
+        onToggled: ScreenRotation.toggleAuto()
+    }
+
+    ToggleTile {
+        Layout.fillWidth: true
+        Layout.columnSpan: ScreenRotation.available ? 1 : 2
         icon: "sports_esports"
         label: "Game mode"
         sublabel: root.gameMode ? "Animations off" : "Off"
         checked: root.gameMode
         onToggled: {
-            root.gameMode = !root.gameMode;
-            const v = root.gameMode ? 0 : 1;
-            Quickshell.execDetached(["hyprctl", "--batch",
-                `keyword animations:enabled ${v}; keyword decoration:blur:enabled ${v}; keyword decoration:shadow:enabled ${v}`]);
+            if (root.gameMode) {
+                Quickshell.execDetached(["hyprctl", "reload"]); // back to what your config says
+                return;
+            }
+            root.gameMode = true;
+            Quickshell.execDetached(["hyprctl", "eval",
+                "hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false }, shadow = { enabled = false } } })"]);
+        }
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event): void {
+            if (event.name === "configreloaded")
+                root.gameMode = false;
         }
     }
 }
