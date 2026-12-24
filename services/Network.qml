@@ -52,9 +52,11 @@ Singleton {
         statusProc.running = true;
     }
 
+    /** Lists the networks known already, then looks for new ones, which takes a few seconds. */
     function scan(): void {
         scanning = true;
-        scanProc.running = true;
+        listProc.rescan = false;
+        listProc.running = true;
     }
 
     function toggleWifi(): void {
@@ -70,12 +72,24 @@ Singleton {
         failed = "";
         connectProc.command = ["nmcli", ...(password ? ["--ask"] : []), "--wait", "40", "device", "wifi", "connect", name];
         connectProc.password = password;
+        connectProc.questions = 0;
+        connectProc.isNew = !networks.find(n => n.ssid === name)?.saved;
         connectProc.running = true;
     }
 
     function disconnect(): void {
         actionProc.command = ["nmcli", "device", "disconnect", wifiDevice];
         actionProc.running = true;
+    }
+
+    /** NetworkManager saves a new network at once, wrong password included. This removes it again. */
+    function forget(name: string): void {
+        Quickshell.execDetached(["sh", "-c", `
+            nmcli -t -f UUID,TYPE,TIMESTAMP connection show | sed -n 's/:802-11-wireless:0$//p' |
+                while read -r id; do
+                    [ "$(nmcli -e no -g 802-11-wireless.ssid connection show "$id")" = "$1" ] &&
+                        nmcli connection delete uuid "$id"
+                done`, "sh", name]);
     }
 
     function explain(message: string): string {
@@ -102,6 +116,15 @@ Singleton {
         interval: 400
         running: true
         onTriggered: root.refresh()
+    }
+
+    // The card needs a moment to come on before it can look for networks
+    onWifiEnabledChanged: wifiEnabled ? switchedOn.restart() : networks = []
+
+    Timer {
+        id: switchedOn
+        interval: 3000
+        onTriggered: root.scan()
     }
 
     // NetworkManager sends no event when the signal gets stronger or weaker
@@ -133,15 +156,17 @@ Singleton {
     }
 
     Process {
-        id: scanProc
+        id: listProc
+        property bool rescan: false
         environment: root.untranslated
         command: ["sh", "-c", `
-            nmcli -t -f ACTIVE,SIGNAL,SECURITY,SSID device wifi list --rescan yes; echo ---
-            nmcli -t -f TYPE,NAME connection show`]
+            nmcli -t -f ACTIVE,SIGNAL,SECURITY,SSID device wifi list --rescan ${rescan ? "yes" : "no"}; echo ---
+            nmcli -t -f UUID,TYPE connection show | sed -n 's/:802-11-wireless$//p' |
+                xargs -r nmcli -g 802-11-wireless.ssid connection show`]
         stdout: StdioCollector {
             onStreamFinished: {
                 const [found, profiles] = root.sections(text);
-                const saved = (profiles ?? []).filter(f => f[0] === "802-11-wireless").map(f => f[1]);
+                const saved = (profiles ?? []).map(f => f[0]);
                 const nets = [];
                 for (const [active, signal, security, ssid] of found) {
                     // One network can have many access points. nmcli lists the best one first.
@@ -156,11 +181,18 @@ Singleton {
                         saved: saved.includes(ssid)
                     });
                 }
-                nets.sort((a, b) => (b.active - a.active) || (b.signal - a.signal));
+                // Signals change all the time. By bars and name, the list stays calm.
+                const bars = n => Math.floor(n.signal / 20);
+                nets.sort((a, b) => (b.active - a.active) || (b.saved - a.saved)
+                    || (bars(b) - bars(a)) || a.ssid.localeCompare(b.ssid));
                 root.networks = nets;
             }
         }
-        onExited: root.scanning = false
+        onExited: {
+            root.scanning = !rescan;
+            rescan = !rescan;
+            running = rescan;
+        }
     }
 
     Process {
@@ -171,21 +203,33 @@ Singleton {
     Process {
         id: connectProc
         property string password: ""
+        property int questions: 0       // how often nmcli asked for the password
+        property bool isNew: false
         environment: root.untranslated
         stdinEnabled: true
+        stdout: SplitParser {
+            // The password was wrong if nmcli asks again. It would go on until its time is up.
+            onRead: line => {
+                if (line.includes("are required to access") && ++connectProc.questions > 1)
+                    connectProc.running = false;
+            }
+        }
         stderr: StdioCollector {
             id: connectError
         }
         onStarted: {
+            // nmcli suggests the old password, as if you had typed it. Ctrl+U clears the line.
             if (password)
-                write(password + "\n");
+                write(`\u0015${password}\n`);
             password = "";
         }
         onExited: code => {
             if (code !== 0) {
-                root.error = root.explain(connectError.text);
+                root.error = questions > 1 ? "Wrong password" : root.explain(connectError.text);
                 root.failed = root.connecting;
             }
+            if (questions > 1 && isNew)
+                root.forget(root.connecting);
             root.connecting = "";
             root.refresh();
             root.scan();

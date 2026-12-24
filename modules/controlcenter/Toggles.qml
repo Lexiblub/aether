@@ -21,9 +21,10 @@ GridLayout {
 
     ToggleTile {
         Layout.fillWidth: true
-        icon: Network.ethernet ? "lan" : Icons.wifi(Network.strength, Network.connected)
-        label: Network.ssid || (Network.ethernet ? "Ethernet" : "Wi-Fi")
-        sublabel: Network.wifiEnabled ? (Network.connected ? "Connected" : "On") : "Off"
+        readonly property bool cable: Network.ethernet && !Network.ssid
+        icon: cable ? "lan" : Icons.wifi(Network.strength, Network.connected)
+        label: Network.ssid || (cable ? "Ethernet" : "Wi-Fi")
+        sublabel: Network.connected ? "Connected" : Network.wifiEnabled ? "On" : "Off"
         checked: Network.wifiEnabled
         expandable: true
         onToggled: Network.toggleWifi()

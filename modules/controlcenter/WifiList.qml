@@ -1,3 +1,4 @@
+import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.config
@@ -11,6 +12,8 @@ StyledRect {
     property string askFor: ""     // network whose password field is open
 
     function choose(net): void {
+        if (Network.connecting)
+            return;
         askFor = "";
         if (net.active)
             Network.disconnect();
@@ -18,6 +21,13 @@ StyledRect {
             Network.connect(net.ssid, "");
         else
             askFor = net.ssid;
+    }
+
+    onVisibleChanged: {
+        if (!visible) {
+            askFor = "";
+            Network.failed = "";
+        }
     }
 
     Connections {
@@ -56,14 +66,19 @@ StyledRect {
         }
 
         Repeater {
-            model: Network.networks.slice(0, 8)
+            // By name, so that a finished scan doesn't replace the field you are typing in
+            model: ScriptModel {
+                values: Network.networks.map(n => n.ssid)
+            }
 
             ColumnLayout {
                 id: netRow
 
-                required property var modelData
-                readonly property string message: Network.connecting === modelData.ssid ? "Connecting…"
-                    : Network.failed === modelData.ssid ? Network.error : ""
+                required property string modelData
+                readonly property var net: Network.networks.find(n => n.ssid === modelData) ?? {}
+                readonly property bool active: net.active ?? false
+                readonly property string message: Network.connecting === modelData ? "Connecting…"
+                    : Network.failed === modelData ? Network.error : ""
 
                 Layout.fillWidth: true
                 spacing: Appearance.padding.small
@@ -72,10 +87,10 @@ StyledRect {
                     Layout.fillWidth: true
                     implicitHeight: 40
                     radius: Appearance.rounding.normal
-                    color: netRow.modelData.active ? Theme.primaryContainer : "transparent"
+                    color: netRow.active ? Theme.primaryContainer : "transparent"
 
                     StateLayer {
-                        onClicked: root.choose(netRow.modelData)
+                        onClicked: root.choose(netRow.net)
                     }
 
                     RowLayout {
@@ -85,14 +100,14 @@ StyledRect {
                         spacing: Appearance.padding.normal
 
                         MaterialIcon {
-                            text: Icons.wifi(netRow.modelData.signal, true)
+                            text: Icons.wifi(netRow.net.signal ?? 0, true)
                             font.pixelSize: Appearance.font.large
-                            color: netRow.modelData.active ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
+                            color: netRow.active ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
                         }
                         StyledText {
                             Layout.fillWidth: true
-                            text: netRow.modelData.ssid
-                            color: netRow.modelData.active ? Theme.overPrimaryContainer : Theme.overSurface
+                            text: netRow.modelData
+                            color: netRow.active ? Theme.overPrimaryContainer : Theme.overSurface
                         }
                         StyledText {
                             visible: text.length > 0
@@ -101,28 +116,28 @@ StyledRect {
                             color: Network.connecting ? Theme.overSurfaceVariant : Theme.error
                         }
                         MaterialIcon {
-                            visible: netRow.modelData.secure
+                            visible: netRow.net.secure ?? false
                             text: "lock"
                             font.pixelSize: Appearance.font.normal
-                            color: netRow.modelData.active ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
+                            color: netRow.active ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
                         }
                     }
                 }
 
                 // Password prompt (sent to nmcli via stdin, never argv)
                 RowLayout {
-                    visible: root.askFor === netRow.modelData.ssid && !netRow.modelData.enterprise
+                    visible: root.askFor === netRow.modelData && !netRow.net.enterprise
                     Layout.fillWidth: true
                     spacing: Appearance.padding.small
 
                     onVisibleChanged: {
+                        pwField.clear();
                         if (visible)
                             pwField.forceActiveFocus();
                     }
 
                     function submit(): void {
-                        Network.connect(netRow.modelData.ssid, pwField.text);
-                        pwField.text = "";
+                        Network.connect(netRow.modelData, pwField.text);
                         root.askFor = "";
                     }
 
@@ -141,7 +156,7 @@ StyledRect {
 
                 // Company and university networks need more than a password
                 StyledText {
-                    visible: root.askFor === netRow.modelData.ssid && netRow.modelData.enterprise
+                    visible: root.askFor === netRow.modelData && (netRow.net.enterprise ?? false)
                     Layout.fillWidth: true
                     Layout.leftMargin: Appearance.padding.normal
                     wrapMode: Text.Wrap
@@ -154,7 +169,7 @@ StyledRect {
 
         StyledText {
             visible: Network.networks.length === 0 && !Network.scanning
-            text: "No networks found"
+            text: Network.wifiEnabled ? "No networks found" : "Wi-Fi is off"
             color: Theme.overSurfaceVariant
             font.pixelSize: Appearance.font.small
         }
