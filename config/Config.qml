@@ -24,6 +24,9 @@ Singleton {
     property alias lock: lockJson
     property alias session: sessionJson
     property alias security: securityJson
+    property alias power: powerJson
+    property alias keyboardLight: keyboardLightJson
+    property alias rotation: rotationJson
 
     function save(): void {
         view.writeAdapter();
@@ -130,15 +133,36 @@ Singleton {
             property JsonObject session: JsonObject {
                 id: sessionJson
                 property bool confirmActions: true
-                property string logoutCommand: "hyprctl dispatch exit"
+                property string logoutCommand: ""         // "" = ask Hyprland to exit
             }
 
             property JsonObject security: JsonObject {
                 id: securityJson
                 // Visible notification on every capture. On by default; turning it
                 // off is an explicit, logged choice in the settings app.
-                property bool captureNotifications: true
                 property bool lockBeforeSuspend: true
+            }
+
+            property JsonObject power: JsonObject {
+                id: powerJson
+                property bool saverOnBattery: true        // power-saver profile while unplugged
+                property bool lowBatteryWarnings: true    // at 20, 10 and 5 %
+                // Minutes without input. 0 = never.
+                property int lockAfter: 5
+                property int screenOffAfter: 6
+                property int sleepAfterOnBattery: 10
+                property int sleepAfterPluggedIn: 30
+            }
+
+            property JsonObject keyboardLight: JsonObject {
+                id: keyboardLightJson
+                property int offAfter: 60                 // seconds without input, 0 = never
+            }
+
+            property JsonObject rotation: JsonObject {
+                id: rotationJson
+                property bool auto: true                  // follow the tilt sensor
+                property string output: ""                // "" = the laptop's own screen
             }
         }
     }

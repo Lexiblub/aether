@@ -1,7 +1,9 @@
 //@ pragma UseQApplication
 //@ pragma Env QS_NO_RELOAD_POPUP=1
 
+import QtQuick
 import Quickshell
+import qs.services
 import qs.modules.background
 import qs.modules.bar
 import qs.modules.notifications
@@ -29,4 +31,7 @@ ShellRoot {
     SettingsWindow {}
     Shortcuts {}
     IpcHandlers {}
+
+    // These work in the background. Nothing on screen would start them.
+    Component.onCompleted: [Power, Idle, KeyboardLight, ScreenRotation]
 }

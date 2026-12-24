@@ -51,8 +51,9 @@ Singleton {
     }
 
     function generateDynamic(): void {
-        if (!current)
+        if (!current || matugenProc.running)
             return;
+        matugenProc.image = current;
         matugenProc.running = true;
     }
 
@@ -91,13 +92,25 @@ Singleton {
 
     Process {
         id: matugenProc
-        command: ["matugen", "image", root.current, "--json", "hex", "--dry-run"]
+        property string image
+        // matugen 4 asks which of the picture's colors to use; 0 is the main one
+        command: ["matugen", "image", image, "--source-color-index", "0", "--json", "hex", "--dry-run"]
+        onExited: code => {
+            if (code !== 0)
+                console.warn("aether: matugen failed:", errors.text);
+            if (image !== root.current)
+                root.generateDynamic(); // the wallpaper changed in the meantime
+        }
+        stderr: StdioCollector {
+            id: errors
+        }
         stdout: StdioCollector {
             onStreamFinished: {
+                if (!text)
+                    return;
                 try {
-                    const data = JSON.parse(text);
+                    const colors = JSON.parse(text).colors;
                     const flavor = Config.appearance.darkMode ? "dark" : "light";
-                    const src = data.colors[flavor];
                     const roles = [
                         "primary", "on_primary", "primary_container", "on_primary_container",
                         "secondary", "on_secondary", "secondary_container", "on_secondary_container",
@@ -109,8 +122,8 @@ Singleton {
                     const out = { name: "dynamic", flavor };
                     for (const r of roles) {
                         const camel = r.replace(/_([a-z])/g, (_, ch) => ch.toUpperCase());
-                        if (src[r])
-                            out[camel] = src[r];
+                        if (colors[r])
+                            out[camel] = colors[r][flavor].color;
                     }
                     root.writeFile(Paths.schemeFile, JSON.stringify(out, null, 2));
                 } catch (e) {

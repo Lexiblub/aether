@@ -65,10 +65,24 @@
   },
   "session": {
     "confirmActions": true,
-    "logoutCommand": "hyprctl dispatch exit"
+    "logoutCommand": ""
   },
   "security": {
-    "captureNotifications": true,
     "lockBeforeSuspend": true
+  },
+  "power": {
+    "saverOnBattery": true,
+    "lowBatteryWarnings": true,
+    "lockAfter": 5,
+    "screenOffAfter": 6,
+    "sleepAfterOnBattery": 10,
+    "sleepAfterPluggedIn": 30
+  },
+  "keyboardLight": {
+    "offAfter": 60
+  },
+  "rotation": {
+    "auto": true,
+    "output": ""
   }
 }

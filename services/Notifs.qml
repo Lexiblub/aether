@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Services.Notifications
 import QtQuick
+import qs.config
 
 Singleton {
     id: root
@@ -23,6 +24,18 @@ Singleton {
         popups = popups.filter(p => p !== n);
     }
 
+    /**
+     * What a notification says, for Text.StyledText. Apps may use a little formatting.
+     * Other tags show as they are; <img> would load a picture from the web.
+     */
+    function body(n): string {
+        return (n?.body ?? "").replace(/<(?!\/?(b|i|u|a|br)\b)/gi, "&lt;").replace(/\n/g, "<br>");
+    }
+
+    function dismissById(id: int): void {
+        all.values.find(n => n.id === id)?.dismiss();
+    }
+
     function clearAll(): void {
         for (const n of [...all.values])
             n.dismiss();
@@ -41,8 +54,9 @@ Singleton {
 
         onNotification: n => {
             n.tracked = true;
-            if (!root.dnd) {
-                root.popups = [...root.popups, n].slice(-8);
+            // Critical ones, such as an empty battery, always show
+            if (!root.dnd || n.urgency === NotificationUrgency.Critical) {
+                root.popups = [...root.popups, n].slice(-Config.notifs.maxVisible);
                 root.popupAdded();
             }
         }

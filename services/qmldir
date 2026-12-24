@@ -1,7 +1,13 @@
 singleton Visibilities 1.0 Visibilities.qml
 singleton Audio 1.0 Audio.qml
 singleton Brightness 1.0 Brightness.qml
+singleton KeyboardLight 1.0 KeyboardLight.qml
+LightDevice 1.0 LightDevice.qml
+IdleTimer 1.0 IdleTimer.qml
 singleton Battery 1.0 Battery.qml
+singleton Power 1.0 Power.qml
+singleton Idle 1.0 Idle.qml
+singleton ScreenRotation 1.0 ScreenRotation.qml
 singleton Network 1.0 Network.qml
 singleton BluetoothSvc 1.0 BluetoothSvc.qml
 singleton SystemStats 1.0 SystemStats.qml

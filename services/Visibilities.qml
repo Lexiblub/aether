@@ -1,6 +1,8 @@
 pragma Singleton
 import Quickshell
+import Quickshell.Io
 import QtQuick
+import qs.utils
 
 /** Which panels are open. Single source of truth for every drawer/overlay. */
 Singleton {
@@ -13,7 +15,27 @@ Singleton {
     property bool assistant: false
     property bool capture: false
     property bool settings: false
-    property bool locked: false
+
+    // Remembered outside of the shell. If the shell crashes or reloads while
+    // locked, the compositor keeps the session locked, and the new shell has to
+    // show the lock screen again or there would be no way to unlock it.
+    property bool locked: lockFile.text() === "locked"
+    onLockedChanged: lockFile.setText(locked ? "locked" : "")
+
+    Binding {
+        // Reloading the shell, when its files change, would lose the lock screen
+        target: Quickshell
+        property: "watchFiles"
+        value: !root.locked
+    }
+
+    FileView {
+        id: lockFile
+        path: `${Paths.runtime}/aether-lock`
+        blockLoading: true
+        blockWrites: true
+        printErrors: false
+    }
 
     function open(name: string, arg: string): void {
         setPanel(name, true, arg);

@@ -1,45 +1,40 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Io
 import QtQuick
 
+/** Brightness of the laptop's own screen. */
 Singleton {
     id: root
 
-    property real value: 0.5
-    readonly property bool available: maxRaw > 0
-    property int maxRaw: 0
+    readonly property bool available: light.available
+    readonly property real value: light.available ? light.level / light.max : 1
 
     signal adjusted()
 
+    // Small steps where the eye notices them, in the dark
+    readonly property list<int> steps: [1, 2, 4, 6, 8, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
+
     function set(v: real): void {
-        value = Math.max(0.01, Math.min(1, v));
-        setProc.command = ["brightnessctl", "-q", "set", `${Math.round(value * 100)}%`];
-        setProc.running = true;
+        if (!available)
+            return;
+        // Never 0: that turns many screens off completely
+        light.write(Math.max(1, Math.round(Math.max(0.01, Math.min(1, v)) * light.max)));
         adjusted();
     }
 
-    function increment(): void { set(value + 0.05); }
-    function decrement(): void { set(value - 0.05); }
-
-    Process {
-        id: setProc
+    function increment(): void {
+        const now = Math.round(value * 100);
+        set((steps.find(s => s > now) ?? 100) / 100);
     }
 
-    Process {
-        id: getProc
-        running: true
-        command: ["brightnessctl", "-m"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                // device,class,current,percent%,max
-                const parts = text.trim().split(",");
-                if (parts.length >= 5) {
-                    root.maxRaw = parseInt(parts[4]) || 0;
-                    const pct = parseInt(parts[3]) || 0;
-                    root.value = pct / 100;
-                }
-            }
-        }
+    function decrement(): void {
+        const now = Math.round(value * 100);
+        set((steps.filter(s => s < now).pop() ?? 1) / 100);
+    }
+
+    LightDevice {
+        id: light
+        which: "screen"
+        onChangedElsewhere: root.adjusted()
     }
 }

@@ -7,7 +7,7 @@ Singleton {
     readonly property string config: `${Quickshell.env("XDG_CONFIG_HOME") || `${home}/.config`}/aether`
     readonly property string state: `${Quickshell.env("XDG_STATE_HOME") || `${home}/.local/state`}/aether`
     readonly property string cache: `${Quickshell.env("XDG_CACHE_HOME") || `${home}/.cache`}/aether`
-    readonly property string data: `${Quickshell.env("XDG_DATA_HOME") || `${home}/.local/share`}/aether`
+    readonly property string data: Quickshell.shellDir   // where the shell itself is installed
     readonly property string runtime: Quickshell.env("XDG_RUNTIME_DIR") || `/run/user/${Quickshell.env("UID")}`
 
     readonly property string scripts: `${data}/scripts`

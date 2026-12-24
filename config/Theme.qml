@@ -7,8 +7,13 @@ import qs.utils
 /**
  * Active color scheme (Material 3 roles).
  * Backed by ~/.local/state/aether/scheme.json which is either a bundled preset
- * (copied by `aether scheme set <name>`) or generated from the wallpaper by
- * matugen (`aether scheme set dynamic` / wallpaper change). Hot-reloads.
+ * (copied by `aether scheme <name>`) or generated from the wallpaper by
+ * matugen (`aether scheme dynamic` / wallpaper change). Hot-reloads.
+ *
+ * Material calls the colour for content on top of a surface "onSurface". QML
+ * can't: `onSurface: ...` next to a `surface` property is compiled as a signal
+ * handler, so the colour is silently never set and renders black. Hence
+ * "overSurface" here. Theme files keep the standard Material names.
  */
 Singleton {
     id: root
@@ -16,20 +21,20 @@ Singleton {
     readonly property bool isDark: scheme.flavor !== "light"
 
     readonly property color primary: c(scheme.primary, "#c6a7f4")
-    readonly property color onPrimary: c(scheme.onPrimary, "#2b1664")
+    readonly property color overPrimary: c(scheme.onPrimary, "#2b1664")
     readonly property color primaryContainer: c(scheme.primaryContainer, "#473b85")
-    readonly property color onPrimaryContainer: c(scheme.onPrimaryContainer, "#e6deff")
+    readonly property color overPrimaryContainer: c(scheme.onPrimaryContainer, "#e6deff")
     readonly property color secondary: c(scheme.secondary, "#c9c3dc")
-    readonly property color onSecondary: c(scheme.onSecondary, "#312e41")
+    readonly property color overSecondary: c(scheme.onSecondary, "#312e41")
     readonly property color secondaryContainer: c(scheme.secondaryContainer, "#484459")
-    readonly property color onSecondaryContainer: c(scheme.onSecondaryContainer, "#e5dff9")
+    readonly property color overSecondaryContainer: c(scheme.onSecondaryContainer, "#e5dff9")
     readonly property color tertiary: c(scheme.tertiary, "#edb8cd")
-    readonly property color onTertiary: c(scheme.onTertiary, "#482536")
+    readonly property color overTertiary: c(scheme.onTertiary, "#482536")
     readonly property color error: c(scheme.error, "#ffb4ab")
-    readonly property color onError: c(scheme.onError, "#690005")
+    readonly property color overError: c(scheme.onError, "#690005")
     readonly property color surface: c(scheme.surface, "#141318")
-    readonly property color onSurface: c(scheme.onSurface, "#e6e1e9")
-    readonly property color onSurfaceVariant: c(scheme.onSurfaceVariant, "#c9c4d0")
+    readonly property color overSurface: c(scheme.onSurface, "#e6e1e9")
+    readonly property color overSurfaceVariant: c(scheme.onSurfaceVariant, "#c9c4d0")
     readonly property color surfaceContainerLow: c(scheme.surfaceContainerLow, "#1c1b20")
     readonly property color surfaceContainer: c(scheme.surfaceContainer, "#211f26")
     readonly property color surfaceContainerHigh: c(scheme.surfaceContainerHigh, "#2b2930")

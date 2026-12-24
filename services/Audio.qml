@@ -14,9 +14,24 @@ Singleton {
     readonly property bool micMuted: source?.audio?.muted ?? false
 
     signal volumeAdjusted()
+    signal micAdjusted()
 
     PwObjectTracker {
         objects: [root.sink, root.source]
+    }
+
+    // Volume keys can be bound outside of Aether too. Show every change, except
+    // the ones that only come from switching to other speakers or headphones.
+    onSinkChanged: switched.restart()
+    onSourceChanged: switched.restart()
+    onVolumeChanged: if (!switched.running) volumeAdjusted()
+    onMutedChanged: if (!switched.running) volumeAdjusted()
+    onMicMutedChanged: if (!switched.running) micAdjusted()
+
+    Timer {
+        id: switched
+        interval: 1500
+        running: true
     }
 
     function setVolume(v: real): void {
@@ -38,7 +53,9 @@ Singleton {
     }
 
     function toggleMicMute(): void {
-        if (source?.ready && source?.audio)
+        if (source?.ready && source?.audio) {
             source.audio.muted = !source.audio.muted;
+            micAdjusted();
+        }
     }
 }
