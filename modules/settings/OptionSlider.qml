@@ -5,6 +5,7 @@ import qs.widgets
 
 ColumnLayout {
     id: root
+    opacity: enabled ? 1 : 0.4
 
     property string label: ""
     property real value: 0

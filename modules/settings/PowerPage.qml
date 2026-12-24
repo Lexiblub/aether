@@ -85,6 +85,7 @@ ColumnLayout {
         }
 
         Note {
+            visible: Idle.owner !== "you"
             text: "Videos keep the screen on, and music keeps the laptop awake."
         }
     }
@@ -94,7 +95,7 @@ ColumnLayout {
         visible: KeyboardLight.available
 
         OptionSlider {
-            label: "Turn off when not typing"
+            label: "Turn off when not in use"
             value: Config.keyboardLight.offAfter
             from: 0; to: 300; stepSize: 10
             fmt: v => v > 0 ? `${Math.round(v)} s` : "Never"

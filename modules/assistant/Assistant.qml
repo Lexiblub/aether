@@ -26,10 +26,30 @@ PanelWindow {
 
     onVisibleChanged: if (visible) input.forceActiveFocus()
 
+    /**
+     * Markdown as Text can handle it. HTML makes Text drop everything that follows, and
+     * pictures would be loaded from the web. Links are unreadable on a dark background
+     * and cannot be clicked, so they become addresses. Code stays as it is.
+     */
+    function markdown(text: string): string {
+        const special = /(```[^]*?(?:```|$)|`[^`\n]+`)|!?\[([^\]\n]*)\]\((\S+?)\)|https?:\/\/[^\s<>)\]]+|!\[|</g;
+        return text.replace(special, (found, code, label, address) => {
+            if (code) return code;
+            if (address) return `${label} (\`${address}\`)`;
+            if (found === "<") return "&lt;";
+            return found === "![" ? "!\u200b[" : `\`${found}\``;
+        });
+    }
+
     HyprlandFocusGrab {
         windows: [win]
         active: win.visible
         onCleared: Visibilities.close("assistant")
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        onActivated: Visibilities.close("assistant")
     }
 
     StyledRect {
@@ -183,8 +203,7 @@ PanelWindow {
                             anchors.margins: Appearance.padding.normal
                             anchors.leftMargin: Appearance.padding.large
                             anchors.rightMargin: Appearance.padding.large
-                            // The invisible space keeps an answer from loading pictures from the web
-                            text: bubbleWrap.modelData.content.replace(/!\[/g, "!\u200b[") || (Ai.busy ? "…" : "")
+                            text: win.markdown(bubbleWrap.modelData.content) || (Ai.busy ? "…" : "")
                             wrapMode: Text.Wrap
                             textFormat: Text.MarkdownText
                             color: bubbleWrap.user ? Theme.overPrimaryContainer : Theme.overSurface

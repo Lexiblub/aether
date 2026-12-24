@@ -11,6 +11,7 @@ PanelWindow {
     id: win
 
     property string armed: ""   // action awaiting confirmation
+    property int selected: -1   // chosen with the arrow keys
 
     visible: Visibilities.session
     color: "transparent"
@@ -25,7 +26,11 @@ PanelWindow {
         right: true
     }
 
-    onVisibleChanged: armed = ""
+    onVisibleChanged: {
+        selected = -1;
+        armed = "";
+    }
+    onSelectedChanged: armed = ""
 
     HyprlandFocusGrab {
         windows: [win]
@@ -51,6 +56,8 @@ PanelWindow {
     }
 
     function trigger(action): void {
+        if (!action)
+            return;
         // Destructive actions ask twice unless the user disabled confirmation
         const destructive = ["logout", "reboot", "shutdown"].includes(action.id);
         if (destructive && Config.session.confirmActions && armed !== action.id) {
@@ -75,6 +82,14 @@ PanelWindow {
         anchors.centerIn: parent
         spacing: Appearance.padding.large
 
+        focus: true
+        Keys.onLeftPressed: win.selected = Math.max(0, win.selected - 1)
+        Keys.onRightPressed: win.selected = Math.min(win.actions.length - 1, win.selected + 1)
+        Keys.onTabPressed: win.selected = (win.selected + 1) % win.actions.length
+        Keys.onReturnPressed: win.trigger(win.actions[win.selected])
+        Keys.onEnterPressed: win.trigger(win.actions[win.selected])
+        Keys.onEscapePressed: Visibilities.close("session")
+
         Repeater {
             model: win.actions
 
@@ -82,16 +97,16 @@ PanelWindow {
                 id: tile
 
                 required property var modelData
+                required property int index
                 readonly property bool isArmed: win.armed === modelData.id
+                readonly property bool isSelected: win.selected === index
 
                 implicitWidth: 120
                 implicitHeight: 120
                 radius: Appearance.rounding.large
                 color: isArmed ? Theme.error : Theme.panel(Theme.surfaceContainerHigh)
-                border.width: 1
-                border.color: isArmed ? Theme.error : Theme.outlineVariant
-
-                Keys.onEscapePressed: Visibilities.close("session")
+                border.width: isSelected ? 2 : 1
+                border.color: isArmed ? Theme.error : isSelected ? Theme.primary : Theme.outlineVariant
 
                 StateLayer {
                     layerColor: tile.isArmed ? Theme.overError : Theme.overSurface

@@ -29,7 +29,10 @@ PanelWindow {
         spacing: Appearance.padding.normal
 
         Repeater {
-            model: Notifs.popups
+            // Keeps the others and their timers when one comes or goes
+            model: ScriptModel {
+                values: Notifs.popups
+            }
 
             NotificationCard {
                 required property var modelData

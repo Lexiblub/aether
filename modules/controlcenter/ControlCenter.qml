@@ -41,6 +41,11 @@ PanelWindow {
         onCleared: Visibilities.close("controlcenter")
     }
 
+    Shortcut {
+        sequence: "Escape"
+        onActivated: Visibilities.close("controlcenter")
+    }
+
     StyledRect {
         anchors.fill: parent
         color: Theme.panel(Theme.surface)
@@ -185,7 +190,9 @@ PanelWindow {
                 }
 
                 Repeater {
-                    model: [...Notifs.all.values].reverse()
+                    model: ScriptModel {
+                        values: [...Notifs.all.values].reverse()
+                    }
 
                     NotifRow {
                         required property var modelData

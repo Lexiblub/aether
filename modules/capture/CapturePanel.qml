@@ -15,6 +15,7 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "aether-capture"
     WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
     anchors.bottom: true
     margins.bottom: Math.round(screen.height * 0.12)
@@ -25,6 +26,11 @@ PanelWindow {
         windows: [win]
         active: win.visible
         onCleared: Visibilities.close("capture")
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        onActivated: Visibilities.close("capture")
     }
 
     function run(args): void {

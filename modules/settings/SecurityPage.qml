@@ -40,7 +40,7 @@ ColumnLayout {
             }
         }
 
-        Guarantee { text: "Zero telemetry. The only network calls are the ones you enable: weather (Open-Meteo) and cloud AI providers." }
+        Guarantee { text: "Zero telemetry. The only network calls are the ones you enable: weather (Open-Meteo) and cloud AI providers. If your music player gives a web address for the album cover, the cover is loaded from there." }
         Guarantee { text: "API keys live in the system keyring (libsecret). They are never written to config files and never appear in process arguments." }
         Guarantee { text: "The lock screen uses the ext-session-lock protocol and PAM. If the shell crashes while locked, the compositor keeps the session locked. There is no IPC unlock path." }
         Guarantee { text: "Every screenshot and recording shows a notification. Nothing is captured silently." }

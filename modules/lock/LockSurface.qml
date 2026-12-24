@@ -128,18 +128,20 @@ Rectangle {
         StyledText {
             Layout.alignment: Qt.AlignHCenter
             visible: root.failed
-            text: "Authentication failed"
+            text: root.reason || "Wrong password"
             color: Theme.error
         }
     }
 
     property bool authenticating: false
     property bool failed: false
+    property string reason: ""      // if the system gives one
 
     function tryUnlock(): void {
         if (authenticating || field.text.length === 0)
             return;
         failed = false;
+        reason = "";
         authenticating = true;
         pam.start();
     }
@@ -153,6 +155,13 @@ Rectangle {
             if (responseRequired) {
                 respond(field.text);
             }
+        }
+
+        // After three wrong passwords, Arch refuses the right one too, for ten minutes.
+        // Then it says so here.
+        onPamMessage: {
+            if (!responseRequired)
+                root.reason += `${message} `;
         }
 
         onCompleted: result => {
