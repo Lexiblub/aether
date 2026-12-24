@@ -10,6 +10,8 @@ Text {
     // font.variableAxes makes the font depend on itself (binding loop).
     readonly property real opticalSize: Math.max(20, Math.min(48, font.pixelSize))
 
+    // Qt's own way of drawing text leaves holes in filled symbols
+    renderType: Text.NativeRendering
     color: Theme.overSurface
     font.family: Appearance.font.material
     font.pixelSize: Appearance.font.larger
