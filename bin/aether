@@ -8,7 +8,8 @@ HYPR_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
 
 # The shell is where this script is, or where a package puts it
 SHELL_DIR="$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")"
-[[ -f "$SHELL_DIR/shell.qml" ]] || SHELL_DIR=/usr/share/aether
+PACKAGED=0
+[[ -f "$SHELL_DIR/shell.qml" ]] || { SHELL_DIR=/usr/share/aether; PACKAGED=1; }
 
 # Which running shell to talk to. Also finds one started with 'qs -c aether'.
 INSTANCE=(-p "$SHELL_DIR")
@@ -25,6 +26,9 @@ running() {
 
 ipc() { qs "${INSTANCE[@]}" ipc call "$@"; }
 
+# The shell saves its settings here. install.sh makes these folders, a package cannot.
+folders() (umask 077; mkdir -p "$CONF_DIR/hypr" "$STATE_DIR")
+
 # Keeps the shell running. It is the lock screen too: if it disappeared while the
 # screen was locked, nothing but a new shell could unlock it. Quickshell restarts
 # itself after a crash, but not when the system kills it to free up memory.
@@ -40,6 +44,7 @@ supervise() {
 }
 
 start() {
+    folders
     # Records the clipboard history. Normally starts with the session, but there
     # may not have been a new session since Aether was installed.
     systemctl --user --no-block start aether-clipboard.service 2>/dev/null || true
@@ -95,7 +100,7 @@ EOF
 list_keys() {
     local file
     file="$(mktemp)"
-    hyprctl eval "require('aether-keys').save('$file')" 2>/dev/null | grep -qx ok && cat "$file"
+    [[ "$(hyprctl eval "require('aether-keys').save('$file')" 2>/dev/null)" == ok ]] && cat "$file"
     rm -f "$file"
 }
 
@@ -129,13 +134,14 @@ doctor() {
 
     echo ":: Programs"
     local version
-    if version="$(qs --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1)" && [[ -n "$version" ]]; then
+    version="$(qs --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1 || true)"
+    if [[ -n "$version" ]]; then
         if at_least 0.3 "$version"; then ok "quickshell $version"
         else miss "quickshell $version" "Aether needs 0.3 or newer: sudo pacman -S quickshell"; fi
     else
         miss quickshell "sudo pacman -S quickshell"
     fi
-    if have matugen; then ok matugen; else miss matugen "matugen-bin (AUR), for colors from your wallpaper"; fi
+    need matugen matugen
     need grim grim
     need slurp slurp
     need wl-copy wl-clipboard
@@ -151,7 +157,7 @@ doctor() {
     need hypridle hypridle
 
     echo ":: Fonts"
-    if fc-list 2>/dev/null | grep -qi "Material Symbols Rounded"; then ok "Material Symbols Rounded"
+    if [[ -n "$(fc-list "Material Symbols Rounded" family 2>/dev/null)" ]]; then ok "Material Symbols Rounded"
     else miss "Material Symbols" "sudo pacman -S ttf-material-symbols-variable"; fi
 
     echo ":: Permissions"
@@ -168,9 +174,11 @@ doctor() {
     if [[ -z "$version" ]]; then miss Hyprland "sudo pacman -S hyprland"
     elif at_least 0.55 "$version"; then ok "Hyprland $version"
     else miss "Hyprland $version" "Aether needs 0.55 or newer: sudo pacman -Syu"; fi
-    if grep -qs '>>> aether' "$HYPR_DIR/hyprland.lua"; then ok "hyprland.lua loads Aether"
-    elif [[ -f "$HYPR_DIR/hyprland.lua" ]]; then warn "hyprland.lua does not load Aether -> run $SHELL_DIR/install.sh"
-    else warn "there is no hyprland.lua -> run $SHELL_DIR/install.sh"; fi
+    local add="run $SHELL_DIR/install.sh"
+    [[ $PACKAGED -eq 0 ]] || add="put this at its top: package.path = package.path .. \";$SHELL_DIR/hypr/?.lua\"; require(\"aether\")"
+    if grep -qsE '>>> aether|require[ (,]*"aether"' "$HYPR_DIR/hyprland.lua"; then ok "hyprland.lua loads Aether"
+    elif [[ -f "$HYPR_DIR/hyprland.lua" ]]; then warn "hyprland.lua does not load Aether -> $add"
+    else warn "there is no hyprland.lua -> $add"; fi
     if [[ -f "$HYPR_DIR/hyprland.conf" ]]; then
         if [[ -f "$HYPR_DIR/hyprland.lua" ]]; then note "hyprland.conf is ignored: Hyprland uses hyprland.lua"
         elif [[ -n "$version" ]] && at_least 0.57 "$version"; then warn "Hyprland $version ignores your hyprland.conf: https://wiki.hypr.land/Configuring/"; fi
@@ -201,7 +209,7 @@ doctor() {
     if [[ "$(busctl --system get-property net.hadess.SensorProxy /net/hadess/SensorProxy \
         net.hadess.SensorProxy HasAccelerometer 2>/dev/null)" == "b true" ]]; then ok "tilt sensor, for automatic rotation"
     else note "no tilt sensor (rotation needs iio-sensor-proxy)"; fi
-    if pgrep -a -x '[.]?hypridle(-wrapped)?' | grep -qvF "/hypr/hypridle.conf"; then
+    if grep -qvF "/hypr/hypridle.conf" < <(pgrep -a -x '[.]?hypridle(-wrapped)?'); then
         note "you run hypridle yourself, so it decides when to lock and sleep, not Aether"
     fi
 
@@ -223,7 +231,10 @@ doctor() {
 
 # ----------------------------------------------------------------- update --
 update() {
-    if [[ ! -d "$SHELL_DIR/.git" ]]; then
+    if [[ $PACKAGED -eq 1 ]]; then
+        echo "EE Aether is installed as a package. Update it with pacman or your AUR helper." >&2
+        exit 1
+    elif [[ ! -d "$SHELL_DIR/.git" ]]; then
         echo "EE This Aether was not installed from GitHub. Get the new version where you got this one, and run its install.sh." >&2
         exit 1
     fi
@@ -247,7 +258,7 @@ update() {
 
 cmd="${1:-}"
 case "$cmd" in
-    "")            exec qs -p "$SHELL_DIR" --no-duplicate ;;
+    "")            folders; exec qs -p "$SHELL_DIR" --no-duplicate ;;
     daemon)        if running; then echo ":: already running"; else start; echo ":: started"; fi ;;
     restart)       quit; start; echo ":: restarted" ;;
     quit)          quit ;;
@@ -284,7 +295,12 @@ case "$cmd" in
     keys)          keys "${2:-}" ;;
     doctor)        doctor ;;
     update)        update ;;
-    uninstall)     shift; exec "$SHELL_DIR/uninstall.sh" "$@" ;;
+    uninstall)
+        if [[ $PACKAGED -eq 1 ]]; then
+            echo "EE Aether is installed as a package. Remove it with pacman, and take its lines out of your hyprland.lua." >&2
+            exit 1
+        fi
+        shift; exec "$SHELL_DIR/uninstall.sh" "$@" ;;
     ipc)           shift; running || true; ipc "$@" ;;
     help|-h|--help) usage ;;
     *)             usage; exit 1 ;;

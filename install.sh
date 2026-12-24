@@ -43,7 +43,7 @@ PACKAGES=(
     hypridle
     libsecret gnome-keyring libnotify
     inter-font ttf-jetbrains-mono-nerd ttf-material-symbols-variable
-    qt6-multimedia-ffmpeg qt6-imageformats
+    qt6-imageformats
 )
 
 c_red=$'\033[1;31m'; c_grn=$'\033[1;32m'; c_yel=$'\033[1;33m'; c_blu=$'\033[1;34m'; c_off=$'\033[0m'
@@ -156,7 +156,7 @@ else
 fi
 
 # For the emoji picker
-fc-list ':lang=und-zsye' family 2>/dev/null | grep -q . || PACKAGES+=(noto-fonts-emoji)
+[[ -n "$(fc-list ':lang=und-zsye' family 2>/dev/null)" ]] || PACKAGES+=(noto-fonts-emoji)
 
 # Aether is a shell, not a compositor — it needs Hyprland to draw on.
 if ! installed hyprland; then
@@ -192,7 +192,7 @@ want_service bluetooth.service
 if ! systemctl is-active --quiet NetworkManager.service; then
     other="$(systemctl list-units --state=active --plain --no-legend \
         iwd.service systemd-networkd.service connman.service 'dhcpcd*' 'netctl*' 'wpa_supplicant@*' 2>/dev/null |
-        awk '{ print $1; exit }')"
+        awk 'NR == 1 { print $1 }')"
     if [[ -n "$other" ]]; then
         warn "Your network is managed by $other, so I leave it alone. Aether can only show and"
         warn "change Wi-Fi through NetworkManager. To switch (you will have to connect again):"

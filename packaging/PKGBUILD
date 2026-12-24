@@ -8,13 +8,12 @@ arch=('any')
 url="https://github.com/Lexiblub/aether"
 license=('MIT')
 depends=(
-    'quickshell-git'
-    'hyprland'
+    'quickshell>=0.3'
+    'hyprland>=0.55'
     'pipewire'
     'wireplumber'
     'networkmanager'
     'upower'
-    'power-profiles-daemon'
     'bluez'
     'bluez-utils'
     'brightnessctl'
@@ -29,12 +28,17 @@ depends=(
     'libnotify'
     'jq'
     'curl'
+    'inter-font'
+    'ttf-material-symbols-variable'
 )
 optdepends=(
-    'matugen-bin: dynamic Material You color schemes from wallpaper'
-    'ttf-material-symbols-variable-git: icon font (strongly recommended)'
-    'inter-font: default interface font'
+    'power-profiles-daemon: power saver on battery'
+    'iio-sensor-proxy: automatic rotation on a 2-in-1'
+    'matugen: dynamic Material You color schemes from wallpaper'
+    'qt6-imageformats: WebP wallpapers'
     'ttf-jetbrains-mono-nerd: default monospace font'
+    'noto-fonts-emoji: emoji picker'
+    'gnome-keyring: stores the API keys of the AI assistant'
     'ollama: local AI assistant'
 )
 makedepends=('git')
@@ -59,6 +63,10 @@ package() {
     # CLI
     install -Dm755 bin/aether "$pkgdir/usr/bin/aether"
 
+    # Clipboard history
+    install -Dm644 scripts/aether-clipboard.service "$pkgdir/usr/lib/systemd/user/aether-clipboard.service"
+    sed -i "s#%h/.local/share/aether#/usr/share/$_pkgname#" "$pkgdir/usr/lib/systemd/user/aether-clipboard.service"
+
     # Docs & license
     install -Dm644 README.md "$pkgdir/usr/share/doc/$_pkgname/README.md"
     install -Dm644 SECURITY.md "$pkgdir/usr/share/doc/$_pkgname/SECURITY.md"
@@ -67,8 +75,15 @@ package() {
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
 
-# Note: the AUR package installs system-wide. To use it, link the shell into
-# your Quickshell config dir and copy the integration files:
-#   ln -sfn /usr/share/aether ~/.config/quickshell/aether
-# Most users will prefer install.sh from the repo, which sets up the per-user
-# config, systemd clipboard service, and Hyprland integration automatically.
+# This installs Aether for the whole system. Each user then does two things:
+#
+#   systemctl --user enable --now aether-clipboard.service
+#
+# and puts this at the top of ~/.config/hypr/hyprland.lua:
+#
+#   package.path = package.path
+#       .. ";" .. os.getenv("HOME") .. "/.config/aether/hypr/?.lua"
+#       .. ";/usr/share/aether/hypr/?.lua"
+#   pcall(require, "aether")
+#
+# Most users will prefer install.sh from the repo, which does all of this.

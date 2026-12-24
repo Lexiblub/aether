@@ -63,6 +63,7 @@ Singleton {
 
     FileView {
         path: Paths.wallpaperStateFile
+        printErrors: false      // there is none until you pick one
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
