@@ -73,8 +73,8 @@ The installer will:
 2. Install what is missing from Arch's own repositories. Nothing comes from the AUR.
 3. Offer to start the services that features depend on: NetworkManager, Bluetooth and
    power-profiles-daemon. If something else manages your network (iwd,
-   systemd-networkd, …) or your power (TLP, tuned, auto-cpufreq, …), it leaves that
-   alone and tells you what will not work.
+   systemd-networkd, …), your power (TLP, tuned, auto-cpufreq, …) or your sound
+   (PulseAudio), it leaves that alone and tells you what will not work.
 4. Put Aether into `~/.local/share/aether`, link it into `~/.config/quickshell/aether`,
    and link the `aether` command into `~/.local/bin`.
 5. Write a default config to `~/.config/aether/` **only if none exists**.

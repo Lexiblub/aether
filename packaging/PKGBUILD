@@ -11,6 +11,7 @@ depends=(
     'quickshell>=0.3'
     'hyprland>=0.55'
     'pipewire'
+    'pipewire-audio'
     'wireplumber'
     'networkmanager'
     'upower'
@@ -32,6 +33,7 @@ depends=(
     'ttf-material-symbols-variable'
 )
 optdepends=(
+    'pipewire-pulse: sound in browsers and most other programs'
     'power-profiles-daemon: power saver on battery'
     'iio-sensor-proxy: automatic rotation on a 2-in-1'
     'matugen: dynamic Material You color schemes from wallpaper'

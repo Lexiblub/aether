@@ -35,7 +35,7 @@ REF=""
 PACKAGES=(
     git curl jq rsync
     quickshell matugen
-    pipewire wireplumber
+    pipewire pipewire-audio wireplumber
     networkmanager upower
     bluez bluez-utils
     brightnessctl iio-sensor-proxy
@@ -153,6 +153,14 @@ if [[ -n "$POWER_MANAGER" ]]; then
     warn "You use $POWER_MANAGER, so I leave out power-profiles-daemon. Aether then cannot switch to power saving."
 else
     PACKAGES+=(power-profiles-daemon)
+fi
+
+# Browsers and most other programs play their sound through this
+if installed pulseaudio; then
+    warn "You use PulseAudio, so I leave it alone. Aether can only change the volume through PipeWire."
+    warn "To switch: sudo pacman -S pipewire-pulse"
+else
+    PACKAGES+=(pipewire-pulse)
 fi
 
 # For the emoji picker

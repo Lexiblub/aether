@@ -160,6 +160,12 @@ doctor() {
     if [[ -n "$(fc-list "Material Symbols Rounded" family 2>/dev/null)" ]]; then ok "Material Symbols Rounded"
     else miss "Material Symbols" "sudo pacman -S ttf-material-symbols-variable"; fi
 
+    echo ":: Sound"
+    local output
+    output="$(wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null | sed -n 's/.*node\.description = "\(.*\)"$/\1/p' || true)"
+    if [[ -n "$output" && "$output" != "Dummy Output" ]]; then ok "$output"
+    else warn "no speakers or headphones -> sudo pacman -S --needed pipewire-audio pipewire-pulse sof-firmware, then restart"; fi
+
     echo ":: Permissions"
     local dir mode
     for dir in "$CONF_DIR" "$STATE_DIR"; do
