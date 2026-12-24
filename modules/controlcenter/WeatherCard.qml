@@ -26,11 +26,13 @@ StyledRect {
             spacing: 0
 
             StyledText {
+                Layout.fillWidth: true
                 text: Weather.loaded ? `${Math.round(Weather.temperature)}${Weather.unit} · ${Weather.description}` : "Loading..."
                 font.weight: 600
                 font.pixelSize: Appearance.font.large
             }
             StyledText {
+                Layout.fillWidth: true
                 text: Config.weather.locationName
                 font.pixelSize: Appearance.font.small
                 color: Theme.overSurfaceVariant

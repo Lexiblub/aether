@@ -80,11 +80,13 @@ PanelWindow {
                     spacing: 0
 
                     StyledText {
+                        Layout.fillWidth: true
                         text: "Assistant"
                         font.weight: 600
                         font.pixelSize: Appearance.font.large
                     }
                     StyledText {
+                        Layout.fillWidth: true
                         text: Ai.model
                         font.pixelSize: Appearance.font.small
                         color: Theme.overSurfaceVariant
@@ -122,7 +124,7 @@ PanelWindow {
             // ----- disabled state -----
             ColumnLayout {
                 visible: !Config.ai.enabled
-                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignHCenter
                 Layout.fillHeight: true
                 spacing: Appearance.padding.normal
 
