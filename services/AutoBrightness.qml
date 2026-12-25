@@ -24,7 +24,7 @@ Singleton {
 
     readonly property real wanted: Math.max(0.03, Math.min(1, level(lux) + offset))
 
-    onLuxChanged: {
+    onWantedChanged: {
         if (on && !fade.running && Math.abs(wanted - Brightness.value) > 0.06)
             settle.start();
     }

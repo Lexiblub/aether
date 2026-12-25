@@ -168,7 +168,7 @@ Singleton {
 
     // ----- brightness of other screens, over their cable (DDC) -----
 
-    property list<var> lights: []       // { bus, name, value: 0..1 }
+    property list<var> lights: []       // { bus, name, value: 0..1, most: what the screen calls 100 % }
     property bool canDim: true          // ddcutil is there
 
     function readLights(): void {
@@ -178,7 +178,7 @@ Singleton {
 
     function dim(light, value: real): void {
         lights = lights.map(l => l.bus === light.bus ? Object.assign({}, l, { value }) : l);
-        dimmer.todo = Object.assign({}, dimmer.todo, { [light.bus]: Math.round(value * 100) });
+        dimmer.todo = Object.assign({}, dimmer.todo, { [light.bus]: Math.round(value * light.most) });
         if (!dimmer.running)
             dimmer.next();
     }
@@ -212,7 +212,7 @@ Singleton {
                 root.canDim = !text.startsWith("missing");
                 root.lights = !root.canDim ? [] : text.split("\n").filter(l => l).map(l => l.split("\t")).filter(f => /\d+\/\d+/.test(f[2])).map(f => {
                     const [now, most] = f[2].split("/").map(Number);
-                    return { bus: f[0], name: f[1].split(":")[1] || f[1], value: now / (most || 100) };
+                    return { bus: f[0], name: f[1].split(":")[1] || f[1], value: now / (most || 100), most: most || 100 };
                 });
             }
         }
