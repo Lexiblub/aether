@@ -36,6 +36,11 @@ Singleton {
         return [...all, ...Plugins.actions].filter(a => !a.hidden && (!a.when || a.when()));
     }
 
+    function repair(icon: string, text: string, command: string): void {
+        Quickshell.execDetached(["sh", "-c", command]);
+        Indicator.say(icon, text);
+    }
+
     /** The same for an OptionSelect, each in its group. */
     function choices(): var {
         const groups = {};
@@ -58,6 +63,7 @@ Singleton {
         { id: "launcher", group: "Panels", name: "Launcher", desc: "Find apps, files and everything else", symbol: "search", run: arg => Visibilities.toggle("launcher", arg) },
         { id: "clipboard", group: "Panels", name: "Clipboard history", desc: "Everything you copied", symbol: "content_paste", words: "paste copy", run: () => Visibilities.toggle("launcher", ";") },
         { id: "emoji", group: "Panels", name: "Emoji and symbols", desc: "Pick one to copy it", symbol: "mood", words: "smiley character", run: () => Visibilities.toggle("launcher", ":") },
+        { id: "apps", group: "Panels", name: "All apps", desc: "As large icons", symbol: "apps", words: "grid drawer launchpad icons", run: () => Visibilities.toggle("apps", "") },
         { id: "controlcenter", group: "Panels", name: "Control center", desc: "Quick settings and notifications", symbol: "tune", run: arg => Visibilities.toggle("controlcenter", arg) },
         { id: "dashboard", group: "Panels", name: "Dashboard", desc: "Calendar, to-do, timers, notes and weather", symbol: "calendar_today", words: "calendar agenda appointments todo", run: arg => Visibilities.toggle("dashboard", arg) },
         { id: "timers", group: "Panels", name: "Timers and alarms", desc: "Also a stopwatch and pomodoro", symbol: "timer", words: "alarm clock stopwatch pomodoro reminder", run: () => Visibilities.toggle("dashboard", "timers") },
@@ -107,6 +113,8 @@ Singleton {
         { id: "toScratchpad", group: "Windows", name: "Move the window to the scratchpad", symbol: "move_to_inbox", run: () => Windows.act(Windows.active(), "move", { workspace: "special:scratchpad", follow: false }) },
         { id: "nextLayout", group: "Windows", name: "Arrange the windows differently", desc: "The next layout for this workspace", symbol: "auto_awesome_mosaic", words: "layout tiling grid master scrolling", run: () => Windows.nextLayout() },
         { id: "group", group: "Windows", name: "Group windows", desc: "Like tabs. The same again takes the group apart", symbol: "tab", words: "tabs tabbed", run: () => Hypr.dispatch("hl.dsp.group.toggle()") },
+        { id: "forceQuit", group: "Windows", name: "Force a window to quit", desc: "Click on the one that hangs. What is not saved gets lost", symbol: "dangerous", words: "kill hung frozen xkill close", run: () => Hypr.request("kill", null) },
+        { id: "findPointer", group: "Windows", name: "Where is the pointer?", desc: "Shows a ring around it", symbol: "my_location", words: "mouse cursor find locate", run: () => Indicator.findPointer() },
         { id: "zoomIn", group: "Windows", name: "Magnify the screen", symbol: "zoom_in", words: "zoom magnifier larger", run: () => root.tool("zoom(0.35)") },
         { id: "zoomOut", group: "Windows", name: "Magnify the screen less", symbol: "zoom_out", run: () => root.tool("zoom(-0.26)") },
         { id: "zoomReset", group: "Windows", name: "Magnifier off", symbol: "search_off", run: () => root.tool("zoom(0)") },
@@ -167,6 +175,7 @@ Singleton {
         { id: "volumeDown", group: "Sound", name: "Quieter", symbol: "volume_down", locked: true, run: () => Audio.decrement() },
         { id: "volumeMute", group: "Sound", name: "Mute", symbol: "volume_off", locked: true, run: () => Audio.toggleMute() },
         { id: "micMute", group: "Sound", name: "Mute the microphone", symbol: "mic_off", locked: true, run: () => Audio.toggleMicMute() },
+        { id: "repairSound", group: "Sound", name: "Restart the sound", desc: "If there is nothing to hear, or it crackles", symbol: "restart_alt", words: "fix repair broken pipewire audio", run: () => repair("volume_up", "The sound starts again", "systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service") },
         { id: "nextOutput", group: "Sound", name: "Switch the speakers", desc: "Or headphones: the next ones in the list", symbol: "speaker_group", words: "output device headphones", locked: true, run: () => Audio.nextOutput() },
         { id: "mediaToggle", group: "Sound", name: "Play or pause", symbol: "play_pause", words: "music video", locked: true, run: () => Players.playPause() },
         { id: "mediaNext", group: "Sound", name: "Next track", symbol: "skip_next", locked: true, run: () => Players.next() },
@@ -181,6 +190,8 @@ Singleton {
         { id: "keyboard", group: "Laptop", name: "On-screen keyboard", desc: "For a touchscreen", symbol: "keyboard_alt", words: "osk virtual touch tablet", run: () => ScreenKeyboard.toggle() },
         { id: "tabletMode", group: "Laptop", name: "Tablet mode", desc: "Swipes from the edges of the screen", symbol: "tablet", words: "touch 2-in-1 convertible fold", run: () => Tablet.toggle() },
         { id: "autoBrightness", group: "Laptop", name: "Automatic brightness on or off", symbol: "brightness_auto", words: "light sensor", when: () => AutoBrightness.available, run: () => Config.power.autoBrightness = !Config.power.autoBrightness },
+        { id: "repairWifi", group: "Laptop", name: "Restart Wi-Fi", desc: "If it does not work any more, for example after sleep", symbol: "wifi_protected_setup", words: "fix repair broken network", run: () => repair("wifi", "Wi-Fi starts again", "nmcli radio wifi off; sleep 1; nmcli radio wifi on") },
+        { id: "repairBluetooth", group: "Laptop", name: "Restart Bluetooth", desc: "If a device does not connect any more", symbol: "bluetooth_searching", words: "fix repair broken headphones", run: () => repair("bluetooth", "Bluetooth starts again", "bluetoothctl power off; sleep 1; rfkill unblock bluetooth; bluetoothctl power on") },
         { id: "chargeLimit", group: "Laptop", name: "Stop charging early", desc: "At about 80 %, to keep the battery healthy", symbol: "battery_change", when: () => Battery.canLimit, run: () => Battery.setLimit(!Battery.limited) },
         { id: "touchpad", group: "Laptop", name: "Touchpad on or off", symbol: "touchpad_mouse", words: "trackpad", when: () => Touchpad.available, run: () => Touchpad.toggle() },
         { id: "powerButton", hidden: true, run: () => Session.powerButton() },

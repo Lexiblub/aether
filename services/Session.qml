@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
 import qs.config
+import qs.utils
 
 /** Everything that ends or pauses the session. systemd-logind does the work. */
 Singleton {
@@ -14,6 +15,10 @@ Singleton {
     property list<string> systems: []       // other entries of the boot menu, such as "auto-windows"
     property real endsAt: 0                 // a planned shutdown, 0 = none
     property bool updating: false           // pacman is at work. Never turn it off then
+
+    // Your picture. The number at the end makes the shell load it again when it is another one
+    property int faceVersion: 0
+    readonly property string face: `file://${Paths.home.split("/").map(encodeURIComponent).join("/")}/.face${faceVersion ? `?${faceVersion}` : ""}`
 
     function lock(): void {
         Visibilities.locked = true;

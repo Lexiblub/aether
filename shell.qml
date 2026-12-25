@@ -58,6 +58,10 @@ ShellRoot {
         Osd {}
     }
     LazyLoader {
+        active: Indicator.spot !== null
+        PointerRing {}
+    }
+    LazyLoader {
         active: Switcher.shown
         SwitcherPanel {}
     }
@@ -82,6 +86,7 @@ ShellRoot {
         PasswordDialog {}
     }
     PanelLoader { name: "launcher"; file: "launcher/Launcher.qml" }
+    PanelLoader { name: "apps"; file: "launcher/AppGrid.qml"; remember: 20 }
     PanelLoader { name: "controlcenter"; file: "controlcenter/ControlCenter.qml" }
     PanelLoader { name: "dashboard"; file: "dashboard/Dashboard.qml" }
     PanelLoader { name: "session"; file: "session/SessionMenu.qml" }

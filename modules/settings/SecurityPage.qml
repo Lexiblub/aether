@@ -1,7 +1,10 @@
+import Quickshell
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.services
+import qs.utils
 import qs.widgets
 
 ColumnLayout {
@@ -19,6 +22,106 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: "YOU"
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Appearance.padding.large
+
+            Face {
+                id: face
+                size: 64
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+                StyledText {
+                    Layout.fillWidth: true
+                    text: Quickshell.env("USER")
+                    font.weight: 600
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    text: face.visible ? "Your picture is on the lock screen" : "The lock screen can show a picture of you"
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Appearance.font.small
+                    color: Theme.overSurfaceVariant
+                }
+            }
+            IconButton {
+                visible: face.visible
+                icon: "delete"
+                onClicked: painter.run(["mv", "-f", `${Paths.home}/.face`, `${Paths.home}/.face.old`])
+            }
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: Appearance.padding.small
+            TextButton {
+                icon: "add_a_photo"
+                text: "Choose a picture"
+                onClicked: pictures.choose("Your picture", ["Pictures (*.png *.jpg *.jpeg *.webp *.avif)"], file => painter.run(["install", "-m", "644", "--", file, `${Paths.home}/.face`]))
+            }
+            TextButton {
+                icon: "key"
+                text: "Change your password"
+                onClicked: Apps.terminal(["passwd"], true)
+            }
+            TextButton {
+                visible: finger.reader
+                icon: "fingerprint"
+                text: "Teach it a finger"
+                onClicked: Apps.terminal(["fprintd-enroll"], true)
+            }
+        }
+        FilePicker {
+            id: pictures
+        }
+        Process {
+            id: painter
+            function run(words): void {
+                command = words;
+                running = true;
+            }
+            onExited: Session.faceVersion++
+        }
+    }
+
+    SettingsGroup {
+        id: wall
+        property string name: ""        // of the firewall, "" = there is none
+        property bool on: false
+        title: "FIREWALL"
+
+        Process {
+            id: wallLooker
+            running: true
+            command: [`${Paths.scripts}/firewall.sh`, "status"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const said = text.trim().split(" ");
+                    wall.name = said[0];
+                    wall.on = said[1] === "on";
+                }
+            }
+        }
+        Process {
+            id: wallSwitch
+            onExited: wallLooker.running = true
+        }
+        OptionToggle {
+            enabled: wall.name !== "" && wall.name !== "rules" && !wallSwitch.running
+            label: "Keep others out"
+            desc: wall.name === "" ? "Needs the package ufw or firewalld" : wall.name === "rules" ? "You have rules of your own for nftables or iptables" : `Nobody in the same network can connect to a program on this laptop. ${wall.name} does the work`
+            checked: wall.on
+            onToggled: v => {
+                wallSwitch.command = [`${Paths.scripts}/firewall.sh`, v ? "on" : "off"];
+                wallSwitch.running = true;
+            }
+        }
+    }
+
+    SettingsGroup {
         title: "LOCK SCREEN"
 
         OptionToggle {
@@ -31,15 +134,17 @@ ColumnLayout {
             Process {
                 id: finger
                 property bool usable: false
+                property bool reader: false     // there is one, with or without a finger that it knows
                 property string text: "Next to your password"
                 running: true
                 command: ["sh", "-c", 'command -v fprintd-list >/dev/null || exit 3; timeout 6 fprintd-list "$(id -un)" 2>&1']
                 stdout: StdioCollector { id: fingers }
                 onExited: code => {
                     usable = / - #\d+: /.test(fingers.text);
+                    reader = code !== 3 && !/No devices/i.test(fingers.text);
                     text = usable ? "Next to your password. For logging in and sudo, see the wiki of Arch about fprint"
                         : code === 3 ? "Needs the package fprintd, and a reader for fingerprints"
-                        : /No devices/i.test(fingers.text) ? "This laptop has no reader that fprintd knows" : "Teach it a finger first: run fprintd-enroll in a terminal";
+                        : /No devices/i.test(fingers.text) ? "This laptop has no reader that fprintd knows" : "Teach it a finger first, with the button above";
                 }
             }
         }
@@ -95,7 +200,7 @@ ColumnLayout {
             }
         }
 
-        Guarantee { text: "Zero telemetry. The only network calls are the ones you enable: weather (Open-Meteo) and cloud AI providers. If your music player gives a web address for the album cover, the cover is loaded from there." }
+        Guarantee { text: "Zero telemetry. Aether only asks the internet for what you switch on or ask for: weather, calendars from the web, updates, wallpapers, lyrics, exchange rates, the assistant, and some extensions. SECURITY.md lists each address. If your music player gives a web address for the album cover, the cover is loaded from there." }
         Guarantee { text: "API keys live in the system keyring (libsecret). They are never written to config files and never appear in process arguments." }
         Guarantee { text: "The lock screen uses the ext-session-lock protocol and PAM. If the shell crashes while locked, the compositor keeps the session locked. There is no IPC unlock path." }
         Guarantee { text: "Every screenshot and recording shows a notification. Nothing is captured silently." }

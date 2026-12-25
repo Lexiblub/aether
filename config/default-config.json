@@ -63,6 +63,8 @@
   },
   "apps": {
     "pinned": [],
+    "hidden": [],
+    "fast": [],
     "terminal": "",
     "restore": false,
     "autostart": false
@@ -147,6 +149,7 @@
   },
   "wallpaper": {
     "directory": "~/Pictures/Wallpapers",
+    "dim": 0,
     "fit": "crop",
     "change": "grow",
     "every": 0,
@@ -207,6 +210,7 @@
   },
   "input": {
     "gestures": true,
+    "layoutPerWindow": false,
     "touchpadOffWithMouse": false
   },
   "network": {

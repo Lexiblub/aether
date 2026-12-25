@@ -103,6 +103,13 @@ ColumnLayout {
             current: Config.wallpaper.change
             onSelected: v => Config.wallpaper.change = v
         }
+        OptionSlider {
+            label: "Darker"
+            value: Config.wallpaper.dim
+            from: 0; to: 0.8; stepSize: 0.05
+            fmt: v => v > 0 ? `${Math.round(v * 100)}%` : "no"
+            onMoved: v => Config.wallpaper.dim = Math.round(v * 100) / 100
+        }
     }
 
     SettingsGroup {

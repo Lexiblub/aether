@@ -172,6 +172,74 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        id: paper
+        property bool ready: false              // CUPS is installed
+        property list<var> printers: []         // { name, usual, jobs }
+        title: "PRINTERS"
+
+        Process {
+            id: printerLooker
+            running: true
+            command: ["sh", "-c", `command -v lpstat >/dev/null || exit 3
+                usual=$(lpstat -d 2>/dev/null | sed -n 's/^.*: //p')
+                lpstat -e 2>/dev/null | while read -r p; do printf '%s\\t%s\\t%s\\n' "$p" "$([ "$p" = "$usual" ] && echo yes)" "$(lpstat -o "$p" 2>/dev/null | wc -l)"; done`]
+            stdout: StdioCollector {
+                onStreamFinished: paper.printers = text.split("\n").filter(l => l).map(l => l.split("\t")).map(f => ({ name: f[0], usual: f[1] === "yes", jobs: +f[2] }))
+            }
+            onExited: code => paper.ready = code !== 3
+        }
+        Process {
+            id: printerSetter
+            onExited: printerLooker.running = true
+        }
+        Repeater {
+            model: paper.printers
+
+            RowLayout {
+                id: printer
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: Appearance.padding.normal
+
+                MaterialIcon {
+                    text: "print"
+                    color: printer.modelData.usual ? Theme.primary : Theme.overSurfaceVariant
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    text: printer.modelData.name.replace(/_/g, " ") + (printer.modelData.jobs ? `  ·  ${printer.modelData.jobs} waiting` : "")
+                }
+                TextButton {
+                    visible: printer.modelData.jobs > 0
+                    kind: "danger"
+                    text: "Cancel all"
+                    onClicked: {
+                        printerSetter.command = ["cancel", "-a", printer.modelData.name];
+                        printerSetter.running = true;
+                    }
+                }
+                TextButton {
+                    kind: printer.modelData.usual ? "tonal" : "plain"
+                    text: printer.modelData.usual ? "The usual one" : "Use this one"
+                    onClicked: {
+                        printerSetter.command = ["lpoptions", "-d", printer.modelData.name];
+                        printerSetter.running = true;
+                    }
+                }
+            }
+        }
+        TextButton {
+            visible: paper.ready
+            icon: "add"
+            text: "Add a printer, and more settings"
+            onClicked: Quickshell.execDetached(["sh", "-c", "command -v system-config-printer >/dev/null && exec system-config-printer; exec xdg-open http://localhost:631/admin"])
+        }
+        Note {
+            text: !paper.ready ? "Needs the package cups, and its service: systemctl enable --now cups.socket" : paper.printers.length ? "Most printers in the same network appear by themselves." : "There is none yet. Most printers in the same network appear by themselves, if avahi and nss-mdns are installed."
+        }
+    }
+
+    SettingsGroup {
         title: "PASSWORDS"
 
         OptionToggle {

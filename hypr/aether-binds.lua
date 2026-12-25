@@ -15,6 +15,7 @@ local panel, run, direct, hardware = keys.panel, keys.run, keys.direct, keys.har
 local tools = require("aether-tools")
 
 panel("SUPER + Space",  "launcher",      "Launcher")
+panel("SUPER + ALT + Space", "apps",     "All apps as large icons")
 panel("SUPER + C",      "controlcenter", "Control center")
 panel("SUPER + V",      "clipboard",     "Clipboard history")
 panel("SUPER + Period", "emoji",         "Emoji picker")

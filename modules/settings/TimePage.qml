@@ -1,3 +1,4 @@
+import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import qs.config
@@ -13,6 +14,108 @@ ColumnLayout {
         to: 60
         stepSize: 1
         fmt: v => `${Math.round(v)} min`
+    }
+
+    // ----- the clock of the system -----
+
+    property var clock: ({})        // what timedatectl says
+    property string language: ""    // LANG of the system
+
+    Process {
+        id: looker
+        running: true
+        command: ["sh", "-c", 'timedatectl show; localectl status 2>/dev/null | sed -n "s/.*LANG=/LANG=/p"']
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const said = {};
+                for (const line of text.split("\n"))
+                    said[line.split("=")[0]] = line.slice(line.indexOf("=") + 1);
+                page.clock = said;
+                page.language = said.LANG ?? "";
+            }
+        }
+    }
+    Process {
+        id: setter              // asks for the password, if that is necessary
+        onExited: looker.running = true
+        function run(...words): void {
+            command = words;
+            running = true;
+        }
+    }
+
+    SettingsGroup {
+        title: "CLOCK AND LANGUAGE"
+
+        RowLayout {
+            Layout.fillWidth: true
+            StyledText {
+                Layout.fillWidth: true
+                text: "Time zone"
+            }
+            StyledText {
+                text: (page.clock.Timezone ?? "").replace(/_/g, " ")
+                color: Theme.overSurfaceVariant
+            }
+        }
+        StyledTextField {
+            id: zone
+            Layout.fillWidth: true
+            placeholderText: "Another one: type a city"
+            onTextChanged: WorldClocks.listZones()
+        }
+        Flow {
+            Layout.fillWidth: true
+            visible: zone.text.length > 1
+            spacing: Appearance.padding.small
+
+            Repeater {
+                model: zone.text.length < 2 ? [] : WorldClocks.zones.filter(z => z.toLowerCase().replace(/_/g, " ").includes(zone.text.toLowerCase())).slice(0, 8)
+
+                TextButton {
+                    required property string modelData
+                    text: modelData.replace(/_/g, " ")
+                    onClicked: {
+                        setter.run("timedatectl", "set-timezone", modelData);
+                        zone.clear();
+                    }
+                }
+            }
+        }
+        OptionToggle {
+            enabled: page.clock.CanNTP !== "no"
+            label: "Set the clock from the internet"
+            desc: page.clock.NTP === "yes" && page.clock.NTPSynchronized === "no" ? "It did not get an answer yet" : ""
+            checked: page.clock.NTP === "yes"
+            onToggled: v => setter.run("timedatectl", "set-ntp", v ? "true" : "false")
+        }
+        OptionToggle {
+            label: "24 hours"
+            checked: Config.bar.clock24h
+            onToggled: v => Config.bar.clock24h = v
+        }
+        OptionSelect {
+            label: "Language of the apps"
+            desc: "Counts after the next login. For others, take the # away in /etc/locale.gen and run locale-gen"
+            entries: locales.list.map(l => ({ name: locales.nameOf(l), value: l }))
+            current: page.language
+            shown: page.language ? locales.nameOf(page.language) : "Not set"
+            onSelected: v => setter.run("localectl", "set-locale", `LANG=${v}`)
+
+            Process {
+                id: locales
+                property list<string> list: []
+                function nameOf(code: string): string {
+                    const name = Qt.locale(code.split(".")[0]);
+                    return /^C($|\.)/.test(code) ? "English, plain" : name.nativeLanguageName ? `${name.nativeLanguageName} (${name.nativeTerritoryName})` : code;
+                }
+                running: true
+                command: ["localectl", "list-locales"]
+                stdout: StdioCollector {
+                    onStreamFinished: locales.list = text.split("\n").filter(l => l)
+                }
+            }
+        }
     }
 
     SettingsGroup {

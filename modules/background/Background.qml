@@ -38,6 +38,13 @@ Variants {
             path: WallpaperSvc.pictureFor(win.modelData.name)
             density: win.devicePixelRatio
         }
+        Loader {
+            anchors.fill: parent
+            active: Config.wallpaper.dim > 0
+            sourceComponent: Rectangle {
+                color: Qt.rgba(0, 0, 0, Config.wallpaper.dim)
+            }
+        }
 
         PressArea {
             anchors.fill: parent

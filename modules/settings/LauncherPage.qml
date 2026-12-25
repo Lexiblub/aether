@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.widgets
 
 ColumnLayout {
     id: page
@@ -76,6 +77,28 @@ ColumnLayout {
             placeholder: "Leave empty for the first one found"
             value: Config.apps.terminal
             onEdited: v => Config.apps.terminal = v
+        }
+    }
+
+    SettingsGroup {
+        title: "APPS THAT IT DOES NOT SHOW"
+        visible: Config.apps.hidden.length > 0
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: Appearance.padding.small
+            Repeater {
+                model: Config.apps.hidden
+                TextButton {
+                    required property string modelData
+                    icon: "undo"
+                    text: Apps.find(modelData)?.name ?? modelData
+                    onClicked: Config.apps.hidden = Config.apps.hidden.filter(a => a !== modelData)
+                }
+            }
+        }
+        Note {
+            text: "Click on one to have it back."
         }
     }
 

@@ -162,6 +162,8 @@ Singleton {
             property JsonObject apps: JsonObject {
                 id: appsJson
                 property list<string> pinned: []          // first in the launcher, and in the dock
+                property list<string> hidden: []          // not in the launcher at all
+                property list<string> fast: []            // always with the fast graphics card, on laptops with two
                 property string terminal: ""              // "" = the first one found
                 property bool restore: false              // open the windows from last time after the login
                 property bool autostart: false            // start the programs in ~/.config/autostart, as other desktops do
@@ -273,6 +275,7 @@ Singleton {
             property JsonObject wallpaper: JsonObject {
                 id: wallpaperJson
                 property string directory: "~/Pictures/Wallpapers"
+                property real dim: 0                      // darker, 0 to 0.8
                 property string fit: "crop"               // crop | fit | stretch | center | tile
                 property string change: "grow"            // grow | fade | wipe | slide | none
                 property int every: 0                     // minutes until the next one, 0 = never
@@ -355,6 +358,7 @@ Singleton {
             property JsonObject input: JsonObject {
                 id: inputJson
                 property bool gestures: true              // with three and four fingers on the touchpad
+                property bool layoutPerWindow: false      // each window remembers its keyboard layout
                 property bool touchpadOffWithMouse: false // while a mouse is connected
             }
 

@@ -14,16 +14,69 @@ Singleton {
         return id ? DesktopEntries.byId(id) ?? DesktopEntries.heuristicLookup(id) : null;
     }
 
+    // Without the ones that you took out
+    readonly property list<var> all: DesktopEntries.applications.values.filter(a => !a.noDisplay && !Config.apps.hidden.includes(a.id))
+
     /** Starts an app, or one of its extra actions such as "New private window". */
     function launch(app, action): void {
+        start(app, action, Config.apps.fast.includes(app?.id ?? ""));
+    }
+
+    function start(app, action, fast: bool): void {
         if (!app)
             return;
         const command = (action ?? app).command;
         if (app.runInTerminal)
             terminal(command, false);
         else
-            Quickshell.execDetached({ command, workingDirectory: app.workingDirectory || Paths.home });
+            Quickshell.execDetached({ command, workingDirectory: app.workingDirectory || Paths.home, environment: fast && fastCard ? fastCard.env : {} });
         Usage.count(`app:${app.id}`);
+    }
+
+    // ----- laptops with two graphics cards -----
+
+    // { name, env } of the one that is not in charge of the screen, or null
+    property var fastCard: null
+
+    Process {
+        running: true
+        // One line for each card: is it the main one, who made it, and its driver
+        command: ["sh", "-c", `for c in /sys/class/drm/card[0-9] /sys/class/drm/card[0-9][0-9]; do
+            [ -e "$c/device/vendor" ] || continue
+            echo "$(cat "$c/device/boot_vga" 2>/dev/null || echo 0) $(cat "$c/device/vendor") $(basename "$(readlink "$c/device/driver")") $(basename "$(readlink -f "$c/device")")"
+        done`]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const cards = text.trim().split("\n").filter(l => l).map(l => l.split(" "));
+                const other = cards.length > 1 ? cards.find(c => c[0] !== "1") : null;
+                if (!other)
+                    return;
+                const [, vendor, driver, place] = other;
+                const name = ({ "0x10de": "NVIDIA", "0x1002": "AMD", "0x8086": "Intel" })[vendor] ?? "";
+                root.fastCard = driver === "nvidia"
+                    ? { name, env: { __NV_PRIME_RENDER_OFFLOAD: "1", __VK_LAYER_NV_optimus: "NVIDIA_only", __GLX_VENDOR_LIBRARY_NAME: "nvidia" } }
+                    : { name, env: { DRI_PRIME: `pci-${place.replace(/[:.]/g, "_")}` } };
+            }
+        }
+    }
+
+    // ----- what you can do with an app -----
+
+    /** Entries for a menu, which also work as results of the launcher. */
+    function menuFor(app): var {
+        const { pinned, hidden, fast } = Config.apps;
+        const flip = (list, on) => on ? [...list, app.id] : list.filter(a => a !== app.id);
+        return [
+            ...app.actions.map(a => ({ name: a.name, app: a.icon || app.icon, run: () => launch(app, a) })),
+            ...(fastCard ? [
+                { name: `Start with the fast graphics${fastCard.name ? ` (${fastCard.name})` : ""}`, symbol: "speed", line: app.actions.length > 0, run: () => start(app, null, true) },
+                { name: fast.includes(app.id) ? "Not always with the fast graphics" : "Always with the fast graphics", desc: "Needs more power", symbol: "bolt", stay: true, run: () => Config.apps.fast = flip(fast, !fast.includes(app.id)) }
+            ] : []),
+            { name: pinned.includes(app.id) ? "Remove from the favorites" : "Add to the favorites", desc: "First in the launcher, and in the dock", symbol: pinned.includes(app.id) ? "keep_off" : "keep", line: true, stay: true,
+                run: () => Config.apps.pinned = flip(pinned, !pinned.includes(app.id)) },
+            { name: "Do not show it any more", desc: "The settings of the launcher bring it back", symbol: "visibility_off", stay: true, run: () => Config.apps.hidden = flip(hidden, true) },
+            { name: "Copy the command", desc: app.command.join(" "), symbol: "content_copy", run: () => copy(app.command.join(" ")) }
+        ];
     }
 
     /** Runs a command in a terminal. 'hold' leaves the window open when it is done. */

@@ -93,6 +93,7 @@ Variants {
             return [
                 ...(app?.actions ?? []).map(a => ({ name: a.name, app: a.icon || app.icon, run: () => Apps.launch(app, a) })),
                 ...(app ? [{ name: windows.length ? "New window" : "Open", symbol: "open_in_new", line: app.actions.length > 0, run: () => Apps.launch(app, null) }] : []),
+                ...(app && Apps.fastCard ? [{ name: "Start with the fast graphics", symbol: "speed", run: () => Apps.start(app, null, true) }] : []),
                 ...(windows.length > 1 ? [{ name: "Go to a window", symbol: "select_window", entries: windows.map(t => ({ name: t.title, app: app?.icon ?? group.id, run: () => win.focus(t) })) }] : []),
                 group.pinned ? { name: "Remove from the dock", symbol: "keep_off", run: () => Config.apps.pinned = pins.filter(p => p !== group.id) }
                     : { name: "Keep in the dock", symbol: "keep", run: () => Config.apps.pinned = [...pins, group.id] },
@@ -156,7 +157,7 @@ Variants {
                     visible: Config.dock.launcher
                     implicitHeight: Config.dock.iconSize
                     icon: "apps"
-                    onClicked: Visibilities.toggle("launcher", "")
+                    onClicked: Visibilities.toggle(Tablet.on ? "apps" : "launcher", "")
 
                     Hint {
                         text: "All apps"

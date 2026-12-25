@@ -159,6 +159,13 @@ ColumnLayout {
             desc: "Or with a click on the button in the bar"
             family: ({ "grp:alt_shift_toggle": "Alt + Shift", "grp:ctrl_shift_toggle": "Ctrl + Shift", "grp:caps_toggle": "Caps Lock", "grp:shifts_toggle": "Both Shift keys", "grp:rctrl_toggle": "Right Ctrl" })
         }
+        OptionToggle {
+            visible: page.chosen.length > 1
+            label: "Each window remembers its layout"
+            desc: "New windows begin with the first one"
+            checked: Config.input.layoutPerWindow
+            onToggled: v => Config.input.layoutPerWindow = v
+        }
         Extra {
             label: "Caps Lock"
             family: ({ "caps:escape": "Escape", "ctrl:nocaps": "Ctrl", "caps:swapescape": "Swap with Escape", "caps:backspace": "Backspace", "caps:none": "Nothing" })

@@ -32,6 +32,23 @@ Singleton {
         onTriggered: root.visible = false
     }
 
+    // ----- where the pointer is -----
+
+    property var spot: null         // { x, y } while the rings around it are shown
+
+    function findPointer(): void {
+        Hypr.json("cursorpos", p => {
+            spot = p;
+            found.restart();
+        });
+    }
+
+    Timer {
+        id: found
+        interval: 1300
+        onTriggered: root.spot = null
+    }
+
     Connections {
         target: Audio
         function onVolumeAdjusted(): void {

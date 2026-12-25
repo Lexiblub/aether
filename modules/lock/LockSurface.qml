@@ -137,6 +137,10 @@ Rectangle {
             color: Theme.overSurfaceVariant
         }
 
+        Face {
+            Layout.alignment: Qt.AlignHCenter
+        }
+
         TextButton {
             Layout.alignment: Qt.AlignHCenter
             visible: Timers.ringing > 0

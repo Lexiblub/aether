@@ -6,7 +6,7 @@ BarButton {
     icon: "asterisk"
     color: Theme.primary
     hint: "Launcher"
-    onClicked: Visibilities.toggle("launcher", "")
+    onClicked: Visibilities.toggle(Tablet.on ? "apps" : "launcher", "")     // large icons for a finger
     onRightClicked: Visibilities.open("settings", "")
     onMiddleClicked: Visibilities.toggle("overview", "")
 }

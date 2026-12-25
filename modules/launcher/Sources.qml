@@ -84,7 +84,7 @@ Scope {
 
     // ----- everything -----
 
-    readonly property list<var> apps: DesktopEntries.applications.values.filter(a => !a.noDisplay)
+    readonly property list<var> apps: Apps.all
 
     function often(result): real {
         return Math.min(250, Usage.score(result.key ?? "") * 40);
@@ -134,16 +134,7 @@ Scope {
         return {
             key: `app:${app.id}`, name: app.name, desc: app.comment || app.genericName, app: app.icon || "application-x-executable",
             run: () => Apps.launch(app),
-            more: () => {
-                const pins = Config.apps.pinned;
-                const pinned = pins.includes(app.id);
-                return [
-                    ...app.actions.map(x => ({ name: x.name, app: x.icon || app.icon, run: () => Apps.launch(app, x) })),
-                    { name: pinned ? "Remove from the favorites" : "Add to the favorites", desc: "First in the launcher, and in the dock", symbol: pinned ? "keep_off" : "keep", stay: true,
-                        run: () => Config.apps.pinned = pinned ? pins.filter(p => p !== app.id) : [...pins, app.id] },
-                    { name: "Copy the command", desc: app.command.join(" "), symbol: "content_copy", run: () => Apps.copy(app.command.join(" ")) }
-                ];
-            }
+            more: () => Apps.menuFor(app)
         };
     }
 
