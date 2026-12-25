@@ -1,0 +1,305 @@
+# Extending Aether
+
+From small to large:
+
+- [Actions](#actions): everything that Aether can do, for keys, scripts, corners and buttons
+- [Commands in the launcher](#commands-in-the-launcher): your own scripts
+- [Menus for scripts](#menus-for-scripts): ask something, like with dmenu or rofi
+- [Buttons in the bar](#buttons-in-the-bar): also with the scripts that you had for Waybar
+- [When something happens](#when-something-happens): run a command when the charger is plugged in, for example
+- [Extensions](#extensions): small programs in QML
+
+## Actions
+
+`aether actions` lists all of them, and `aether do <name>` does one. Some take something to
+work with:
+
+```sh
+aether do darkMode
+aether do timer "10 min tea"
+aether do screenshotWindow
+aether do scratchpad music          # one from Settings -> Windows
+aether do translate "good morning"  # from the extension 'translate'
+```
+
+The same names work for the corners of the screen, for swipes on the touchscreen, in
+Settings → Shortcuts, and in your own `~/.config/hypr/hyprland.lua`:
+
+```lua
+hl.bind("SUPER + F12", hl.dsp.global("aether:darkMode"))
+```
+
+## Commands in the launcher
+
+Every script in `~/.config/aether/commands/` that you may run (`chmod +x`) shows up in the
+launcher. A few lines at its top say how:
+
+```sh
+#!/bin/sh
+# name: Back up my documents
+# desc: To the disk in the drawer
+# icon: backup
+# words: copy save rsync
+# terminal: yes
+
+rsync -a --info=progress2 ~/Documents /run/media/$USER/Backup/
+```
+
+All of these lines are optional. `icon` is a name from
+[Material Symbols](https://fonts.google.com/icons), `words` are other words to find it by,
+and `terminal: yes` opens a terminal for it.
+
+## Menus for scripts
+
+`aether menu` shows the lines from its input in the launcher and prints the one that was
+chosen. It ends with an error if nobody chose anything.
+
+```sh
+#!/bin/sh
+# name: Open a project
+folder=$(ls ~/Projects | aether menu -p "Which project?") || exit
+kitty --directory ~/Projects/"$folder"
+```
+
+## Buttons in the bar
+
+Settings → Bar → Your own buttons, or in `config.json`:
+
+```json
+"bar": {
+    "buttons": [
+        { "name": "mail", "icon": "mail", "command": "thunderbird" },
+        { "name": "disk", "icon": "hard_drive", "text": "df -h --output=pcent / | tail -1", "every": 300,
+          "command": "aether do cleanUp", "right": "baobab" }
+    ]
+}
+```
+
+| | |
+|---|---|
+| `command`, `right`, `middle` | what a click with each button of the mouse runs |
+| `text` | a command. The button shows the first line that it prints |
+| `every` | seconds until it runs again. Without it: once, and after each click |
+
+If the output is JSON, Aether reads `text`, `tooltip`, `class` (`warning` and `critical`
+change the color) and `icon`. That is what Waybar's own modules print, so you can keep
+those scripts. A button without any text hides.
+
+After that, put the button where you like it in the list of the bar's pieces. Its name
+there is `own:mail`.
+
+## When something happens
+
+Settings → Extensions → Commands, or in `config.json`:
+
+```json
+"hooks": {
+    "commands": [
+        { "event": "online", "command": "[ \"$AETHER_VALUE\" = Office ] && aether do volumeMute" },
+        { "event": "screenshot", "command": "cp \"$AETHER_VALUE\" ~/Nextcloud/" }
+    ]
+}
+```
+
+A shell runs the command. `$AETHER_EVENT` is the name of the event, and `$AETHER_VALUE`
+tells more about it. Never put the value into the command itself: a Wi-Fi network can have
+any name.
+
+| Event | `$AETHER_VALUE` |
+|---|---|
+| `start` | |
+| `lock`, `unlock` | |
+| `plugged`, `unplugged` | |
+| `batteryLow` | how much is left, in percent |
+| `online` | the name of the Wi-Fi, or `cable` |
+| `offline` | |
+| `bluetooth` | the name of the device that connected |
+| `screens` | the names of all screens |
+| `workspace` | its name |
+| `wallpaper` | the picture |
+| `dark`, `light` | |
+| `screenshot`, `recording` | the picture or the video |
+| `timer` | the name of the timer or alarm |
+| `tablet`, `laptop` | |
+| `gameOn`, `gameOff` | |
+
+You can make up events of your own and call them from a script:
+`aether event backupDone "$folder"`.
+
+## Extensions
+
+Aether comes with some. They are off, and cost nothing before you switch them on in
+Settings → Extensions or with `aether plugin on <name>`:
+
+| | | Needs |
+|---|---|---|
+| `bookmarks` | the launcher finds the bookmarks of Firefox, Chromium and their relatives | `sqlite` for Firefox |
+| `convert` | pictures, videos, sounds and documents into other formats, from the launcher | `imagemagick`, `ffmpeg`, `poppler`, `libreoffice`, depending on what |
+| `crosshair` | a mark in the middle of the screen, for games | |
+| `dictate` | speak, and the text appears where the cursor is. Works on this laptop | `whisper.cpp`, and a model that it can load for you |
+| `games` | the launcher finds games from Steam, Lutris and Heroic | |
+| `passwords` | copies or types passwords: `pw github` in the launcher | `pass`, or `rbw` for Bitwarden |
+| `radio` | internet radio | `mpv` |
+| `saver` | a screensaver | |
+| `share` | files to and from a phone, with a QR code | `python` |
+| `song` | what song is this? | `songrec` |
+| `translate` | selected text, text on the screen, or `tl good morning` in the launcher | `translate-shell` |
+| `waves` | bars that dance to the music | `cava` |
+
+More of them come from a git repository, with `aether plugin add <address>`.
+
+> **An extension is a program. It can do everything that you can do.** Read it before you
+> switch it on, or trust the one who wrote it. Until then, Aether only reads its
+> `plugin.json`.
+
+### Write your own
+
+An extension is a folder in `~/.config/aether/plugins/` with a `plugin.json` and a few QML
+files. This one is complete. It throws a dice from the launcher, the bar and the control
+center.
+
+`~/.config/aether/plugins/dice/plugin.json`:
+
+```json
+{
+    "name": "Dice",
+    "description": "Throws a dice. Or type \"dice 20\" in the launcher.",
+    "icon": "casino",
+    "main": "Main.qml",
+    "bar": "Bar.qml",
+    "settings": "Settings.qml"
+}
+```
+
+`Main.qml` works in the background as long as the extension is on:
+
+```qml
+import QtQuick
+import qs.services
+
+QtObject {
+    id: root
+
+    property int last: 0
+    readonly property int sides: Plugins.option("dice", "sides", 6)
+
+    function roll(sides: int): void {
+        last = 1 + Math.floor(Math.random() * sides);
+        Indicator.say("casino", `${last}`);
+    }
+
+    // For 'aether do rollDice 20', keys, corners, and among the actions of the launcher
+    readonly property list<var> actions: [
+        { id: "rollDice", name: "Throw a dice", symbol: "casino", words: "random number game", run: arg => root.roll(parseInt(arg) || root.sides) }
+    ]
+
+    // For the control center
+    readonly property list<var> tiles: [
+        { id: "dice", name: "Dice", icon: () => "casino", sub: () => root.last ? `${root.last}` : "Not yet", on: () => false, run: () => root.roll(root.sides) }
+    ]
+
+    // What the launcher shows for a text that somebody typed
+    function results(text: string): var {
+        const said = text.match(/^dice\s+(\d{1,6})$/i);
+        return said ? [{ name: `Throw a dice with ${said[1]} sides`, symbol: "casino", score: 2000, run: () => root.roll(parseInt(said[1])) }] : [];
+    }
+}
+```
+
+`Bar.qml` is a piece of the bar:
+
+```qml
+import qs.modules.bar
+import qs.services
+
+BarButton {
+    readonly property var dice: Plugins.mains["dice"]
+
+    icon: "casino"
+    text: dice?.last ? `${dice.last}` : ""
+    hint: "Throw a dice"
+    onClicked: dice?.roll(dice.sides)
+}
+```
+
+`Settings.qml` is what opens below it in Settings → Extensions:
+
+```qml
+import qs.modules.settings
+import qs.services
+
+OptionSlider {
+    label: "Sides"
+    value: Plugins.option("dice", "sides", 6)
+    from: 2; to: 20; stepSize: 1
+    fmt: v => `${Math.round(v)}`
+    onMoved: v => Plugins.setOption("dice", "sides", Math.round(v))
+}
+```
+
+Then:
+
+```sh
+aether plugin on dice
+aether do rollDice
+aether log                  # tells where the mistakes are
+```
+
+After a change in one of the files, switch it off and on again, or run `aether restart`.
+
+### Everything that can be in it
+
+`plugin.json`: `name`, `description`, `icon`, `author`, `version`, `needs` (which program
+has to be installed, only for people to read), and the names of up to four QML files:
+
+| | |
+|---|---|
+| `main` | works in the background |
+| `bar` | a piece of the bar. Start with `BarItem` or `BarButton` from `qs.modules.bar`. In the lists of the bar it is `plugin:<folder>` |
+| `widget` | something for the desktop. `"card": false` leaves out the background, `"shadow": false` the shadow, which saves power if it moves |
+| `settings` | its options |
+
+What `main` may have:
+
+| | |
+|---|---|
+| `actions` | a list of `{ id, name, desc, symbol, words, run(argument) }` |
+| `tiles` | a list of `{ id, name, icon(), sub(), on(), run() }` for the control center |
+| `results(text)` | returns rows for the launcher, see below |
+| `forFile(path)` | returns rows for a file that the launcher found |
+| `media` | a `Component` that the music panel shows |
+| `playing` | `true` while it plays something itself |
+
+A row for the launcher is `{ name, desc, symbol, run() }`. It may also have:
+
+| | |
+|---|---|
+| `score` | how well it fits, for its place in the list. `Plugins.rank(text, items, item => [item.name])` finds out: it returns `[{ item, score }]`, the best first |
+| `key` | a name for it that stays the same, so that what you use often comes first |
+| `more()` | returns rows for what else can be done with it |
+| `stay` | `true`: the launcher stays open |
+| `later` | `true`: `run()` waits until the launcher is gone, for example to type something into the window |
+| `big` | `true`: larger |
+| `alone` | `true`: nothing else is shown |
+
+Useful things to call:
+
+| | |
+|---|---|
+| `Plugins.option(id, key, otherwise)`, `Plugins.setOption(id, key, value)` | what it remembers |
+| `Plugins.path(id, file)` | the path of a file in its folder, for scripts |
+| `Apps.copy(text)`, `Apps.insert(text)`, `Apps.openWith(address)`, `Apps.terminal([command])` | |
+| `Indicator.say(symbol, text)` | a short message at the lower edge |
+| `Theme.primary`, `Theme.overSurface`, `Appearance.padding.normal`, … from `qs.config` | colors and sizes. They change with the settings |
+| `StyledText`, `TextButton`, `Card`, `Panel`, `MaterialIcon`, … from `qs.widgets` | |
+
+The extensions that come with Aether are in
+[`plugins/`](../plugins), and they are good examples: `crosshair` is the smallest, `waves`
+shows how to rest while nobody looks, and `share` has a panel of its own.
+
+**Keep it light.** Aether is a single process. A timer that runs every second, or an
+animation that nobody sees, costs battery all day. Run programs only when they are needed,
+and stop them afterwards.
+
+To share it, put the folder into a git repository. If its name starts with `aether-`, that
+part is left out: `aether-dice` becomes `dice`.

@@ -1,77 +1,164 @@
-# Keybinds
+# Keys and gestures
 
-Run `aether keys` to see every key as it is on your system right now.
+`Super + K` shows every key as it is on your system right now, also those of your own
+config. `aether keys` prints the same in a terminal.
 
 If your own Hyprland config uses one of the keys below, **yours wins**. Aether's moves
 to the same key with `Ctrl` added: if you use `Super + C`, the control center is on
 `Ctrl + Super + C`.
 
-## Panels & actions
+## Panels
 
-| Keys | Action |
+| Keys | |
 |---|---|
-| `Super + Space` | Open the launcher |
-| `Super + C` | Toggle the control center |
-| `Super + V` | Clipboard history (launcher `;` mode) |
-| `Super + .` | Emoji picker (launcher `:` mode) |
+| `Super + Space` | launcher |
+| `Super + Alt + Space` | all apps as large icons |
+| `Super + C` | control center |
+| `Super + D` | calendar, to-do, timers and notes |
+| `Super + V` | clipboard history |
+| `Super + .` | emoji and symbols |
+| `Super + ,` | settings |
+| `Super + Shift + W` | wallpaper and colors |
+| `Super + P` | second screen or projector |
+| `Super + O` | keyboard on the screen |
 | `Super + A` | AI assistant |
-| `Super + ,` | Settings app |
-| `Super + Escape` | Power / session menu |
-| `Super + L` | Lock the session |
-| `Super + N` | Toggle do-not-disturb |
+| `Super + N` | do not disturb |
+| `Super + K` | all keys |
+| `Super + L` | lock |
+| `Super + Escape` | power menu |
+| `Ctrl + Shift + Escape` | task manager |
+| `Super + Return` | terminal |
+
+The `Super` key alone opens the launcher if you switch that on in Settings → Launcher.
+
+## Windows and workspaces
+
+| Keys | |
+|---|---|
+| `Alt + Tab`, `Alt + Shift + Tab` | next and previous window. Hold `Alt` and look at them |
+| `Super + Tab` | all workspaces at once |
+| `Super + X` | what to do with this window: float, pin, move, its app always like this… |
+| `Super + H`, `Super + Shift + H` | put the window away, bring the last one back |
+| `Super + Shift + D` | show the desktop, and go back |
+| `Super + S`, `Super + Alt + S` | scratchpad, move the window there |
+| `` Super + ` `` (left of the `1`) | drop-down terminal |
+| `Super + G` | group windows like tabs, or take them apart |
+| `Super + Shift + Space` | arrange the windows differently |
+| `Super + Shift + F` | focus mode: only this window |
+| `Super + Shift + arrows` | move the window |
+| `Super + Ctrl + arrows` | resize the window |
+| `Super + =`, `Super + -` | magnify the screen, and less again |
+
+Opening apps, closing windows and going to a workspace with a number is up to your own
+config. The starter config of the installer has them: `Super + Q` for a terminal,
+`Super + W` closes the window, `Super + 1` to `0` for the workspaces, and `Super` with the
+mouse moves and resizes windows.
 
 ## Capture
 
-| Keys | Action |
+| Keys | |
 |---|---|
-| `Super + Shift + S` | Screenshot a region |
-| `Super + Shift + Alt + S` | Screenshot the whole screen |
-| `Super + Shift + R` | Start / stop screen recording |
-| `Super + Shift + C` | Color picker |
+| `Super + Shift + S`, `Print` | screenshot of a part or a window |
+| `Super + Shift + Alt + S`, `Shift + Print` | screenshot of the screen |
+| `Alt + Print` | screenshot of the window |
+| `Super + Shift + T` | copy text from the screen |
+| `Super + Shift + R` | start or stop a recording |
+| `Super + Shift + C` | color picker |
+
+While you choose a part: `Tab` or `1` to `6` change what happens with it, `Enter` takes the
+whole screen, `Esc` stops. In the editor, each tool shows its letter when the pointer is on
+it. `1` to `8` choose a color, `Ctrl + Z` takes back, `Ctrl + C` copies and `Ctrl + S` saves.
 
 ## Special keys on your laptop
 
-These also work on the lock screen, and an indicator shows what they did.
+These also work on the lock screen, except for those that open something.
 
-| Keys | Action |
+| Keys | |
 |---|---|
-| Volume up / down, mute, microphone mute | Sound |
-| Play / pause, next, previous | Media player |
-| Brightness up / down | Screen brightness, in small steps when it is dark |
-| Keyboard light up / down, on / off | Keyboard light. Many laptops switch it by themselves; Aether shows the new level either way |
-| Rotation lock | Automatic rotation on / off (some 2-in-1s have this button) |
+| Volume, mute, microphone | |
+| Play, pause, next, previous | |
+| Brightness | in small steps when it is dark |
+| Keyboard light | Many laptops switch it by themselves; Aether shows the new level either way |
+| Rotation lock | automatic rotation on or off (some 2-in-1s have this button) |
+| Touchpad, display, calculator, search, settings, files, browser, mail | |
+| Power button | the power menu, or what you chose in Settings → Power |
 
-## Inside a panel
+## Touchpad and touchscreen
 
-`Esc` closes it.
-
-**Launcher:** move with `↑` / `↓` or `Tab`, run with `Enter`. The first character you
-type switches the mode:
-
-| Prefix | Mode |
+| | |
 |---|---|
-| *(none)* | Application search |
-| `:` | Emoji picker |
-| `;` | Clipboard history |
-| `>` | Actions (lock, wallpaper, capture, DND, …) |
+| three fingers left or right | next workspace |
+| three fingers up | all workspaces at once |
+| three fingers down | put the window away |
+| four fingers up | launcher |
+| four fingers down | show the desktop |
 
-**Power menu:** move with `←` / `→` or `Tab`, choose with `Enter`. Log out, reboot and
-shut down ask once more: press `Enter` again.
+A gesture in your own config wins here, too. On a touchscreen in tablet mode, swipe in from
+an edge: launcher from the left, control center from the right, calendar from the top and the
+keyboard from the bottom. Settings → Touch and tablet changes all of it.
+
+## In the launcher
+
+Move with `↑` and `↓`, `Enter` runs. `→` shows what else can be done with a result, and
+`Alt + 1` to `9` run one directly. The first character that you type switches the mode:
+
+| | |
+|---|---|
+| *(none)* | apps, settings, actions, windows, sums, and more |
+| `/` | files and folders |
+| `;` | clipboard history |
+| `:` | emoji, symbols and text faces |
+| `=` | calculator: `15% of 80`, `5 km in miles`, `0xff in dec`, `days until 24 dec` |
+| `>` | everything that Aether can do |
+| `#` | open windows |
+| `%` | what to do with the current window |
+| `?` | the web, with shortcuts such as `?yt cats` or `?aw pipewire` |
+| `$` | run a command |
+| `,` | your snippets |
+| `+` | programs to install |
+| `@` | other computers, from your SSH config |
+
+It also understands sentences, without any mode:
+
+| | |
+|---|---|
+| `timer 10 min tea` | |
+| `alarm 7:30`, `alarm every monday 6:45` | |
+| `remind me at 15:30 call Kim` | |
+| `event tomorrow 15:00 dentist` | goes into your calendar |
+| `todo buy milk`, `note an idea` | |
+| `shutdown in 45 min`, `turn off at 23:30` | |
+| `yt lofi` | the shortcuts for the web, also without the `?` |
+
+## In the other panels
+
+`Esc` closes them.
+
+- **All workspaces at once:** arrows and `Enter`, or `1` to `9`. Drag windows with the
+  mouse. Any letter starts a search in the launcher.
+- **Power menu:** `←`, `→` and `Enter`. Log out, restart and shut down ask once more: press
+  `Enter` again.
+- **Choosing a file:** type to search, or type a path that starts with `/` or `~`.
+  `Backspace` goes up. `Ctrl + H` shows hidden files.
 
 ## Changing keys
 
-You can bind anything of Aether's in your own `~/.config/hypr/hyprland.lua`:
+**Settings → Shortcuts** has all of them. There you can change them, add your own for any
+action or command, and see when two want the same key.
+
+In your own `~/.config/hypr/hyprland.lua` it looks like this:
 
 ```lua
-hl.bind("SUPER + D", hl.dsp.global("aether:launcher"))            -- a panel or an action
+hl.bind("SUPER + F1", hl.dsp.global("aether:launcher"))           -- a panel or an action
 hl.bind("Print", hl.dsp.exec_cmd("~/.local/bin/aether shot"))     -- an 'aether' command
 ```
 
 `aether keys --names` lists the names that can follow `aether:`.
 
-To change Aether's own keys instead, copy the file that defines them and edit your copy:
+To change Aether's own list instead, copy the file that defines it and edit your copy:
 
 ```sh
+mkdir -p ~/.config/aether/hypr
 cp ~/.local/share/aether/hypr/aether-binds.lua ~/.config/aether/hypr/
 ```
 
@@ -81,5 +168,4 @@ in it looks like this. Change the keys on the left, or remove the line:
 
 ```lua
 panel("SUPER + Space", "launcher", "Launcher")
-run("SUPER + SHIFT + S", "shot region", "Screenshot of a region")
 ```

@@ -1,150 +1,425 @@
 # Configuring Aether
 
-Everything Aether does is driven by a single file:
+You can change everything in the settings app: `Super + ,` or `aether settings`. Type in
+its search field to find an option. This page is for those who like files.
 
+| File in `~/.config/aether/` | What is in it |
+|---|---|
+| `config.json` | everything about the shell. This page explains it |
+| `hyprland.json` | what the settings app changed about [Hyprland](#hyprland) |
+| `themes/` | [your own themes](#your-own-themes) |
+| `commands/` | [your own commands](EXTENDING.md#commands-in-the-launcher) for the launcher |
+| `plugins/` | [your own extensions](EXTENDING.md#extensions) |
+| `hypr/` | your copies of Aether's Hyprland files |
+
+The shell reads `config.json` again as soon as you save it. It needs no restart, and the
+file may contain only the options that you want to be different.
+
+```sh
+aether backup             # everything of the table above in one file
+aether restore <file>     # and back again, also on another laptop
 ```
-~/.config/aether/config.json
-```
 
-It **hot-reloads** — save the file and the shell updates instantly, no restart.
-The graphical settings app (`aether settings`, or `Super + ,`) edits this exact
-file, so you never *have* to touch JSON. But it's all here if you prefer.
-
-> Tip: keep a backup. `cp ~/.config/aether/config.json ~/.config/aether/config.json.bak`
-
-## Top-level sections
+## Looks
 
 ### `appearance`
 
-| Key | Type | Default | Notes |
-|---|---|---|---|
-| `scheme` | string | `"catppuccin-mocha"` | A preset name or `"dynamic"` (Material You from wallpaper) |
-| `darkMode` | bool | `true` | Used when generating dynamic schemes |
-| `rounding` | number | `1.0` | Global corner-radius multiplier |
-| `spacing` | number | `1.0` | Global gap/padding multiplier |
-| `fontScale` | number | `1.0` | Multiplies every font size |
-| `animationSpeed` | number | `1.0` | `0` disables all animations |
-| `panelOpacity` | number | `0.85` | Background opacity of panels (blur shows through) |
-| `fontFamily` | string | `"Inter"` | Interface font |
-| `monoFontFamily` | string | `"JetBrainsMono Nerd Font"` | Monospace font |
+| Key | Default | Notes |
+|---|---|---|
+| `scheme` | `"catppuccin-mocha"` | the name of a theme, `"dynamic"` for the colors of your wallpaper, or `"color"` for one color of your choice |
+| `color` | `"#8b7cf6"` | for the scheme `"color"` |
+| `style` | `"tonal-spot"` | how colors are made from a picture or a color: `tonal-spot`, `neutral`, `vibrant`, `expressive`, `rainbow`, `fruit-salad`, `fidelity`, `content`, `monochrome` |
+| `contrast` | `0` | `-1` (soft) to `1` (strong) |
+| `darkMode` | `true` | dark or light |
+| `dayNight` | `"off"` | light by day and dark at night: `off`, `sun` (sunrise and sunset) or `times` |
+| `dayFrom`, `nightFrom` | `"07:00"`, `"20:00"` | for `times` |
+| `partner` | `""` | the theme for the other half of the day. Empty: the one that belongs to it |
+| `rounding`, `spacing`, `fontScale` | `1.0` | larger or smaller corners, gaps and letters |
+| `animationSpeed` | `1.0` | `0` switches all animations off |
+| `panelOpacity` | `0.85` | how much shines through the panels |
+| `screenCorners` | `0` | round corners of the screen, in pixels |
+| `fontFamily` | `"Inter"` | |
+| `monoFontFamily` | `"JetBrainsMono Nerd Font"` | for code and numbers |
+| `iconTheme`, `cursorTheme` | `""` | empty: the one of the system |
+| `cursorSize` | `24` | |
+| `apps` | `[]` | programs that get the colors, too, see [below](#colors-for-other-programs) |
+| `templates` | `[]` | your own files with colors in them, see [below](#colors-for-other-programs) |
 
-Bundled schemes: `catppuccin-mocha`, `catppuccin-latte`, `gruvbox-dark`, `nord`,
-`tokyonight`, `rose-pine`, plus `dynamic`.
+Themes that come with it: `ayu-dark`, `ayu-light`, `ayu-mirage`, `black`,
+`catppuccin-frappe`, `catppuccin-latte`, `catppuccin-macchiato`, `catppuccin-mocha`,
+`dracula`, `everforest-dark`, `everforest-light`, `flexoki-dark`, `flexoki-light`,
+`gruvbox-dark`, `gruvbox-light`, `kanagawa`, `kanagawa-dragon`, `kanagawa-lotus`, `nord`,
+`nord-light`, `one-dark`, `one-light`, `oxocarbon`, `paper`, `rose-pine`,
+`rose-pine-dawn`, `rose-pine-moon`, `solarized-dark`, `solarized-light`, `tokyonight`,
+`tokyonight-day`, `tokyonight-storm`.
 
-For colors of your own, edit the scheme in use, `~/.local/state/aether/scheme.json`. The
-shell follows as you save. Picking a scheme in the settings replaces it, so keep a copy.
+#### Your own themes
+
+Copy one that you like into `~/.config/aether/themes/` and change it there:
+
+```sh
+mkdir -p ~/.config/aether/themes
+cp ~/.local/share/aether/themes/nord.json ~/.config/aether/themes/mine.json
+```
+
+`name` has to be the name of the file, `label` is what the settings app shows, `flavor` is
+`dark` or `light`, and `pair` names the theme for the other half of the day. `terminal` is
+the list of the 16 colors for terminals. You can leave it out.
+
+#### Colors for other programs
+
+`apps` is a list of: `hyprland` (borders of windows), `gtk`, `qt`, `terminals` (kitty, foot,
+Alacritty and Ghostty), `btop`, `cava`, `neovim`, `helix`, `zathura` and `pywal` (for
+programs that read pywal's files, such as Pywalfox). Each of them means a line in the
+config of that program, which loads the colors. Aether keeps a copy of your file beside
+it, with the ending `.before-aether`, and takes the line out again when you switch it off.
+
+For everything else there are templates: a file of yours in which Aether replaces the
+names of colors.
+
+```json
+"templates": [
+    { "from": "~/.config/dunst/colors.template", "to": "~/.config/dunst/colors", "run": "pkill dunst" }
+]
+```
+
+`{{primary}}` becomes `#88c0d0`, `{{primary:x}}` becomes `88c0d0` and `{{primary:rgb}}`
+becomes `136,192,208`. The names are those in a theme file, and also `color0` to `color15`,
+`mode` (`dark` or `light`) and `wallpaper`.
+
+### `wallpaper`
+
+| Key | Default | Notes |
+|---|---|---|
+| `directory` | `"~/Pictures/Wallpapers"` | pictures and videos |
+| `fit` | `"crop"` | `crop`, `fit`, `stretch`, `center` or `tile` |
+| `change` | `"grow"` | how a new one appears: `grow`, `fade`, `wipe`, `slide` or `none` |
+| `every` | `0` | minutes until the next one, `0` = never |
+| `random` | `true` | or one after the other |
+| `dim` | `0` | makes it darker, up to `0.8` |
+| `night` | `""` | another picture at night |
+| `videoOnBattery` | `false` | otherwise a video stands still while unplugged |
+| `online` | `false` | **asks the internet:** look for pictures on Wallhaven and Bing |
+| `daily` | `false` | **asks the internet:** Bing's picture of the day |
+
+Instead of a file you can name one that Aether draws itself in the colors of the theme:
+`aether wallpaper aether:hills`, or `waves`, `circles`, `glow` and `plain`.
+
+### `desktop`
+
+`icons` (`false`) shows the files of `~/Desktop`. `widgets` is the list of things on the
+desktop. It is easier to put them there with the mouse (`aether do widgets`). In the file,
+one of them looks like this. `x` and `y` are parts of the screen:
+
+```json
+{ "type": "clock", "style": "analog", "x": 0.5, "y": 0.3, "size": 1.2, "card": false, "screen": "eDP-1" }
+```
+
+Types: `clock` (styles: none, `stacked`, `analog`), `month`, `agenda`, `weather`, `todo`,
+`note`, `media`, `system`, `picture` (with `path`), `command` (with `command`), and
+`plugin:<name>` for those of [extensions](EXTENDING.md#extensions).
+
+### `nightLight` and `filters`
+
+| Key | Default | Notes |
+|---|---|---|
+| `nightLight.when` | `"off"` | `off`, `always`, `sun` or `times` (from `appearance.nightFrom` to `dayFrom`) |
+| `nightLight.temperature` | `4200` | Kelvin. `6500` changes nothing |
+| `filters.gray` | `0` | takes the colors away, `0` to `1` |
+| `filters.invert` | `false` | |
+| `filters.blind` | `""` | for color blindness: `protan`, `deutan` or `tritan` |
+| `filters.soft` | `0` | makes white less bright, `0` to `1` |
+
+## Bar, launcher and panels
 
 ### `bar`
 
-| Key | Type | Default |
-|---|---|---|
-| `position` | `"left"` \| `"right"` \| `"top"` \| `"bottom"` | `"left"` |
-| `floating` | bool | `false` |
-| `size` | number (px) | `44` |
-| `showWorkspaces` | bool | `true` |
-| `workspaceCount` | number | `5` |
-| `showActiveWindow` | bool | `true` |
-| `showMedia` | bool | `true` |
-| `showTray` | bool | `true` |
-| `showClock` | bool | `true` |
-| `clock24h` | bool | `true` |
-| `showStatusIcons` | bool | `true` |
-| `showBattery` | bool | `true` |
-
-### `launcher`
-`maxResults` (8), `width` (560), `showActions` (true).
-
-### `notifs`
-`popupTimeout` ms (5000), `maxVisible` (4), `actionOnClick` (true).
-
-### `osd`
-`timeout` ms (1500).
-
-### `wallpaper`
-`directory` — where `aether wallpaper -r` and the random action pick from.
-Defaults to `~/Pictures/Wallpapers`. `~` is expanded.
-
-### `weather` (opt-in network)
 | Key | Default | Notes |
 |---|---|---|
-| `enabled` | `false` | Off until you turn it on |
-| `locationName` | `""` | Set via Settings → Weather search |
-| `latitude` / `longitude` | `""` | Explicit coordinates — no IP geolocation |
-| `fahrenheit` | `false` | |
+| `position` | `"left"` | `left`, `right`, `top` or `bottom` |
+| `floating` | `false` | with a gap around it |
+| `islands` | `false` | three separate pieces instead of one |
+| `hide` | `"never"` | `always`: until the pointer touches the edge |
+| `size` | `44` | pixels |
+| `screens` | `[]` | only on these, for example `["eDP-1"]`. Empty: on every screen |
+| `start`, `center`, `end` | | what is where, see below |
+| `buttons` | `[]` | [your own buttons](EXTENDING.md#buttons-in-the-bar) |
+| `workspaceStyle` | `"dots"` | `dots`, `numbers` or `icons` (of the apps in it) |
+| `workspaceCount` | `5` | how many it shows at least |
+| `clock24h` | `true` | |
+| `showDate` | `false` | next to the clock |
+| `showBattery` | `true` | percent next to the battery |
+| `showWorkspaces`, `showActiveWindow`, `showMedia`, `showTray`, `showStatusIcons`, `showClock` | `true` | `false` hides that piece without taking it out of the lists |
 
-### `ai` (opt-in)
+The pieces for `start`, `center` and `end`:
+
+| | |
+|---|---|
+| `launcher` | a button that opens the launcher |
+| `workspaces` | |
+| `window` | the title of the current window. Right-click for its menu |
+| `taskbar` | an icon for each window of this workspace |
+| `layout` | how this workspace arranges its windows. Click for the next way |
+| `media` | what plays |
+| `tray` | icons of apps that run in the background |
+| `privacy` | while something uses the microphone, the camera or your screen |
+| `recording` | while you record. Click to stop |
+| `timers` | while one is running |
+| `drives` | while a USB drive is plugged in. Right-click ejects it |
+| `updates` | while there are some |
+| `weather` | |
+| `stats` | processor and memory. Measures all the time, so it costs a little battery |
+| `touch` | the on-screen keyboard, in tablet mode |
+| `keyboard` | the keyboard layout, if you have more than one |
+| `status` | network, Bluetooth, sound and battery |
+| `bell` | how many notifications wait |
+| `clock`, `power`, `space` | |
+| `own:<name>` | your own button of that name |
+| `plugin:<name>` | from an extension |
+
+### `controlcenter`
+
+`tiles` is the list of tiles: `wifi`, `bluetooth`, `dnd`, `keepAwake`, `nightLight`,
+`darkMode`, `autoRotate`, `gameMode`, `focusMode`, `vpn`, `hotspot`, `airplane`, `phone`,
+`chargeLimit`, `keyboard`, `tabletMode`, `touchpad`, `autoBrightness`, `mic`, `record`.
+A tile that your laptop has no use for stays away. `cards` are the parts below them:
+`sliders`, `battery`, `media`, `weather`, `stats`, `notifications`. The pencil in the control
+center changes both.
+
+### `launcher`
+
+| Key | Default | Notes |
+|---|---|---|
+| `maxResults` | `8` | |
+| `width` | `560` | pixels |
+| `showActions` | `true` | actions among the results, not only after `>` |
+| `showModes` | `true` | the row of modes below the search field |
+| `insert` | `true` | emoji, snippets and old copies go right into the window. Otherwise they are only copied |
+| `searchUrl` | `"https://duckduckgo.com/?q="` | what "search the web" opens |
+| `superKey` | `false` | the `Super` key alone opens the launcher |
+| `snippets` | `[]` | texts to insert: `{ "name": "Address", "text": "…" }`. `{date}` and `{time}` in them are filled in |
+| `currency` | `false` | **asks the internet:** exchange rates from frankfurter.dev, once a day |
+
+### `apps`
+
+| Key | Default | Notes |
+|---|---|---|
+| `pinned` | `[]` | first in the launcher, and in the dock |
+| `hidden` | `[]` | not in the launcher at all |
+| `fast` | `[]` | always start with the fast graphics card, on laptops with two |
+| `terminal` | `""` | empty: the first one found |
+| `restore` | `false` | opens the apps of last time after the login, on their workspaces |
+| `autostart` | `false` | starts the programs in `~/.config/autostart`, as other desktops do |
+
+Apps are written as in their desktop files, for example `"org.mozilla.firefox"`.
+
+### `windows`, `dock` and `corners`
+
+| Key | Default | Notes |
+|---|---|---|
+| `windows.switcherPictures` | `true` | `Alt + Tab` shows what is in the windows |
+| `windows.overviewLive` | `false` | moving pictures in the overview. Costs battery |
+| `windows.dropdownHeight` | `0.5` | of the terminal that drops down, a part of the screen |
+| `windows.scratchpads` | `[]` | apps that hide until you call them: `{ "name": "music", "command": "spotify" }`. Call it with `aether do scratchpad music` |
+| `windows.lidOff` | `true` | the laptop's own screen goes off when the lid closes and there is another one |
+| `dock.enabled` | `false` | |
+| `dock.position` | `"bottom"` | `bottom`, `left`, `right` or `top` |
+| `dock.hide` | `"windows"` | `never`, `windows` (when there are some) or `always` |
+| `dock.iconSize` | `46` | pixels |
+| `dock.launcher` | `true` | a button for all apps |
+| `dock.badges` | `true` | unread notifications |
+| `corners.topLeft`, `topRight`, `bottomLeft`, `bottomRight` | `""` | an [action](EXTENDING.md#actions) for each corner of the screen |
+
+### `notifs` and `osd`
+
+| Key | Default | Notes |
+|---|---|---|
+| `notifs.popupTimeout` | `5000` | milliseconds |
+| `notifs.maxVisible` | `4` | |
+| `notifs.position` | `"top-right"` | `top-left`, `top`, `top-right`, `bottom-left`, `bottom` or `bottom-right` |
+| `notifs.actionOnClick` | `true` | a click opens what it is about |
+| `notifs.group` | `true` | by app, in the control center |
+| `notifs.past` | `30` | how many are remembered after they are gone, until you log out |
+| `notifs.sound` | `""` | `"default"`, or a sound file. Empty: silent |
+| `notifs.flash` | `false` | the edge of the screen lights up |
+| `notifs.quietHours` | `false` | do not disturb from `quietFrom` (`"22:00"`) to `quietTo` (`"07:00"`) |
+| `notifs.quietWhileSharing` | `true` | no popups while others see your screen |
+| `notifs.quietInFullscreen` | `false` | |
+| `notifs.rules` | `[]` | for single apps: `{ "app": "Spotify", "show": "quiet" }`, or `"never"`, and `"sound": false` |
+| `osd.timeout` | `1500` | milliseconds, for the display of volume and brightness |
+| `osd.capsLock` | `true` | says so when Caps Lock goes on or off |
+
+## Sound, music and time
+
+| Key | Default | Notes |
+|---|---|---|
+| `sound.step` | `5` | percent, for the volume keys |
+| `sound.boost` | `false` | up to 150 % |
+| `media.lyrics` | `false` | **asks the internet:** the words of a song, from lrclib.net |
+| `time.sound` | `"alarm"` | for timers and alarms. A sound file, or empty for silence |
+| `time.snooze` | `5` | minutes |
+| `time.work`, `rest`, `longRest` | `25`, `5`, `15` | the Pomodoro timer, in minutes |
+| `time.pomodoroQuiet` | `true` | do not disturb while you focus |
+| `time.places` | `[]` | world clocks, for example `["Asia/Tokyo"]` |
+| `time.breakEvery` | `0` | minutes until you should look away from the screen, `0` = never |
+| `time.screenTime` | `false` | counts how long you use which app. It stays on this laptop |
+| `agenda.remind` | `10` | minutes before an appointment, `0` = never |
+| `agenda.folders` | | where calendar files (`.ics`) are, for example from vdirsyncer |
+| `agenda.links` | `[]` | **asks the internet:** calendars at an address: `{ "name": "Work", "url": "https://….ics" }` |
+| `agenda.weekStart` | `1` | `0` = Sunday, `1` = Monday, `6` = Saturday |
+| `agenda.weekNumbers` | `false` | |
+| `todo.file` | `"~/.local/share/aether/todo.md"` | a list in Markdown, `- [ ] Milk` |
+| `notes.folder` | `"~/Documents/Notes"` | one Markdown file for each note |
+
+### `weather`
+
+**Asks the internet**, api.open-meteo.com, once you switch it on. Search for your town in
+Settings → Weather. There is no guessing of the place from your internet address.
+
+| Key | Default |
+|---|---|
+| `enabled` | `false` |
+| `locationName`, `latitude`, `longitude` | `""` |
+| `fahrenheit` | `false` |
+
+### `ai`
+
 | Key | Default | Notes |
 |---|---|---|
 | `enabled` | `false` | |
-| `provider` | `"ollama"` | `ollama` (local) \| `anthropic` \| `openai` |
-| `ollamaUrl` | `http://127.0.0.1:11434` | |
+| `provider` | `"ollama"` | `ollama` (on this laptop), `anthropic` or `openai` (**both ask the internet**) |
+| `ollamaUrl` | `"http://127.0.0.1:11434"` | |
 | `ollamaModel` | `"llama3.2"` | |
 | `anthropicModel` | `"claude-opus-4-8"` | |
 | `openaiModel` | `"gpt-4o-mini"` | |
-| `systemPrompt` | … | Prepended to every conversation |
+| `systemPrompt` | … | goes before every conversation |
 
-Cloud API keys are **not** stored here — they live in the system keyring. Add
-them in Settings → AI, or via `scripts/ai-key.sh set anthropic` (reads the key
-from stdin).
+The keys for the last two are **not** stored here, but in the keyring of the system. Add them
+in Settings → AI, or with `scripts/ai-key.sh set anthropic`, which reads the key from its
+input.
 
-### `clipboard`
-`maxItems` (200). History is provided by `cliphist`; password-manager entries
-are filtered out before storage (see [SECURITY.md](../SECURITY.md)).
-
-### `lock`
-`showClock` (true), `blurWallpaper` (true).
-
-### `session`
-`confirmActions` (true) — destructive power actions need a second click.
-`logoutCommand` (`""`) — what "Log out" runs. Empty means: leave Hyprland. If you start
-Hyprland with uwsm, for example, set it to `"uwsm stop"`.
-
-### `security`
-`lockBeforeSuspend` (true) — lock before the system sleeps, however that starts:
-the menu, the lid, or because nobody is there.
-
-### `power`
-
-Settings → Power. A time of `0` means never.
+## Capture and clipboard
 
 | Key | Default | Notes |
 |---|---|---|
-| `saverOnBattery` | `true` | Power-saver profile while unplugged, and back to the one you had when plugged in |
-| `lowBatteryWarnings` | `true` | At 20 %, 10 % and 5 % |
-| `lockAfter` | `5` | Minutes without input |
-| `screenOffAfter` | `6` | Minutes. On the lock screen it is always one minute |
-| `sleepAfterOnBattery` | `10` | Minutes |
-| `sleepAfterPluggedIn` | `30` | Minutes |
+| `capture.folder` | `"~/Pictures/Screenshots"` | |
+| `capture.videos` | `"~/Videos/Recordings"` | |
+| `capture.copy` | `true` | copy a screenshot as well |
+| `capture.edit` | `false` | open the editor right away |
+| `capture.pointer` | `false` | show the pointer on screenshots |
+| `capture.languages` | `""` | for reading text, such as `"eng+deu"`. Empty: all that are installed |
+| `capture.colorFormat` | `"hex"` | of the color picker: `hex`, `bare` (without `#`), `rgb` or `hsl` |
+| `capture.sound` | `false` | record what you hear |
+| `capture.microphone` | `false` | |
+| `capture.gif` | `false` | record a GIF instead of a video |
+| `capture.frames` | `30` | per second |
+| `capture.replay` | `0` | keep the last seconds all the time, to save them afterwards. Needs `gpu-screen-recorder` |
+| `clipboard.maxItems` | `200` | [cliphist](https://github.com/sentriz/cliphist) keeps the history. What password managers copy is never in it |
+
+## Locking, power and the hardware of a laptop
+
+### `lock`, `session` and `security`
+
+| Key | Default | Notes |
+|---|---|---|
+| `lock.showClock`, `blurWallpaper` | `true` | |
+| `lock.media` | `true` | what plays, with its buttons |
+| `lock.status` | `true` | battery, network and how many notifications wait |
+| `lock.power` | `true` | buttons for sleep, restart and shut down |
+| `lock.fingerprint` | `false` | next to the password. Needs `fprintd` |
+| `session.confirmActions` | `true` | shut down and the like need a second click |
+| `session.logoutCommand` | `""` | what "Log out" runs. Empty: leave Hyprland. If you start Hyprland with uwsm, set `"uwsm stop"` |
+| `security.lockBeforeSuspend` | `true` | however the sleep starts: the menu, the lid, or because nobody is there |
+| `security.passwordDialog` | `true` | ask for your password when a program needs more rights. If another program does that already, Aether leaves it to that one |
+
+### `power`
+
+A time of `0` means never.
+
+| Key | Default | Notes |
+|---|---|---|
+| `saverOnBattery` | `true` | the power-saver profile while unplugged, and back to the one you had when plugged in |
+| `fewerEffects` | `false` | no blur and no shadows while unplugged |
+| `lowBatteryWarnings` | `true` | at 20 %, 10 % and 5 % |
+| `lockAfter` | `5` | minutes without input |
+| `screenOffAfter` | `6` | minutes. On the lock screen it is always one minute |
+| `sleepAfterOnBattery` | `10` | minutes |
+| `sleepAfterPluggedIn` | `30` | minutes |
+| `autoBrightness` | `false` | as bright as the room, with a light sensor. It learns from what you change |
+| `button` | `"menu"` | the power button: `menu`, `sleep` or `system` (what systemd is set to) |
 
 A program that asks to keep the screen on, such as a video player, puts all of this on
 hold, and so does **Keep awake** in the control center. While music plays, the laptop
 does not sleep, but the screen still turns off and locks.
 
 **If you run a hypridle of your own, it stays in charge.** Aether notices it a few
-seconds after login, and the last four settings then do nothing. To use them, remove
-hypridle from your autostart and log in again. You do not have to start hypridle
-yourself: Aether runs it to lock the screen before the laptop sleeps.
+seconds after login, and the four times then do nothing. To use them, remove hypridle from
+your autostart and log in again. You do not have to start hypridle yourself: Aether runs it
+to lock the screen before the laptop sleeps.
 
-### `keyboardLight`
-`offAfter` (60) — seconds without input until the keyboard light goes off. `0` = never.
+### Input and 2-in-1
 
-### `rotation`
 | Key | Default | Notes |
 |---|---|---|
-| `auto` | `true` | Follow the tilt sensor of a 2-in-1 |
-| `output` | `""` | The screen to turn, as named by `hyprctl monitors`. Empty means the built-in one |
+| `input.gestures` | `true` | with three and four fingers on the touchpad, see [KEYBINDS.md](KEYBINDS.md#touchpad-and-touchscreen) |
+| `input.layoutPerWindow` | `false` | each window remembers its keyboard layout |
+| `input.touchpadOffWithMouse` | `false` | while a mouse is connected |
+| `keyboardLight.offAfter` | `60` | seconds without input until the light goes off, `0` = never |
+| `rotation.auto` | `true` | follow the tilt sensor |
+| `rotation.output` | `""` | the screen to turn, as named by `hyprctl monitors`. Empty: the built-in one |
+| `touch.edges` | `"tablet"` | swipes from the edges of the touchscreen: `never`, `tablet` (only in tablet mode) or `always` |
+| `touch.fromLeft`, `fromRight`, `fromTop`, `fromBottom` | `"launcher"`, `"controlcenter"`, `"dashboard"`, `"keyboard"` | an [action](EXTENDING.md#actions) for each edge |
+| `screenKeyboard.size` | `1.0` | |
+| `screenKeyboard.push` | `true` | windows make room for it |
+| `screenKeyboard.auto` | `true` | comes by itself for text fields of the shell, in tablet mode |
+
+### Network, drives and updates
+
+| Key | Default | Notes |
+|---|---|---|
+| `network.portal` | `true` | says so when a network wants a login, as in hotels |
+| `network.hotspotName` | `""` | empty: the name of this laptop |
+| `drives.watch` | `true` | USB sticks, cards and disks |
+| `drives.tell` | `true` | a notification for a new one |
+| `drives.automount` | `false` | makes them readable at once |
+| `drives.lowSpace` | `5` | warns when fewer GiB are left on the disk, `0` = never |
+| `updates.check` | `false` | **asks the internet:** the package servers, for updates |
+| `updates.every` | `6` | hours |
+| `updates.news` | `true` | with `check`: tells what archlinux.org wants you to know before an update |
+| `updates.tell` | `25` | a notification from this many updates on, `0` = never |
+
+## `plugins` and `hooks`
+
+`plugins.on` is the list of extensions that you switched on, `plugins.options` is what they
+remember. `hooks.commands` runs your commands when something happens:
+
+```json
+"hooks": { "commands": [ { "event": "unplugged", "command": "pkill steam" } ] }
+```
+
+[EXTENDING.md](EXTENDING.md) explains both.
 
 ## Hyprland
 
-What Aether asks of Hyprland is in a few small Lua files in
+What you change about Hyprland in the settings app (displays, touchpad, gaps, animations,
+rules for apps, your own keys) is in `hyprland.json`. Only the changes are in there, and they
+count more than your `hyprland.lua`. **Reset** in the app takes one out again, and what your
+own file says counts once more. The app also writes `hyprland.lua` next to it, which is what
+Hyprland reads. Do not edit that one, it is written again with every change.
+
+What Aether asks of Hyprland itself is in a few small Lua files in
 `~/.local/share/aether/hypr/`:
 
 | File | What it does |
 |---|---|
+| `aether.lua` | loads the others |
 | `aether-binds.lua` | the keys, see [KEYBINDS.md](KEYBINDS.md) |
 | `aether-rules.lua` | blur and animations of the panels |
+| `aether-layouts.lua` | two more ways to arrange windows: `lua:grid` and `lua:center` |
+| `aether-laptop.lua` | gestures, the lid and tablet mode |
 | `aether-startup.lua` | starts the shell |
-| `aether.lua` | loads the other three |
+| `aether-settings.lua` | loads what the settings app changed |
+| `aether-keys.lua`, `aether-tools.lua` | helpers for the others |
 
 Your `hyprland.lua` loads them through the marked block at its top. Leave the block
 there: Aether takes its keys first and then gives back every key that your config binds
@@ -159,7 +434,10 @@ small things you do not need that. Your own config is read last, so what it says
 hl.layer_rule({ match = { namespace = "aether-.*" }, blur = false })
 ```
 
-## Resetting
+## Starting over
 
-Delete `~/.config/aether/config.json` and restart the shell — it regenerates
-from defaults. Your themes and keyring entries are untouched.
+```sh
+aether reset
+```
+
+It asks first. Your old settings go to `~/.local/state/aether-before/`, so nothing is lost.

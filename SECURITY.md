@@ -19,6 +19,9 @@ This document is the contract.
   Aether's own files go to `~/.local/share/aether` and `~/.config/aether`, with a link
   in `~/.config/quickshell` and `~/.local/bin` and one service in
   `~/.config/systemd/user`. `aether uninstall` removes all of them.
+- Later, Aether edits the config of another program only if you ask for it: Settings →
+  Appearance → "Colors for other programs", fonts and icons, default apps, and the login
+  screen. A copy of what was there stays beside it, with the ending `.before-aether`.
 - We intentionally do **not** advertise `curl | sh`. Download, read, then run.
 
 ### Secrets
@@ -26,8 +29,15 @@ This document is the contract.
   (libsecret) under service `aether`. They are never written to config files, never
   logged, and never appear in `ps` output (keys are passed via stdin/env-file, not
   argv).
-- The weather provider (Open-Meteo) requires no key. Location is a static
-  user-entered coordinate, not IP geolocation.
+- The passwords of Wi-Fi and VPN connections go to NetworkManager through stdin, never
+  through a command line, which other users could read. NetworkManager keeps them.
+- The extension `passwords` reads from `pass` or `rbw`. It never writes a password down. One
+  that it copied is marked as a secret, so that no clipboard history keeps it, and is gone
+  after 45 seconds.
+- `aether backup` writes only settings. There are no passwords and no keys in the file.
+  Before `aether restore` changes anything, it lists every command and program in the file.
+- Links to calendars often work like a password. They are in `config.json`, so they are
+  also in a backup.
 
 ### Lock screen
 - Implemented on the Wayland `ext-session-lock-v1` protocol via Quickshell's
@@ -39,6 +49,38 @@ This document is the contract.
   a systemd inhibitor lock until then).
 - Authentication attempts are rate-limited by PAM's own faillock configuration;
   Aether adds no bypass paths and caches no credentials.
+- No command and no script can unlock: there is no such function in `aether` and none in
+  its IPC interface. While locked, `aether do` does only what the lock screen offers
+  anyway: sound, brightness, sleep and the like.
+- The fingerprint reader is off until you switch it on. It works next to the password,
+  through `fprintd` and a PAM file of its own.
+- Others can see on the lock screen: the time, what plays, battery and network, and how many
+  notifications wait, not what is in them. Settings → Security switches off each of these.
+
+### Password dialog
+- Aether is a polkit agent: it shows the dialog when a program needs more rights. The
+  password goes to polkit's own helper, which checks it. Aether neither keeps nor logs it.
+- The dialog says which program asks, and for what, in polkit's own words. If another agent
+  runs already, Aether stays out of its way.
+
+### Login screen (off until you install it)
+- `aether login-screen install` sets up [greetd](https://sr.ht/~kennylevinsen/greetd/) and
+  shows every step that needs `sudo`. `aether login-screen remove` puts back what was there.
+- It runs as `greeter`, a system user without any rights. Its program files are a copy that
+  belongs to root in `/usr/local/share/aether-greeter`, so a program that runs as you cannot
+  change them. You can only write a small file with the look: colors, wallpaper, size.
+- greetd and PAM check the password. The login screen only passes it on.
+- Logging in without a password (`--auto`) is a choice of its own. If no disk is encrypted,
+  it says what that means and asks again.
+- If it does not start, greetd falls back to a plain text login.
+
+### Extensions, and commands of your own
+- An extension can do everything that you can do. It is off until you switch it on, and
+  until then Aether reads nothing of it but the description in its `plugin.json`.
+  `aether plugin update` shows what changed before it takes it.
+- Your own commands run in a shell. What comes from outside (the name of a Wi-Fi network,
+  the title of a song) reaches them as an environment variable, never as part of the
+  command. Names from outside never become part of a path either.
 
 ### Clipboard history
 - Entries carrying `x-kde-passwordManagerHint` (set by KeePassXC, Bitwarden, etc.)
@@ -49,24 +91,48 @@ This document is the contract.
 ### Screen capture
 - Every screenshot/recording triggers a visible notification. There is no silent
   capture path through Aether.
+- The bar shows a dot while any program uses the microphone, the camera or your screen.
+- Instant replay is off by default. While it is on, `gpu-screen-recorder` keeps the last
+  seconds in memory, not on the disk, and stops while the screen is locked.
+- Text recognition, QR codes and dictation work on this laptop. Nothing leaves it.
 - Captures are saved under `~/Pictures/Screenshots` and `~/Videos/Recordings`
   (created 0700).
 
 ### Network
-- Default network surface: **zero outbound calls**.
-- Opt-in surfaces, each individually toggleable in settings: Open-Meteo (weather),
-  Ollama on localhost (local AI), Anthropic/OpenAI APIs (cloud AI).
-- One exception: some music players, Spotify for example, give the album cover as a web
-  address. The control center loads the cover from there.
-- Text from outside — notifications, window titles, Wi-Fi names, clipboard entries, AI
-  answers — cannot make Aether load anything. Pictures in it are not fetched.
-- No telemetry, no update phone-home (`aether update` is an explicit git pull).
+- No telemetry, and Aether never looks for its own updates: `aether update` is an explicit
+  git pull.
+- **As it is installed, Aether contacts nobody.** One exception: some music players, Spotify for
+  example, give the album cover as a web address, and Aether loads the cover from there.
+- Text from outside (notifications, window titles, Wi-Fi names, clipboard entries, AI
+  answers) cannot make Aether load anything. Pictures in it are not fetched.
+
+Everything else is off until you switch it on, or happens only when you ask for it. This is
+the complete list:
+
+| What | Contacts | When |
+|---|---|---|
+| Weather | `api.open-meteo.com`, and `geocoding-api.open-meteo.com` for the search | once switched on. It gets the place that you chose; there is no guessing from your address |
+| Exchange rates | `api.frankfurter.dev` | once switched on, once a day. It does not learn the amounts |
+| Words of songs | `lrclib.net` | once switched on. It gets artist, title, album and length of what plays while you look at the words |
+| Wallpapers | `wallhaven.cc`, `www.bing.com` | once switched on: when you search, and once a day for the picture of the day |
+| Calendars | the addresses that you enter | once you enter one |
+| Updates | the package servers of pacman, the AUR (`aur.archlinux.org`, through paru or yay), Flatpak's, and `archlinux.org` for the news | once switched on, or when you open the updates |
+| Assistant | `127.0.0.1` for Ollama, `api.anthropic.com` or `api.openai.com` | once switched on, when you ask it something |
+| A web page as an app | that page, for its picture | when you add one |
+| Searching for programs (`+` in the launcher) | nobody: it searches the list that pacman has already | |
+| Searching the web | nobody: your browser opens | |
+| Extension `radio` | `all.api.radio-browser.info` for the search, and the stations | when you search or listen |
+| Extension `translate` | Google Translate, through `translate-shell` | when you ask for a translation. It gets the text |
+| Extension `song` | Shazam, through `songrec` | when you ask. It gets a fingerprint of a few seconds of sound, not the sound |
+| Extension `dictate` | `huggingface.co` | when you load a model. Speech itself stays on this laptop |
+| Extension `share` | opens a port in your own network | while you share something. Only those who know the random address can use it. The connection is not encrypted, and it ends after 15 quiet minutes |
 
 ### File permissions
 - `~/.config/aether` and `~/.local/state/aether` are created `0700`: nobody else can
   open them, whatever the permissions of the files in them.
-- Wi-Fi passwords go to NetworkManager through stdin, never through a command line,
-  which other users could read.
+- Screenshots, recordings and the clipboard history are readable by you alone.
+- How long you use which app (`time.screenTime`, off by default) is counted in a file in
+  the same folder. Nobody else gets it.
 
 ## Out of scope
 - Compromise of the user account itself (a process running as you can already do
