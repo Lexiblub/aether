@@ -214,7 +214,11 @@ plugin() {
             [[ ! -e "$folder/$name" ]] || { echo "EE There already is an extension '$name'." >&2; exit 1; }
             (umask 077; mkdir -p "$folder")
             git clone --depth 1 -- "$address" "$folder/$name"
-            [[ -f "$folder/$name/plugin.json" ]] || { echo "EE There is no plugin.json in it, so it is not an extension for Aether. It is in $folder/$name." >&2; exit 1; }
+            if [[ ! -f "$folder/$name/plugin.json" ]]; then
+                rm -rf -- "${folder:?}/${name:?}"
+                echo "EE There is no plugin.json in it, so it is not an extension for Aether. Nothing was added." >&2
+                exit 1
+            fi
             jq -r '":: \(.name // "?"): \(.description // "")"' "$folder/$name/plugin.json"
             echo ":: It is a program that can do everything you can do. Have a look at it first: $folder/$name"
             echo ":: To switch it on: aether plugin on $name"
@@ -227,7 +231,12 @@ plugin() {
                 echo ":: $(basename "$name") has changes:"
                 git -C "$name" --no-pager log --oneline 'HEAD..@{upstream}'
                 read -r -p ":: Get them? [y/N] " text
-                [[ "$text" =~ ^[Yy] ]] && git -C "$name" merge -q --ff-only '@{upstream}' && echo ":: Done. To use it: aether restart"
+                [[ "$text" =~ ^[Yy] ]] || continue
+                if git -C "$name" merge -q --ff-only '@{upstream}'; then
+                    echo ":: Done. To use it: aether restart"
+                else
+                    echo "WW You changed something in $name yourself, or its history is a new one. Nothing was changed." >&2
+                fi
             done ;;
         remove)
             [[ $name =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ && -f "$folder/$name/plugin.json" ]] || { echo "EE There is no extension '$name' in $folder." >&2; exit 1; }

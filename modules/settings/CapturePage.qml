@@ -30,6 +30,7 @@ ColumnLayout {
         }
         OptionText {
             label: "Folder"
+            folder: true
             value: Config.capture.folder
             onEdited: v => Config.capture.folder = v || "~/Pictures/Screenshots"
         }

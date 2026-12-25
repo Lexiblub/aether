@@ -7,7 +7,7 @@ Item {
     id: root
 
     property string text: ""
-    property int side: ({ left: Edges.Right, right: Edges.Left, top: Edges.Bottom })[Config.bar.position] ?? Edges.Top
+    property int side: Edges.Top
     property bool shown: false
 
     HoverHandler {
@@ -32,7 +32,7 @@ Item {
             anchor.item: root.parent
             anchor.edges: root.side
             anchor.gravity: root.side
-            anchor.adjustment: PopupAdjustment.Slide
+            anchor.adjustment: PopupAdjustment.Flip | PopupAdjustment.Slide
             anchor.margins { left: -8; right: -8; top: -8; bottom: -8 }
             visible: true
             color: "transparent"

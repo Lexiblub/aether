@@ -295,6 +295,7 @@ ColumnLayout {
         }
         OptionText {
             label: "Folder for the notes"
+            folder: true
             value: Config.notes.folder
             onEdited: v => Config.notes.folder = v || "~/Documents/Notes"
         }

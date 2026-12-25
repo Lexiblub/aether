@@ -43,7 +43,7 @@ BarItem {
                     anchor.rect.y: item.QsWindow.contentItem ? item.mapToItem(item.QsWindow.contentItem, 0, item.height).y : 0
                 }
 
-                Hint {
+                BarHint {
                     text: item.modelData.tooltipTitle || item.modelData.title || item.modelData.id
                 }
 

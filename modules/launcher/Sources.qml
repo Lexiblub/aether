@@ -373,7 +373,7 @@ Scope {
             const picture = /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(path);
             const folder = path.replace(/[^\/]+\/?$/, "");
             return {
-                name: name(path), desc: Paths.shortenHome(folder), symbol: picture ? undefined : isFolder ? "folder" : fileSymbol(path), picture: picture ? path : undefined,
+                name: name(path), desc: Paths.shortenHome(folder), symbol: picture ? undefined : isFolder ? "folder" : Icons.file(path.split(".").pop()), picture: picture ? path : undefined,
                 run: () => Apps.openWith(path),
                 more: () => [
                     ...Plugins.forFile(path),
@@ -384,13 +384,6 @@ Scope {
                 ]
             };
         });
-    }
-
-    function fileSymbol(path: string): string {
-        const kind = path.split(".").pop().toLowerCase();
-        const kinds = { picture_as_pdf: "pdf", movie: "mp4 mkv webm mov avi", music_note: "mp3 flac ogg opus wav m4a", folder_zip: "zip tar gz xz zst 7z rar",
-            code: "c h cpp rs go py js ts qml lua sh html css json toml yaml yml java kt nix", table: "ods xlsx xls csv", article: "txt md odt docx doc rtf", slideshow: "odp pptx ppt" };
-        return Object.keys(kinds).find(k => kinds[k].split(" ").includes(kind)) ?? "draft";
     }
 
     // ----- software -----

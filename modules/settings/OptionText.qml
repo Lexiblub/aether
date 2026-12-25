@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.utils
 import qs.widgets
 
 ColumnLayout {
@@ -10,6 +11,7 @@ ColumnLayout {
     property string label: ""
     property string value: ""
     property string placeholder: ""
+    property bool folder: false         // it is the path of a folder, so there is a button to choose one
 
     signal edited(string value)
 
@@ -20,10 +22,23 @@ ColumnLayout {
         text: root.label
     }
 
-    StyledTextField {
+    RowLayout {
         Layout.fillWidth: true
-        text: root.value
-        placeholderText: root.placeholder
-        onEditingFinished: root.edited(text)
+        spacing: Appearance.padding.small
+
+        StyledTextField {
+            Layout.fillWidth: true
+            text: root.value
+            placeholderText: root.placeholder
+            onEditingFinished: root.edited(text)
+        }
+        IconButton {
+            visible: root.folder
+            icon: "folder_open"
+            onClicked: picker.chooseFolder(root.label, path => root.edited(Paths.shortenHome(path)))
+            FilePicker {
+                id: picker
+            }
+        }
     }
 }

@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Io
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -23,6 +24,8 @@ FloatingWindow {
     Component.onCompleted: {
         Procs.watchers++;
         SystemStats.watchers++;
+        if (!Tablet.on)         // there, a keyboard would come up
+            search.forceActiveFocus();
     }
     Component.onDestruction: {
         Procs.watchers--;
@@ -36,9 +39,12 @@ FloatingWindow {
 
     // Everything that belongs to a window of an app, counted together
     readonly property var rows: {
-        const look = search.text.toLowerCase();
+        const look = search.text.trim().toLowerCase();
         let list = Procs.list;
-        if (together) {
+        // You look for one of them, so they stay apart
+        if (look) {
+            list = list.filter(p => p.name.toLowerCase().includes(look) || `${p.pid}` === look || (commands[p.pid] ?? "").toLowerCase().includes(look));
+        } else if (together) {
             const parents = {}, groups = {};
             for (const p of list)
                 parents[p.pid] = p;
@@ -62,12 +68,36 @@ FloatingWindow {
             }
             list = Object.keys(groups).map(k => groups[k]);
         }
-        if (look)
-            list = list.filter(p => p.name.toLowerCase().includes(look) || `${p.pid}` === look);
         return order === "name" ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : [...list].sort((a, b) => b[order] - a[order] || b.mem - a.mem);
     }
     readonly property var target: rows.find(r => r.pid === chosen) ?? null
     onChosenChanged: sure = false
+
+    // What each one was started with. Only asked for while you search
+    property var commands: ({})
+
+    Process {
+        id: commandLooker
+        command: ["ps", "-eo", "pid=,args=", "-ww"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const said = {};
+                for (const line of text.split("\n")) {
+                    const parts = line.match(/^\s*(\d+)\s+(.*)$/);
+                    if (parts)
+                        said[parts[1]] = parts[2];
+                }
+                win.commands = said;
+            }
+        }
+    }
+    Timer {
+        running: search.text.trim() !== ""
+        interval: 4000
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: commandLooker.running = true
+    }
 
     function rate(v: real): string {
         return `${SystemStats.fmtBytes(v)}/s`;
@@ -363,6 +393,13 @@ FloatingWindow {
                     ScrollBar.vertical: ScrollBar {}
                     model: win.rows.length
 
+                    StyledText {
+                        anchors.centerIn: parent
+                        visible: listView.count === 0
+                        text: search.text ? "Nothing like that runs" : ""
+                        color: Theme.overSurfaceVariant
+                    }
+
                     delegate: Rectangle {
                         id: row
 
@@ -390,9 +427,17 @@ FloatingWindow {
                                 size: Appearance.font.large
                             }
                             StyledText {
-                                Layout.fillWidth: true
+                                Layout.fillWidth: !words.visible
                                 text: row.info.name + (row.info.count > 1 ? `  (${row.info.count})` : "")
                                 color: row.selected ? Theme.overPrimaryContainer : Theme.overSurface
+                            }
+                            StyledText {
+                                id: words
+                                visible: search.text.trim() !== "" && text !== ""
+                                Layout.fillWidth: true
+                                text: win.commands[row.info.pid] ?? ""
+                                font.pixelSize: Appearance.font.small
+                                color: row.selected ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
                             }
                             StyledText {
                                 Layout.preferredWidth: 80

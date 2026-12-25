@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Dialogs
 
 /** Asks for a file: picker.choose("Send a picture", ["Pictures (*.png *.jpg)"], file => ...) */
 Loader {
@@ -14,46 +13,35 @@ Loader {
         title = what;
         filters = kinds;
         folder = false;
-        done = then;
-        active = true;
+        open(then);
     }
 
     function chooseFolder(what: string, then): void {
         title = what;
         folder = true;
-        done = then;
-        active = true;
+        open(then);
     }
 
-    function finish(url): void {
+    function open(then): void {
+        active = false;     // it can still be there, behind another window
+        done = then;
+        Qt.callLater(() => root.active = true);
+    }
+
+    function finish(path: string): void {
         const then = done;
         done = null;
-        if (url && then)
-            then(decodeURIComponent(`${url}`.replace(/^file:\/\//, "")));
+        if (path && then)
+            then(path);
         Qt.callLater(() => root.active = false);
     }
 
     active: false
     visible: false
-    sourceComponent: folder ? folders : files
-
-    Component {
-        id: files
-        FileDialog {
-            title: root.title
-            nameFilters: [...root.filters, "All files (*)"]
-            onAccepted: root.finish(selectedFile)
-            onRejected: root.finish("")
-            Component.onCompleted: open()
-        }
-    }
-    Component {
-        id: folders
-        FolderDialog {
-            title: root.title
-            onAccepted: root.finish(selectedFolder)
-            onRejected: root.finish("")
-            Component.onCompleted: open()
-        }
+    sourceComponent: FileWindow {
+        what: root.title
+        kinds: root.filters
+        folderOnly: root.folder
+        onFinished: path => root.finish(path)
     }
 }

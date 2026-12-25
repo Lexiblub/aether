@@ -1,6 +1,5 @@
 import QtQuick
 import qs.services
-import qs.widgets
 
 /** One piece of the bar. The bar loads it by its file name, see services/BarModules.qml. */
 Item {
@@ -21,7 +20,7 @@ Item {
         Visibilities.toggleFrom(root, panel, what);
     }
 
-    Hint {
+    BarHint {
         id: hint
     }
 

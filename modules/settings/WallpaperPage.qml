@@ -56,6 +56,7 @@ ColumnLayout {
                     RowLayout {
                         spacing: Appearance.padding.small
                         StyledText {
+                            visible: Quickshell.screens.length > 1
                             text: Screens.label(view.modelData)
                             font.pixelSize: Appearance.font.small
                             color: Theme.overSurfaceVariant
@@ -86,6 +87,7 @@ ColumnLayout {
         }
         OptionText {
             label: "Folder with your pictures"
+            folder: true
             value: Config.wallpaper.directory
             onEdited: v => Config.wallpaper.directory = v
         }
