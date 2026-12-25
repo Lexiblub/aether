@@ -75,6 +75,14 @@ Flickable {
             }
         }
 
+        StyledText {
+            Layout.fillWidth: true
+            visible: text !== ""
+            text: Schemes.note
+            wrapMode: Text.Wrap
+            color: Theme.overSurfaceVariant
+        }
+
         Flow {
             Layout.fillWidth: true
             visible: Schemes.made && root.words === ""

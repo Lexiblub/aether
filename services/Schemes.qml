@@ -84,6 +84,7 @@ Singleton {
     /** A picture that gives the colors for a while, such as the cover of the music. "" = as always. */
     property string instead: ""
     onInsteadChanged: Theme.borrowed = instead !== ""
+    readonly property string note: instead ? "The colors come from the cover of the music right now. Your choice counts again when it stops." : ""
 
     // What the colors are made from. If the file with the colors was made from something else,
     // they are made again: after another wallpaper, another style, or a change in config.json

@@ -22,7 +22,7 @@ ColumnLayout {
 
         OptionSelect {
             label: "Theme"
-            desc: "Your own go into ~/.config/aether/themes"
+            desc: Schemes.note || "Your own go into ~/.config/aether/themes"
             entries: [
                 { name: "From the wallpaper", value: "dynamic" }, { name: "From one color", value: "color" },
                 { name: "Dark", entries: themes("dark") }, { name: "Light", entries: themes("light") }

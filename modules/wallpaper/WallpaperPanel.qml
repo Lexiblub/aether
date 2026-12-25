@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 import QtQuick.Controls
@@ -13,6 +14,7 @@ Panel {
     id: win
 
     name: "wallpaper"
+    WlrLayershell.namespace: "aether-wallpapers"    // not that of the background, which Hyprland does not blur
     implicitWidth: Math.min(1000, (screen?.width ?? 1200) * 0.92)
     implicitHeight: Math.min(680, room * 0.88)
 

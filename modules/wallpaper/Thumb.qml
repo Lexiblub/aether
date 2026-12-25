@@ -22,6 +22,8 @@ Item {
         anchors.margins: 5
         radius: Appearance.rounding.normal
         color: Theme.surfaceContainerHigh
+        border.width: thumb.drawing === "plain" ? 1 : 0     // it has the color of the panel
+        border.color: Theme.outline
 
         Loader {
             anchors.fill: parent
