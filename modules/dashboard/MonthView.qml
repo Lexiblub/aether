@@ -169,7 +169,7 @@ ColumnLayout {
                                 width: 4
                                 height: 4
                                 radius: 2
-                                color: cell.isToday ? Theme.overPrimary : root.colorOf(modelData)
+                                color: cell.isToday ? Theme.overPrimary : Agenda.colorOf(modelData)
                             }
                         }
                     }
@@ -184,10 +184,5 @@ ColumnLayout {
                 }
             }
         }
-    }
-
-    /** Each calendar has its color. */
-    function colorOf(index: int): color {
-        return [Theme.primary, Theme.tertiary, Theme.secondary, Theme.error][index % 4];
     }
 }

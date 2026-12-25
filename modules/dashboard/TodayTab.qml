@@ -130,7 +130,7 @@ RowLayout {
                             width: 4
                             height: parent.height - 14
                             radius: 2
-                            color: month.colorOf(event.modelData.color)
+                            color: Agenda.colorOf(event.modelData.color)
                         }
 
                         ColumnLayout {

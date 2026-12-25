@@ -48,14 +48,14 @@ ColumnLayout {
                 implicitWidth: 4
                 implicitHeight: texts.implicitHeight
                 radius: 2
-                color: row.modelData.color ?? Theme.primary
+                color: Agenda.colorOf(row.modelData.color)
             }
             ColumnLayout {
                 id: texts
                 spacing: 0
                 StyledText {
                     Layout.preferredWidth: 240
-                    text: row.modelData.title
+                    text: row.modelData.summary || "Appointment"
                 }
                 StyledText {
                     text: `${root.day(row.modelData.start)}${row.modelData.allDay ? "" : `, ${Qt.formatTime(new Date(row.modelData.start), "HH:mm")}`}`

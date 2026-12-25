@@ -18,10 +18,13 @@ Scope {
     // take over with an option, and refuses it otherwise. hypr/aether-startup.lua sets that, but
     // what counts now may be something else, such as half of an update. The other two bring the
     // screen back, as nobody here knows that it is off.
-    property bool mayLock: !Visibilities.locked || !Hypr.available
+    // Only looked at once, at the start: a lock that you ask for later must never wait.
+    property bool mayLock: false
     Component.onCompleted: {
-        if (!mayLock)
+        if (Visibilities.locked && Hypr.available)
             Hypr.run("hl.config({ misc = { allow_session_lock_restore = true, key_press_enables_dpms = true, mouse_move_enables_dpms = true } })", () => mayLock = true);
+        else
+            mayLock = true;
     }
     Timer {
         // Without an answer it is better to try than to stay without a way to unlock

@@ -34,6 +34,11 @@ Singleton {
         return out.sort((a, b) => b.allDay - a.allDay && Math.floor(a.start / 864e5) === Math.floor(b.start / 864e5) ? b.allDay - a.allDay : a.start - b.start);
     }
 
+    /** The 'color' of an appointment is the number of its calendar. */
+    function colorOf(index: int): color {
+        return [Theme.primary, Theme.tertiary, Theme.secondary, Theme.error][index % 4];
+    }
+
     // ----- your own ones -----
 
     /** "15:00 dentist", "every monday 18:00 gym" on a day. Returns false if there is no text. */
