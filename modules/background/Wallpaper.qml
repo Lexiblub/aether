@@ -101,16 +101,19 @@ Item {
             Component {
                 id: plain
                 Item {
-                    clip: root.how === "wipe"
-                    width: root.how === "wipe" ? root.width * stage.progress : root.width
-                    height: root.height
-                    opacity: root.how === "fade" ? stage.progress : 1
-                    x: root.how === "slide" ? root.width * (1 - stage.progress) : 0
+                    // One more around it, because a loader stretches what it holds
+                    Item {
+                        clip: root.how === "wipe"
+                        width: root.how === "wipe" ? root.width * stage.progress : root.width
+                        height: root.height
+                        opacity: root.how === "fade" ? stage.progress : 1
+                        x: root.how === "slide" ? root.width * (1 - stage.progress) : 0
 
-                    Picture {
-                        file: root.next
-                        onStatusChanged: play.running = status === Image.Ready
-                        Component.onCompleted: play.running = status === Image.Ready
+                        Picture {
+                            file: root.next
+                            onStatusChanged: play.running = status === Image.Ready
+                            Component.onCompleted: play.running = status === Image.Ready
+                        }
                     }
                 }
             }
