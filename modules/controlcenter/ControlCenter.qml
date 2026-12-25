@@ -20,6 +20,7 @@ Panel {
     margins.bottom: Appearance.padding.normal
     margins.right: Appearance.padding.normal
     implicitWidth: 420
+    implicitHeight: 600         // it reaches from the upper to the lower edge anyway
 
     onVisibleChanged: {
         if (visible)

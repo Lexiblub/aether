@@ -17,9 +17,9 @@ Scope {
     readonly property bool open: Visibilities.isOpen(name)
     onOpenChanged: open ? linger.stop() : linger.restart()
 
-    LazyLoader {
+    LazyPart {
         active: root.open || linger.running
-        source: Qt.resolvedUrl(`../modules/${root.file}`)
+        file: root.file
     }
 
     Timer {

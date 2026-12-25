@@ -6,9 +6,10 @@ Text {
 
     property real fill: 0
     property int grade: Theme.isDark ? -25 : 0
-    // Goes through its own property because reading font.pixelSize inside
-    // font.variableAxes makes the font depend on itself (binding loop).
-    readonly property real opticalSize: Math.max(20, Math.min(48, font.pixelSize))
+    // Symbols are drawn differently for each size. This is no binding, because the font would
+    // depend on itself then.
+    property real opticalSize: 24
+    onFontChanged: opticalSize = Math.max(20, Math.min(48, font.pixelSize))
 
     // Qt's own way of drawing text leaves holes in filled symbols
     renderType: Text.NativeRendering

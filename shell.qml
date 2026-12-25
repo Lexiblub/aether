@@ -15,7 +15,7 @@ import qs.modules.osd
 import qs.modules.lock
 import qs.modules.shortcuts
 
-// The panels at the bottom come from here. Quickshell has to know the folders.
+// Everything that is not always there comes from here. Quickshell has to know the folders.
 import qs.modules.assistant
 import qs.modules.capture
 import qs.modules.controlcenter
@@ -39,52 +39,31 @@ import qs.modules.welcome
 ShellRoot {
     Background {}
     Bar {}
-    Dock {}
-    HotCorners {}
-    ScreenCorners {}
-    TouchEdges {}
-    Flash {}
     LockScreen {}
     Shortcuts {}
     IpcHandlers {}
 
-    // Everything below is only loaded while it is in use
-    LazyLoader {
-        active: Notifs.popups.length > 0 && !Visibilities.controlcenter     // it lists them, too
-        NotificationPopups {}
-    }
-    LazyLoader {
-        active: Indicator.visible
-        Osd {}
-    }
-    LazyLoader {
-        active: Indicator.spot !== null
-        PointerRing {}
-    }
-    LazyLoader {
-        active: Switcher.shown
-        SwitcherPanel {}
-    }
-    LazyLoader {
-        active: Capture.editing !== ""
-        Editor {}
-    }
-    LazyLoader {
-        active: Capture.pins.length > 0
-        Pins {}
-    }
-    LazyLoader {
-        active: Capture.drawing
-        DrawOver {}
-    }
-    LazyLoader {
-        active: Recorder.active && Recorder.region !== ""
-        RecordFrame {}
-    }
-    LazyLoader {
-        active: Config.security.passwordDialog && Auth.active
-        PasswordDialog {}
-    }
+    // Everything below is only there while it is in use
+    LazyPart { file: "dock/Dock.qml"; active: Config.dock.enabled }
+    LazyPart { file: "edges/HotCorners.qml"; active: !!(Config.corners.topLeft || Config.corners.topRight || Config.corners.bottomLeft || Config.corners.bottomRight) }
+    LazyPart { file: "edges/ScreenCorners.qml"; active: Config.appearance.screenCorners > 0 }
+    LazyPart { file: "edges/TouchEdges.qml"; active: Tablet.touch }
+    LazyPart { file: "edges/Flash.qml"; active: Notifs.flashing }
+    LazyPart { file: "edges/PointerRing.qml"; active: Indicator.spot !== null }
+    LazyPart { file: "notifications/NotificationPopups.qml"; active: Notifs.popups.length > 0 && !Visibilities.controlcenter }      // it lists them, too
+    LazyPart { file: "osd/Osd.qml"; active: Indicator.visible }
+    LazyPart { file: "switcher/SwitcherPanel.qml"; active: Switcher.shown }
+    LazyPart { file: "keyboard/KeyboardWindow.qml"; active: ScreenKeyboard.open }
+    LazyPart { file: "capture/Editor.qml"; active: Capture.editing !== "" }
+    LazyPart { file: "capture/Pins.qml"; active: Capture.pins.length > 0 }
+    LazyPart { file: "capture/DrawOver.qml"; active: Capture.drawing }
+    LazyPart { file: "capture/RecordFrame.qml"; active: Recorder.active && Recorder.region !== "" }
+    LazyPart { file: "desktop/DesktopWidgets.qml"; active: Config.desktop.widgets.length > 0 }
+    LazyPart { file: "desktop/WidgetEditor.qml"; active: Widgets.arranging }
+    LazyPart { file: "desktop/DesktopIcons.qml"; active: Config.desktop.icons }
+    LazyPart { file: "system/PasswordDialog.qml"; active: Config.security.passwordDialog && Auth.active }
+    LazyPart { file: "system/KeepDialog.qml"; active: Screens.trial !== null }
+
     PanelLoader { name: "launcher"; file: "launcher/Launcher.qml" }
     PanelLoader { name: "apps"; file: "launcher/AppGrid.qml"; remember: 20 }
     PanelLoader { name: "controlcenter"; file: "controlcenter/ControlCenter.qml" }
@@ -95,26 +74,6 @@ ShellRoot {
     PanelLoader { name: "assistant"; file: "assistant/Assistant.qml" }
     PanelLoader { name: "overview"; file: "overview/Overview.qml" }
     PanelLoader { name: "keys"; file: "keys/Keys.qml"; remember: 5 }
-    LazyLoader {
-        active: ScreenKeyboard.open
-        KeyboardWindow {}
-    }
-    LazyLoader {
-        active: Config.desktop.widgets.length > 0
-        DesktopWidgets {}
-    }
-    LazyLoader {
-        active: Widgets.arranging
-        WidgetEditor {}
-    }
-    LazyLoader {
-        active: Config.desktop.icons
-        DesktopIcons {}
-    }
-    LazyLoader {
-        active: Screens.trial !== null
-        KeepDialog {}
-    }
     PanelLoader { name: "wallpaper"; file: "wallpaper/WallpaperPanel.qml"; remember: 10 }
     PanelLoader { name: "screens"; file: "system/ScreensPanel.qml"; remember: 5 }
     PanelLoader { name: "updates"; file: "system/UpdatesPanel.qml"; remember: 5 }
