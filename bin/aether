@@ -64,7 +64,8 @@ ensure_running() {
 }
 
 quit() {
-    while running; do qs "${INSTANCE[@]}" kill >/dev/null; sleep 0.2; done
+    # It may already be on its way out, then it does not answer any more
+    while running; do qs "${INSTANCE[@]}" kill >/dev/null 2>&1 || true; sleep 0.2; done
 }
 
 usage() {

@@ -69,8 +69,13 @@ Singleton {
     function attempt(specs): void {
         trial = specs;
         for (const name of Object.keys(specs))
-            Hypr.run(`hl.monitor(${Hypr.lua(Object.assign({ output: name }, specs[name]))})`, null);
+            tell(name, specs[name]);
         refreshSoon.restart();
+    }
+
+    /** Until the config is read again. Hyprland keeps what was set before, so off and mirrored have to be taken back. */
+    function tell(name: string, spec): void {
+        Hypr.run(`hl.monitor(${Hypr.lua(Object.assign({ output: name, disabled: false, mirror: "" }, spec))})`, null);
     }
 
     function keep(): void {
@@ -106,21 +111,20 @@ Singleton {
             if (!inside || !outside)
                 return;
             mode = which;
-            const tell = (screen, what) => Hypr.run(`hl.monitor(${Hypr.lua(Object.assign({ output: screen.name }, what))})`, null);
             if (which === "extend") {
                 Hypr.request("reload", null);
             } else {
                 const plain = { mode: "preferred", position: "auto", scale: "auto" };
                 // First the one that stays: there must never be no screen at all
                 if (which === "laptop") {
-                    tell(inside, Object.assign({}, plain, { scale: inside.disabled ? "auto" : inside.scale }));
-                    others.forEach(o => tell(o, { disabled: true }));
+                    tell(inside.name, Object.assign({}, plain, { scale: inside.disabled ? "auto" : inside.scale }));
+                    others.forEach(o => tell(o.name, { disabled: true }));
                 } else if (which === "second") {
-                    tell(outside, plain);
-                    tell(inside, { disabled: true });
+                    tell(outside.name, plain);
+                    tell(inside.name, { disabled: true });
                 } else {
-                    tell(inside, Object.assign({}, plain, { scale: inside.disabled ? "auto" : inside.scale }));
-                    others.forEach(o => tell(o, Object.assign({}, plain, { mirror: inside.name })));
+                    tell(inside.name, Object.assign({}, plain, { scale: inside.disabled ? "auto" : inside.scale }));
+                    others.forEach(o => tell(o.name, Object.assign({}, plain, { mirror: inside.name })));
                 }
             }
             refreshSoon.restart();
@@ -138,10 +142,15 @@ Singleton {
         enabled: root.mode !== "extend"
 
         function onRawEvent(event): void {
-            if (event.name === "monitorremoved" || event.name === "monitorremovedv2") {
-                // The projector is gone, so the laptop's own screen has to come back
-                root.mode = "extend";
-                Hypr.request("reload", () => refreshSoon.restart());
+            if (event.name === "monitorremoved") {
+                const name = event.data;
+                root.refresh(() => {
+                    if (root.all.some(m => m.name === name))
+                        return;         // it is only switched off
+                    // The projector is gone, so the laptop's own screen has to come back
+                    root.mode = "extend";
+                    Hypr.request("reload", () => refreshSoon.restart());
+                });
             } else if (event.name === "configreloaded") {
                 again.restart();
             }

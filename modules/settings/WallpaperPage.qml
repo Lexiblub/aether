@@ -48,7 +48,7 @@ ColumnLayout {
                     RowLayout {
                         spacing: Appearance.padding.small
                         StyledText {
-                            text: Screens.label(view.name) || view.name
+                            text: Screens.label(view.modelData)
                             font.pixelSize: Appearance.font.small
                             color: Theme.overSurfaceVariant
                         }
