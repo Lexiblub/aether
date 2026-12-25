@@ -78,71 +78,17 @@ ColumnLayout {
     }
 
     SettingsGroup {
-        visible: Config.ai.provider !== "ollama"
-        title: "API KEY (SYSTEM KEYRING)"
+        visible: Ai.needsKey || Config.ai.provider === "openai"
+        title: "KEY"
 
-        StyledText {
-            Layout.fillWidth: true
-            wrapMode: Text.Wrap
-            font.pixelSize: Appearance.font.small
-            color: Theme.overSurfaceVariant
-            text: `Keys are stored in your system keyring via libsecret — never in config files, never in logs, never in process arguments. Status: ${Ai.keyPresent ? "✓ key present" : "✗ no key stored"}`
+        OptionSecret {
+            label: `The API key for ${Config.ai.provider === "anthropic" ? "Claude" : Ai.host}`
+            name: Config.ai.provider
+            placeholder: "Paste it here"
+            onChanged: Ai.checkKey()
         }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Appearance.padding.small
-
-            StyledTextField {
-                id: keyField
-                Layout.fillWidth: true
-                echoMode: TextInput.Password
-                placeholderText: `${Config.ai.provider} API key`
-            }
-
-            StyledRect {
-                implicitWidth: saveText.implicitWidth + Appearance.padding.larger * 2
-                implicitHeight: 36
-                radius: Appearance.rounding.full
-                color: Theme.primary
-
-                StyledText {
-                    id: saveText
-                    anchors.centerIn: parent
-                    text: "Save to keyring"
-                    color: Theme.overPrimary
-                    font.pixelSize: Appearance.font.small
-                }
-                StateLayer {
-                    layerColor: Theme.overPrimary
-                    onClicked: {
-                        if (keyField.text.length > 0) {
-                            Ai.storeKey(keyField.text);
-                            keyField.text = "";
-                        }
-                    }
-                }
-            }
-
-            StyledRect {
-                visible: Ai.keyPresent
-                implicitWidth: delText.implicitWidth + Appearance.padding.larger * 2
-                implicitHeight: 36
-                radius: Appearance.rounding.full
-                color: Theme.alpha(Theme.error, 0.15)
-
-                StyledText {
-                    id: delText
-                    anchors.centerIn: parent
-                    text: "Delete"
-                    color: Theme.error
-                    font.pixelSize: Appearance.font.small
-                }
-                StateLayer {
-                    layerColor: Theme.error
-                    onClicked: Ai.deleteKey()
-                }
-            }
+        Note {
+            text: "It stays in the keyring of the system: not in the settings, not in a log, and other programs do not see it among the running ones."
         }
     }
 }

@@ -1,0 +1,8 @@
+{
+    "name": "Backups",
+    "description": "Keeps copies of your files on another disk or a server, encrypted, by itself. You can go back to any day.",
+    "icon": "settings_backup_restore",
+    "needs": "restic",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

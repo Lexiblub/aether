@@ -8,7 +8,7 @@ import qs.utils
 /**
  * AI assistant service. Local-first: Ollama needs no key and no cloud.
  * Providers with a key (Anthropic, and OpenAI or anything that speaks like it):
- *   - API keys live ONLY in the system keyring (scripts/ai-key.sh, libsecret)
+ *   - API keys live ONLY in the system keyring (scripts/secret.sh, libsecret)
  *   - the key reaches curl through a pipe, the question via stdin: no files, never argv
  * Nothing is sent anywhere until Config.ai.enabled is true and the user sends.
  */
@@ -170,7 +170,7 @@ Singleton {
 [ "$key" ] || exec curl -s ${options} --max-time "$4" -H 'content-type: application/json' "$5"
 exec curl -s ${options} --max-time "$4" -H @/dev/fd/3 -H 'content-type: application/json' "$5" 3<<KEY
 ${header}
-KEY`, "sh", `${Paths.scripts}/ai-key.sh`, provider, `${needsKey}`, `${seconds}`, url];
+KEY`, "sh", `${Paths.scripts}/secret.sh`, provider, `${needsKey}`, `${seconds}`, url];
     }
 
     function stop(): void {
@@ -300,34 +300,12 @@ KEY`, "sh", `${Paths.scripts}/ai-key.sh`, provider, `${needsKey}`, `${seconds}`,
             keyPresent = true;
             return;
         }
-        keyCheck.command = [`${Paths.scripts}/ai-key.sh`, "has", provider];
+        keyCheck.command = [`${Paths.scripts}/secret.sh`, "has", provider];
         keyCheck.running = true;
-    }
-
-    /** Key travels via stdin to secret-tool; never argv, never disk. */
-    function storeKey(key: string): void {
-        keyStore.command = [`${Paths.scripts}/ai-key.sh`, "set", provider];
-        keyStore.running = true;
-        keyStore.write(key);
-        keyStore.stdinEnabled = false;
-    }
-
-    function deleteKey(): void {
-        Quickshell.execDetached([`${Paths.scripts}/ai-key.sh`, "del", provider]);
-        keyPresent = false;
     }
 
     Process {
         id: keyCheck
         onExited: code => root.keyPresent = (code === 0)
-    }
-
-    Process {
-        id: keyStore
-        stdinEnabled: true
-        onExited: {
-            keyStore.stdinEnabled = true;
-            root.checkKey();
-        }
     }
 }

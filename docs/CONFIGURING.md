@@ -328,7 +328,7 @@ Settings → Weather. There is no guessing of the place from your internet addre
 | `questions` | `[]` | your own questions about selected text: `{ "name": "Formal", "ask": "Write this in a formal way." }` |
 
 The keys for the last two are **not** stored here, but in the keyring of the system. Add them
-in Settings → AI, or with `scripts/ai-key.sh set anthropic`, which reads the key from its
+in Settings → AI, or with `scripts/secret.sh set anthropic`, which reads the key from its
 input.
 
 In the panel of the assistant, a text that you selected or a part of the screen can be what the

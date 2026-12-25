@@ -1,0 +1,20 @@
+# What a backup does not need: it comes back by itself, or can be loaded again.
+**/.cache
+**/.Trash-*
+**/.local/share/Trash
+**/.local/share/Steam
+**/.local/share/containers
+**/.local/share/flatpak
+**/.local/share/aether-data/voices
+**/.local/share/aether-data/models
+**/.local/state/*/log
+**/.var/app/*/cache
+**/.npm
+**/.cargo/registry
+**/.rustup
+**/go/pkg/mod
+**/node_modules
+**/__pycache__
+**/.venv
+**/*.part
+**/*.crdownload

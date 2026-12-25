@@ -29,9 +29,9 @@ This document is the contract.
 - We intentionally do **not** advertise `curl | sh`. Download, read, then run.
 
 ### Secrets
-- AI provider API keys are stored in the **system keyring** via `secret-tool`
-  (libsecret) under service `aether`. They are never written to a file, never logged, and
-  never appear in `ps` output (a pipe passes them to `curl`).
+- The keys of AI services and the passwords of extensions are stored in the **system keyring**
+  via `secret-tool` (libsecret) under service `aether`. They are never written to a file of
+  yours, never logged, and never appear in `ps` output (a pipe passes them to `curl`).
 - The passwords of Wi-Fi and VPN connections go to NetworkManager through stdin, never
   through a command line, which other users could read. NetworkManager keeps them.
 - The extension `passwords` reads from `pass` or `rbw`. It never writes a password down. One
@@ -121,8 +121,8 @@ This document is the contract.
   limit that to keys. Then it writes one file, `/etc/ssh/sshd_config.d/10-aether.conf`.
 - Settings → Security switches on a firewall, if ufw or firewalld is installed. Then nobody in the
   same network can connect to this laptop, except for what you use yourself: KDE Connect (ports
-  1714 to 1764), files that you share with a QR code (47110 to 47119, only while you share one),
-  and the guests of your hotspot.
+  1714 to 1764), files that you share with a QR code and a tablet as a second screen (47110 to 47119, only
+  while you use that), and the guests of your hotspot.
 
 Everything else is off until you switch it on, or happens only when you ask for it. This is
 the complete list:
@@ -139,11 +139,13 @@ the complete list:
 | A web page as an app | that page, for its picture | when you add one |
 | Searching for programs (`+` in the launcher) | nobody: it searches the list that pacman has already | |
 | Searching the web | nobody: your browser opens | |
+| Extension `backups` | the disk or the server that you choose, through `restic` | once you chose one. Everything is encrypted before it leaves this laptop |
 | Extension `radio` | `all.api.radio-browser.info` for the search, and the stations | when you search or listen |
 | Extension `translate` | Google Translate, through `translate-shell` | when you ask for a translation. It gets the text |
 | Extension `song` | Shazam, through `songrec` | when you ask. It gets a fingerprint of a few seconds of sound, not the sound |
 | Extension `dictate` | `huggingface.co` | when you load a model. Speech itself stays on this laptop |
 | Extension `share` | opens a port in your own network | while you share something. Only those who know the random address can use it. The connection is not encrypted, and it ends after 15 quiet minutes |
+| Extension `secondscreen` | opens a port in your own network, through `wayvnc` | while another device is a screen, which the bar shows. It needs the password, a new one each time. If the app on the other device can encrypt, the connection is encrypted |
 
 ### File permissions
 - `~/.config/aether` and `~/.local/state/aether` are created `0700`: nobody else can

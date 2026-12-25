@@ -138,6 +138,7 @@ Settings → Extensions or with `aether plugin on <name>`:
 
 | | | Needs |
 |---|---|---|
+| `backups` | encrypted copies of your files on another disk or a server, by themselves. Of each day one copy stays, and all of them open as folders | `restic`, and `fuse3` to open them |
 | `bookmarks` | the launcher finds the bookmarks of Firefox, Chromium and their relatives | `sqlite` for Firefox |
 | `convert` | pictures, videos, sounds and documents into other formats, from the launcher | `imagemagick`, `ffmpeg`, `poppler`, `libreoffice`, depending on what |
 | `crosshair` | a mark in the middle of the screen, for games | |
@@ -146,10 +147,14 @@ Settings → Extensions or with `aether plugin on <name>`:
 | `passwords` | copies or types passwords: `pw github` in the launcher | `pass`, or `rbw` for Bitwarden |
 | `radio` | internet radio | `mpv` |
 | `saver` | a screensaver | |
+| `secondscreen` | a tablet, a phone or another laptop as a second screen, or to see and control this one | `wayvnc`, and a VNC app on the other device |
 | `share` | files to and from a phone, with a QR code | `python` |
 | `song` | what song is this? | `songrec` |
 | `translate` | selected text, text on the screen, or `tl good morning` in the launcher | `translate-shell` |
 | `waves` | bars that dance to the music | `cava` |
+
+If you need your files on a new laptop: install `restic`, and get the last backup back with
+`restic -r <where to> restore latest --target /`. It asks for the password.
 
 More of them come from a git repository, with `aether plugin add <address>`.
 

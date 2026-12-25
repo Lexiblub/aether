@@ -17,6 +17,7 @@ Singleton {
     id: root
 
     property bool keepAwake: false
+    property int atWork: 0                  // how many things should be finished first, such as a backup
     property string owner: ""               // "aether" or "you", "" until checked
     property bool yoursDimsKeyboard: false
     readonly property bool active: owner === "aether"
@@ -77,7 +78,7 @@ Singleton {
     IdleTimer {
         id: away
         // Music keeps playing with the screen off
-        active: root.active && !Players.isPlaying
+        active: root.active && !Players.isPlaying && root.atWork === 0
         after: root.sleepAfter * 60
         onIsIdleChanged: {
             if (isIdle)
