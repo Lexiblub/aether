@@ -8,9 +8,19 @@ shift 4
 buttons=()
 for button in "$@"; do buttons+=(--action="$button"); done
 
+# Whatever ends this script also ends what it started, even if there is no time to clean up
+ringing="" shown=""
+end() {
+    [[ -n $ringing ]] && pkill -P "$ringing"
+    kill $ringing $shown
+} 2>/dev/null
+trap end EXIT
+trap exit TERM INT HUP
+
 if [[ -n $sound ]]; then
-    (for _ in $(seq 24); do "$here/sound.sh" "$sound"; sleep 1.2; done) &
+    (for _ in $(seq 24); do kill -0 $$ || exit; "$here/sound.sh" "$sound"; sleep 1.2; done) 2>/dev/null &
     ringing=$!
-    trap 'pkill -P "$ringing"; kill "$ringing"' EXIT 2>/dev/null
 fi
-notify-send --app-name="Clock" --icon="$icon" --urgency=critical --hint=boolean:suppress-sound:true --wait "${buttons[@]}" -- "$title" "$text"
+setpriv --pdeathsig TERM notify-send --app-name="Clock" --icon="$icon" --urgency=critical --hint=boolean:suppress-sound:true --wait "${buttons[@]}" -- "$title" "$text" &
+shown=$!
+wait "$shown"

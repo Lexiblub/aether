@@ -17,7 +17,7 @@ pidfile="$runtime/aether-record.pid"
 state="$runtime/aether-recording"       # when it began, in seconds. Empty: nothing is running.
 
 recording() { [[ -s $pidfile ]] && kill -0 "$(cat "$pidfile")" 2>/dev/null; }
-tell() { notify-send --app-name=Aether --icon=video-x-generic "$@"; }
+tell() { timeout 1h notify-send --app-name=Aether --icon=video-x-generic "$@"; }
 
 start() {
     recording && { echo "already recording" >&2; exit 1; }

@@ -124,10 +124,11 @@ ColumnLayout {
                 implicitHeight: 30
                 text: modelData.text
                 onClicked: {
+                    // The notification goes away with it, and this button too
+                    const body = root;
                     modelData.invoke();
-                    if (!root.notif?.resident)
-                        root.notif?.dismiss();
-                    root.done();
+                    if (body?.done)
+                        body.done();
                 }
             }
         }

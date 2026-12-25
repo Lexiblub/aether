@@ -153,12 +153,8 @@ Singleton {
     /** The button that the app meant for a click, or its window. */
     function open(n): void {
         const action = n.actions.find(a => a.identifier === "default");
-        if (action) {
-            action.invoke();
-            if (!n.resident)
-                n.dismiss();
-            return;
-        }
+        if (action)
+            return action.invoke();     // the notification goes away with it
         const id = (n.desktopEntry || n.appName).toLowerCase();
         Windows.refresh(() => {
             const window = Windows.clients.find(c => id && (c.app.toLowerCase() === id || Windows.app(c.app)?.id.toLowerCase() === id));

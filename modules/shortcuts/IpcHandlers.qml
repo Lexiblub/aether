@@ -31,7 +31,8 @@ Scope {
     IpcHandler {
         target: "drawers"
         function toggle(name: string): void {
-            Visibilities.toggle(name, "");
+            if (!Actions.run(name, ""))
+                Visibilities.toggle(name, "");
         }
         function open(name: string): void {
             Visibilities.open(name, "");

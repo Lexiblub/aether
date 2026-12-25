@@ -4,7 +4,8 @@ file=$1
 [[ $file == */* ]] || file="$(dirname "$(readlink -f "$0")")/../assets/sounds/$file.wav"
 [[ -f $file ]] || exit 1
 part="$((${2:-100})).0"
-if command -v pw-play >/dev/null; then exec pw-play --volume "$(awk "BEGIN { print $part / 100 }")" "$file"
-elif command -v paplay >/dev/null; then exec paplay --volume "$((65536 * ${2:-100} / 100))" "$file"
-elif command -v aplay >/dev/null; then exec aplay -q "$file"
+# Without a sound card they would wait forever
+if command -v pw-play >/dev/null; then exec timeout 60 pw-play --volume "$(awk "BEGIN { print $part / 100 }")" "$file"
+elif command -v paplay >/dev/null; then exec timeout 60 paplay --volume "$((65536 * ${2:-100} / 100))" "$file"
+elif command -v aplay >/dev/null; then exec timeout 60 aplay -q "$file"
 fi

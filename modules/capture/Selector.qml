@@ -72,8 +72,9 @@ Variants {
             const all = part ?? { x: 0, y: 0, w: width, h: height };
             const mode = Capture.mode;
             if (mode === "record") {
-                const monitor = Hyprland.monitorFor(screen);
+                const monitor = Hyprland.monitorFor(screen), wait = Capture.delay;
                 Capture.cancel();
+                Capture.delay = wait;
                 Recorder.start(part ? `${Math.round(part.x + (monitor?.x ?? 0))},${Math.round(part.y + (monitor?.y ?? 0))} ${Math.round(part.w)}x${Math.round(part.h)}` : "", screen.name);
                 return;
             }
@@ -403,9 +404,12 @@ Variants {
                             required property int modelData
                             icon: "timer"
                             text: `In ${modelData} s`
+                            on: Capture.delay === modelData
                             onClicked: {
-                                Capture.delay = modelData;
-                                Capture.freeze();
+                                Capture.delay = on ? 0 : modelData;
+                                // A video starts that much later. A picture shows how it looks then
+                                if (Capture.mode !== "record")
+                                    Capture.freeze();
                             }
                         }
                     }
