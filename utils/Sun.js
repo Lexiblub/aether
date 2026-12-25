@@ -33,3 +33,10 @@ function place(iso) {
     const degrees = (sign, d, min, s) => (sign === "-" ? -1 : 1) * (parseInt(d) + parseInt(min) / 60 + (s ? parseInt(s) / 3600 : 0));
     return [degrees(m[1], m[2], m[3], m[4]), degrees(m[5], m[6], m[7], m[8])];
 }
+
+/** The moon: { share: how much of it shines, name }. Counted from a new moon in the year 2000, right to half a day. */
+function moon(at) {
+    const age = ((at - 947182440000) / 864e5 / 29.530588853 % 1 + 1) % 1;       // 0 = new, 0.5 = full
+    const share = (1 - Math.cos(age * 2 * Math.PI)) / 2;
+    return { share, name: share < 0.02 ? "New moon" : share > 0.98 ? "Full moon" : `${age < 0.5 ? "Waxing" : "Waning"} moon, ${Math.round(share * 100)}%` };
+}

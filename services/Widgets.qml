@@ -13,6 +13,7 @@ Singleton {
         { id: "clock", name: "Clock", icon: "schedule", file: "ClockWidget.qml", styles: { "": "Digits", stacked: "Large digits", analog: "Hands" } },
         { id: "month", name: "Calendar", icon: "calendar_month", file: "MonthWidget.qml", card: true },
         { id: "agenda", name: "Next events", icon: "event", file: "AgendaWidget.qml", card: true },
+        { id: "countdown", name: "Days until", icon: "event_upcoming", file: "CountdownWidget.qml", card: true, ask: { key: "text", label: "Until when", hint: "14 July holidays" } },
         { id: "weather", name: "Weather", icon: "partly_cloudy_day", file: "WeatherWidget.qml", when: () => Config.weather.enabled },
         { id: "todo", name: "To-do list", icon: "checklist", file: "TodoWidget.qml", card: true },
         { id: "note", name: "Note", icon: "sticky_note_2", file: "NoteWidget.qml", card: true },

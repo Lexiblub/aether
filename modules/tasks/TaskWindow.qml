@@ -24,8 +24,15 @@ FloatingWindow {
     Component.onCompleted: {
         Procs.watchers++;
         SystemStats.watchers++;
+        search.text = Visibilities.taskSearch;
         if (!Tablet.on)         // there, a keyboard would come up
             search.forceActiveFocus();
+    }
+    Connections {
+        target: Visibilities
+        function onTaskSearchChanged(): void {
+            search.text = Visibilities.taskSearch;
+        }
     }
     Component.onDestruction: {
         Procs.watchers--;
@@ -175,7 +182,7 @@ FloatingWindow {
             Tile {
                 name: "Processor"
                 value: win.percent(Procs.cpu[Procs.cpu.length - 1] ?? 0)
-                more: SystemStats.temp ? `${Math.round(SystemStats.temp)} °C` : ""
+                more: [SystemStats.temp ? `${Math.round(SystemStats.temp)} °C` : "", SystemStats.fan ? `fan ${SystemStats.fan}/min` : ""].filter(t => t).join("  ·  ")
                 chart.values: Procs.cpu
                 chart.highest: 1
                 chart.format: win.percent

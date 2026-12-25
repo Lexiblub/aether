@@ -7,7 +7,7 @@ Rectangle {
     id: root
 
     property string text: ""
-    readonly property var rows: text ? Qr.encode(text) : []
+    readonly property var rows: text ? Qr.encode(text) ?? [] : []        // too long: null
     readonly property real dot: width / (rows.length + 8)
 
     implicitWidth: 220

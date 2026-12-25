@@ -12,6 +12,7 @@ Singleton {
     property real memTotal: 1
     readonly property real mem: memTotal > 0 ? memUsed / memTotal : 0
     property real temp: 0         // °C, 0 = unavailable
+    property int fan: 0           // turns a minute, 0 = it stands still, or there is none
 
     property real lastTotal: 0
     property real lastIdle: 0
@@ -32,6 +33,8 @@ Singleton {
             memFile.reload();
             if (tempFile.path)
                 tempFile.reload();
+            if (fanFile.path)
+                fanFile.reload();
         }
     }
 
@@ -72,10 +75,19 @@ Singleton {
         onLoadFailed: root.temp = 0
     }
 
+    FileView {
+        id: fanFile
+        path: ""
+        printErrors: false
+        onLoaded: root.fan = parseInt(text().trim()) || 0
+        onLoadFailed: root.fan = 0
+    }
+
     // thermal_zone0 is often the Wi-Fi card or the case. Find the processor.
     Process {
         running: true
         command: ["sh", "-c", `
+            for f in /sys/class/hwmon/hwmon*/fan1_input; do [ -r "$f" ] && { echo "fan $f"; break; }; done
             for d in /sys/class/hwmon/hwmon*; do
                 case "$(cat "$d/name" 2>/dev/null)" in
                     coretemp|k10temp|zenpower|cpu_thermal) echo "$d/temp1_input"; exit ;;
@@ -87,7 +99,11 @@ Singleton {
                 esac
             done`]
         stdout: StdioCollector {
-            onStreamFinished: tempFile.path = text.trim()
+            onStreamFinished: {
+                const lines = text.trim().split("\n");
+                fanFile.path = lines.find(l => l.startsWith("fan "))?.slice(4) ?? "";
+                tempFile.path = lines.find(l => l.startsWith("/")) ?? "";
+            }
         }
     }
 

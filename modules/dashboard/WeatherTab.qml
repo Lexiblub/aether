@@ -4,6 +4,7 @@ import QtQuick.Shapes
 import qs.config
 import qs.services
 import qs.widgets
+import "../../utils/Sun.js" as Sun
 
 ColumnLayout {
     id: root
@@ -93,6 +94,10 @@ ColumnLayout {
                 visible: Weather.days.length > 0
                 icon: "wb_twilight"
                 text: Weather.days.length ? `${Qt.formatTime(new Date(Weather.days[0].sunrise), "HH:mm")} – ${Qt.formatTime(new Date(Weather.days[0].sunset), "HH:mm")}` : ""
+            }
+            Fact {
+                icon: "bedtime"
+                text: Sun.moon(Date.now()).name
             }
         }
     }

@@ -82,6 +82,14 @@ ColumnLayout {
                 color: Theme.overSurfaceVariant
             }
         }
+        TextButton {
+            icon: "record_voice_over"
+            text: "Screen reader on or off"
+            onClicked: Actions.run("screenReader", "")
+        }
+        Note {
+            text: "Orca reads out what is on the screen of most programs. It cannot read the panels of Aether yet."
+        }
     }
 
     SettingsGroup {

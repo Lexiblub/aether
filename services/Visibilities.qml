@@ -19,6 +19,7 @@ Singleton {
     readonly property list<string> windowNames: ["settings", "tasks", "welcome"]
     property list<string> windows: []
     property string settingsPage: ""
+    property string taskSearch: ""      // what the task manager looks for when it opens
 
     property bool menuOpen: false       // a small menu, which gets the clicks until it closes
 
@@ -60,6 +61,8 @@ Singleton {
         if (windowNames.includes(name)) {
             if (name === "settings" && what)
                 settingsPage = what;
+            if (name === "tasks")
+                taskSearch = what || "";
             if (!windows.includes(name))
                 windows = [...windows, name];
             closeAllPanels();

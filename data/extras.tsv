@@ -20,6 +20,8 @@ cmd:mpv	mpv	Internet radio	And calm sounds, and a mirror with the camera. Plays 
 file:/usr/lib/ladspa/librnnoise_ladspa.so	noise-suppression-for-voice	Microphone without noise	Others only hear your voice. Then switch it on in Settings, Sound	record_voice_over		
 cmd:restic	restic fuse3	Backups	Encrypted copies of your files, on another disk or a server	settings_backup_restore		backups
 cmd:tailscale	tailscale	Tailscale	Reach your other devices from everywhere. Afterwards once: sudo tailscale up --operator=$USER	hub	tailscaled.service	tailscale
+cmd:syncthing	syncthing	Syncthing	Keeps folders the same on all your devices	sync_saved_locally		syncthing
+cmd:rg rga	ripgrep	Search inside files	Finds a text in your files	find_in_page		contents
 cmd:scrcpy	scrcpy	Phone in a window	Use an Android phone with the mouse and the keyboard	mobile_screen_share		phonescreen
 cmd:wayvnc	wayvnc	A tablet as a second screen	Or a phone, or another laptop	tablet_android		secondscreen
 cmd:yt-dlp	yt-dlp ffmpeg	Download videos	And their sound, from very many pages	download		download
@@ -27,6 +29,7 @@ cmd:openrgb	openrgb	Lights in the color of the theme	Keyboard, mouse and more	ke
 cmd:cava	cava	Music waves	Bars that dance to the music	graphic_eq		waves
 cmd:trans	translate-shell	Translate	Text that you select, type or see on the screen. Asks Google Translate	translate		translate
 cmd:songrec	songrec	What song is this?	Listens for a few seconds. Asks Shazam	music_note		song
+cmd:orca	orca	Screen reader	Reads out what is on the screen	record_voice_over		
 cmd:espeak-ng piper-tts spd-say	espeak-ng	Read aloud	Text that you select, and answers of the assistant	text_to_speech		
 cmd:whisper-cli whisper-cpp	aur/whisper.cpp	Dictate	Speak, and the text appears. Works without the internet	mic		dictate
 cmd:pass rbw	pass	Passwords	In the launcher. If you use Bitwarden, install rbw instead	password		passwords

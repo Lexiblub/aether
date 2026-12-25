@@ -144,7 +144,7 @@ Variants {
                     StyledTextField {
                         id: field
                         Layout.fillWidth: true
-                        placeholderText: ask.question.key === "path" ? "~/Pictures/family.jpg" : "date +%V"
+                        placeholderText: ask.question.hint ?? (ask.question.key === "path" ? "~/Pictures/family.jpg" : "date +%V")
                         onAccepted: {
                             Widgets.change(ask.index, { [ask.question.key]: text });
                             ask.visible = false;

@@ -143,31 +143,39 @@ Settings → Extensions or with `aether plugin on <name>`:
 | `calm` | rain, the sea, a fire and more to mix, and files of yours. Stops by itself if you like | `mpv` |
 | `cat` | a cat in the bar. The more the processor works, the faster it runs | |
 | `containers` | starts and stops the containers and virtual machines of Docker, Podman, Distrobox and libvirt, and shows what they say | |
+| `contents` | finds a text in your files: `in quarterly budget` in the launcher | `ripgrep`, or `ripgrep-all`, which also looks into PDFs and documents |
 | `convert` | pictures, videos, sounds and documents into other formats, from the launcher | `imagemagick`, `ffmpeg`, `poppler`, `libreoffice`, depending on what |
 | `cover` | while music plays, Aether takes its colors from the cover | `matugen` |
 | `crosshair` | a mark in the middle of the screen, for games | |
 | `dictate` | speak, and the text appears where the cursor is. Works on this laptop | `whisper.cpp`, and a model that it can load for you |
 | `dictionary` | what a word means: `define serendipity` in the launcher, or a word that you selected | |
 | `download` | saves videos, or only their sound, from the pages that yt-dlp knows | `yt-dlp`, `ffmpeg` |
+| `engine` | the wallpapers that you have from the Workshop of Wallpaper Engine. Rests on battery | Wallpaper Engine in Steam, and `linux-wallpaperengine` from the AUR |
 | `feeds` | headlines of the pages that you choose, in the bar, on the desktop and with `news` in the launcher | `python` |
 | `games` | the launcher finds games from Steam, Lutris and Heroic | |
 | `github` | notifications of GitHub, Codeberg and other servers with Forgejo or Gitea | the program `gh`, or a key |
 | `graphics` | which graphics card works, for laptops with two of them | `supergfxctl` or `envycontrol`, both from the AUR |
 | `home` | lights, scenes, heating and more of Home Assistant. Favorites become tiles, keys and corners | a key from Home Assistant |
+| `hyprpm` | plugins of Hyprland itself, such as title bars: adds them, and switches them on and off | `cmake`, `meson`, `cpio` and `gcc` to build them |
 | `mail` | how many mails are unread, and from whom. For every service with IMAP | `python`, and a keyring for the password |
 | `passwords` | copies or types passwords: `pw github` in the launcher | `pass` or `gopass`, `rbw` for Bitwarden, or `op` for 1Password |
 | `phonescreen` | the screen of an Android phone in a window, to use it with the mouse and the keyboard. And its camera as a webcam | `scrcpy`, for the webcam also `v4l2loopback-dkms` |
 | `prayer` | the Islamic prayer times of your place, calculated here, with a call if you like, the Islamic date and the direction to Makkah | |
+| `prices` | shares, funds, currencies and crypto coins that you follow, in the bar and on the desktop | |
 | `projects` | the launcher finds the projects of VS Code, Zed, JetBrains and their relatives, and folders with git in them | |
 | `radio` | internet radio | `mpv` |
 | `rgb` | the lights of keyboard and mouse take the color of the theme | `openrgb`, or `asusctl` |
 | `saver` | a screensaver | |
+| `seasons` | snow, rain, leaves, petals or fireflies on the desktop: with the season, or like outside. Rests on battery and behind windows | |
 | `secondscreen` | a tablet, a phone or another laptop as a second screen, or to see and control this one | `wayvnc`, and a VNC app on the other device |
+| `services` | what works in the background: what failed, start, stop and restart it, and what it says. `service bluetooth` in the launcher | |
 | `share` | files to and from a phone, with a QR code | `python` |
 | `song` | what song is this? | `songrec` |
-| `seasons` | snow, rain, leaves, petals or fireflies on the desktop: with the season, or like outside. Rests on battery and behind windows | |
+| `speed` | how fast this network is, and how fast it was before | |
+| `syncthing` | are your folders the same on all devices? Pause it, or open its page | `syncthing` |
 | `tailscale` | your other devices: copy their addresses, log in, send files, go into the internet through one of them. `ts nas` in the launcher | `tailscale` |
 | `translate` | selected text, text on the screen, or `tl good morning` in the launcher | `translate-shell` |
+| `upload` | puts a file or a part of the screen on the internet and copies the link. And searches the web with a part of the screen | `perl-image-exiftool`, to take the place out of photos |
 | `waves` | bars that dance to the music | `cava` |
 
 If you need your files on a new laptop: install `restic`, and get the last backup back with

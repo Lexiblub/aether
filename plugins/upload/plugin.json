@@ -1,0 +1,7 @@
+{
+    "name": "Share by link",
+    "description": "Puts a picture or a file on the internet and copies its link. And searches the web with a part of the screen: what is this?",
+    "icon": "link",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

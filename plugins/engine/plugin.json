@@ -1,0 +1,8 @@
+{
+    "name": "Wallpaper Engine",
+    "description": "The wallpapers that you have from the Steam Workshop of Wallpaper Engine. Rests on battery.",
+    "icon": "animated_images",
+    "needs": "Wallpaper Engine in Steam, and linux-wallpaperengine from the AUR",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

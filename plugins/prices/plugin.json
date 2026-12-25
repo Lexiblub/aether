@@ -1,0 +1,9 @@
+{
+    "name": "Prices",
+    "description": "Shares, funds, currencies and crypto coins that you follow, in the bar and on the desktop. Asks Yahoo Finance.",
+    "icon": "trending_up",
+    "main": "Main.qml",
+    "bar": "Bar.qml",
+    "widget": "Widget.qml",
+    "settings": "Settings.qml"
+}

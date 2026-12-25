@@ -129,7 +129,8 @@ Scope {
         const alone = extra.filter(r => r.alone);
         if (alone.length)
             return alone;
-        found.push(...extra.filter(r => r.score));
+        const helpers = tools.results(needle);
+        found.push(...extra.filter(r => r.score), ...helpers.filter(r => r.score));
         byFit(found);
 
         const last = [];
@@ -138,7 +139,7 @@ Scope {
         last.push(...searchWeb(needle).slice(0, 1));
         if (Config.ai.enabled)
             last.push({ name: `Ask the assistant: ${needle}`, symbol: "smart_toy", run: () => Visibilities.open("assistant", needle), later: true });
-        return [...writeDown(needle), ...calculate(needle, false), ...colors(), ...extra.filter(r => !r.score), ...found.slice(0, 40), ...last];
+        return [...writeDown(needle), ...helpers.filter(r => !r.score), ...calculate(needle, false), ...colors(), ...extra.filter(r => !r.score), ...found.slice(0, 40), ...last];
     }
 
     function appResult(app): var {
@@ -168,6 +169,9 @@ Scope {
 
     WindowActions {
         id: thisWindow
+    }
+    Tools {
+        id: tools
     }
 
     // ----- "timer 10m tea", "todo buy milk", "event tomorrow 15:00 dentist" -----
@@ -402,6 +406,7 @@ Scope {
                     { name: "Open its folder", symbol: "folder_open", run: () => Apps.openWith(folder) },
                     { name: "Open a terminal there", symbol: "terminal", run: () => Apps.terminalIn(isFolder ? path : folder) },
                     { name: "Copy its path", symbol: "content_copy", run: () => Apps.copy(path) },
+                    ...(isFolder ? [] : [{ name: "Check it", desc: "Copies its SHA-256 checksum. If you copied one from a web page, tells if it fits", symbol: "fact_check", run: () => tools.checksum(path) }]),
                     { name: "Copy the file", desc: "To paste it in a file manager or a chat", symbol: "file_copy", run: () => Quickshell.execDetached(["sh", "-c", 'printf "file://%s" "$1" | wl-copy --type text/uri-list', "sh", encodeURI(path)]) }
                 ]
             };

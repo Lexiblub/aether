@@ -72,6 +72,7 @@ ShellRoot {
 
     PanelLoader { name: "launcher"; file: "launcher/Launcher.qml" }
     PanelLoader { name: "apps"; file: "launcher/AppGrid.qml"; remember: 20 }
+    PanelLoader { name: "qr"; file: "launcher/QrPanel.qml"; remember: 0 }
     PanelLoader { name: "controlcenter"; file: "controlcenter/ControlCenter.qml" }
     PanelLoader { name: "dashboard"; file: "dashboard/Dashboard.qml" }
     PanelLoader { name: "session"; file: "session/SessionMenu.qml" }

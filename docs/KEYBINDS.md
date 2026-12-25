@@ -161,6 +161,18 @@ It also understands sentences, without any mode:
 | `todo buy milk`, `note an idea` | |
 | `shutdown in 45 min`, `turn off at 23:30` | |
 | `yt lofi` | the shortcuts for the web, also without the `?` |
+| `time in tokyo`, `15:00 london in tokyo`, `3pm new york` | what time it is elsewhere |
+| `password 24`, `uuid` | new ones, and Enter copies them |
+| `coin`, `roll 2d6`, `random 1-100`, `choose pizza, soup or salad` | |
+| `upper`, `lower`, `title`, `reverse`, `count` and a text | changes it, or counts its letters and words |
+| `base64`, `unbase64`, `urlencode`, `urldecode`, `md5` and a text | |
+| `lorem 40` | that many words that mean nothing |
+| `qr https://example.org` | a QR code. `qr` alone shows what you copied |
+| `man rsync` | its manual, in a terminal |
+| `kill firefox` | the task manager, with that search |
+
+Some extensions add words of their own, once you switch them on: `define serendipity`,
+`tl good morning`, `pw github`, `in quarterly budget`, `news`, `service bluetooth`, `ts nas`.
 
 ## In the other panels
 

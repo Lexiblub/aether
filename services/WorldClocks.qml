@@ -11,9 +11,24 @@ Singleton {
     property var offsets: ({})      // "Asia/Tokyo": minutes ahead of UTC
     property list<string> zones: [] // all there are, for the settings
 
-    readonly property var places: Config.time.places
+    property var asked: []          // by the launcher
+    readonly property var places: [...Config.time.places, ...asked.filter(z => !Config.time.places.includes(z))]
 
     onPlacesChanged: refresh()
+
+    /** A place by its name, such as "new york". Null while the list of all places is on its way. */
+    function find(name: string): var {
+        if (!zones.length) {
+            Qt.callLater(listZones);
+            return null;
+        }
+        const plain = name.toLowerCase().replace(/[ _]+/g, " ").trim();
+        const fits = zones.filter(z => z.includes("/") && cityOf(z).toLowerCase().startsWith(plain) || z.toLowerCase() === plain);
+        const zone = fits.sort((a, b) => cityOf(a).length - cityOf(b).length)[0] ?? "";
+        if (zone && !places.includes(zone))
+            Qt.callLater(() => asked = [...asked, zone]);
+        return zone;
+    }
 
     function refresh(): void {
         if (places.length)

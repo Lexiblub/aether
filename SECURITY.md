@@ -148,9 +148,13 @@ the complete list:
 | Extension `github` | `api.github.com`, or the server that you enter | every 5 minutes, or as often as you choose |
 | Extension `home` | your Home Assistant | when you look at it, or switch something |
 | Extension `mail` | the mail servers that you enter, encrypted | every 5 minutes, or as often as you choose. It reads who wrote and the subject, and changes nothing unless you mark a mail as read |
+| Extension `prices` | `query1.finance.yahoo.com` | every 15 minutes, or as often as you choose, while something shows them. It gets the names of what you follow |
 | Extension `radio` | `all.api.radio-browser.info` for the search, and the stations | when you search or listen |
 | Extension `translate` | Google Translate, through `translate-shell` | when you ask for a translation. It gets the text |
 | Extension `song` | Shazam, through `songrec` | when you ask. It gets a fingerprint of a few seconds of sound, not the sound |
+| Extension `speed` | `speed.cloudflare.com` | when you measure. It sends random numbers |
+| Extension `syncthing` | the Syncthing on this laptop | while you look at it |
+| Extension `upload` | `litterbox.catbox.moe`, `catbox.moe`, `0x0.st`, or a command of yours: you choose | when you share something. **Everybody who knows the link can see the file.** For a search with a picture, the picture lies there for an hour, and your browser opens the search engine that you chose |
 | Extension `dictate` | `huggingface.co` | when you load a model. Speech itself stays on this laptop |
 | Extension `share` | opens a port in your own network | while you share something. Only those who know the random address can use it. The connection is not encrypted, and it ends after 15 quiet minutes |
 | Extension `secondscreen` | opens a port in your own network, through `wayvnc` | while another device is a screen, which the bar shows. It needs the password, a new one each time. If the app on the other device can encrypt, the connection is encrypted |

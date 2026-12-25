@@ -1,0 +1,7 @@
+{
+    "name": "Syncthing",
+    "description": "Are your folders the same on all devices? Shows what Syncthing does, pauses it, and opens its page.",
+    "icon": "sync_saved_locally",
+    "needs": "syncthing",
+    "main": "Main.qml"
+}
