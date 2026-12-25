@@ -14,6 +14,7 @@ ColumnLayout {
         OptionChoice {
             label: "Position"
             options: ["left", "right", "top", "bottom"]
+            names: ({ left: "Left", right: "Right", top: "Top", bottom: "Bottom" })
             current: Config.bar.position
             onSelected: v => Config.bar.position = v
         }

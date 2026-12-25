@@ -139,6 +139,7 @@ ColumnLayout {
             enabled: Config.dock.enabled
             label: "Edge of the dock"
             options: ["bottom", "left", "right", "top"]
+            names: ({ left: "Left", right: "Right", top: "Top", bottom: "Bottom" })
             current: Config.dock.position
             onSelected: v => Config.dock.position = v
         }
