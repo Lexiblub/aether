@@ -1,0 +1,8 @@
+{
+    "name": "Translate",
+    "description": "Type \"tl\" and a text in the launcher. With a language: tl de good morning. Asks Google Translate.",
+    "icon": "translate",
+    "needs": "translate-shell",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

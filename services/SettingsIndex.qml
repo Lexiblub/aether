@@ -38,6 +38,7 @@ Singleton {
         { id: "ai", icon: "smart_toy", label: "AI", file: "AiPage.qml" },
         { group: "System", id: "system", icon: "laptop_chromebook", label: "System", words: "info about updates usb drives disk space password", file: "SystemPage.qml" },
         { id: "security", icon: "shield", label: "Security and lock screen", words: "password fingerprint privacy", file: "SecurityPage.qml" },
+        { id: "extensions", icon: "extension", label: "Extensions", words: "plugins addons hooks events automation commands", file: "ExtensionsPage.qml" },
         { id: "hyprland", icon: "data_object", label: "Everything in Hyprland", words: "advanced all options config", file: "HyprlandPage.qml" },
         { id: "about", icon: "info", label: "About", file: "AboutPage.qml" }
     ]

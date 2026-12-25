@@ -29,8 +29,19 @@ Panel {
             large: true
         }
 
+        Repeater {
+            // From extensions, such as the radio
+            model: Plugins.active.map(p => p.id).filter(id => Plugins.mains[id]?.media)
+
+            Loader {
+                required property string modelData
+                Layout.fillWidth: true
+                sourceComponent: Plugins.mains[modelData]?.media ?? null
+            }
+        }
+
         StyledText {
-            visible: Players.active === null
+            visible: Players.active === null && !Plugins.active.some(p => Plugins.mains[p.id]?.playing)
             Layout.alignment: Qt.AlignHCenter
             Layout.margins: Appearance.padding.large
             text: "Nothing plays right now"

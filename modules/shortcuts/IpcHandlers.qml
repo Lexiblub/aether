@@ -29,6 +29,29 @@ Scope {
     }
 
     IpcHandler {
+        target: "events"
+        function fire(event: string, value: string): void {
+            Hooks.fire(event, value);
+        }
+    }
+
+    IpcHandler {
+        target: "plugins"
+        function look(): void {
+            Plugins.look();
+        }
+        function list(): string {
+            return Plugins.list.map(p => [p.id, Config.plugins.on.includes(p.id) ? "on" : "off", p.name, p.description.replace(/\s+/g, " "), (Plugins.problems[p.id] ?? "").split("\n")[0]].join("\t")).join("\n");
+        }
+        function set(id: string, on: bool): string {
+            if (!Plugins.find(id))
+                return "unknown";
+            Plugins.set(id, on);
+            return "ok";
+        }
+    }
+
+    IpcHandler {
         target: "drawers"
         function toggle(name: string): void {
             if (!Actions.run(name, ""))

@@ -90,6 +90,7 @@ start() {
         local picture="${file%.mp4}.gif"
         ffmpeg -v error -y -i "$file" -vf "fps=12,scale='min(1000,iw)':-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=3" "$picture" && rm -f -- "$file" && file=$picture
     fi
+    "$(dirname "$(readlink -f "$0")")/../bin/aether" event recording "$file" >/dev/null 2>&1
     case "$(tell --action=default=Open --action=open=Open --action=folder=Folder --action=copy=Copy --action=delete=Delete -- "Recording saved" "$(basename "$file"), $(du -h "$file" | cut -f1)")" in
         open | default) xdg-open "$file" ;;
         folder) xdg-open "$folder" ;;

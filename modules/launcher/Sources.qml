@@ -116,6 +116,9 @@ Scope {
             }
             found.push(...others);
         }
+        // What an extension found goes to the top, or, with a score, to where it belongs
+        const extra = Plugins.results(needle);
+        found.push(...extra.filter(r => r.score));
         found.sort((a, b) => (b.score + often(b)) - (a.score + often(a)));
 
         const last = [];
@@ -124,7 +127,7 @@ Scope {
         last.push(...searchWeb(needle).slice(0, 1));
         if (Config.ai.enabled)
             last.push({ name: `Ask the assistant: ${needle}`, symbol: "smart_toy", run: () => Visibilities.open("assistant", needle), later: true });
-        return [...writeDown(needle), ...calculate(needle, false), ...colors(), ...found.slice(0, 40), ...last];
+        return [...writeDown(needle), ...calculate(needle, false), ...colors(), ...extra.filter(r => !r.score), ...found.slice(0, 40), ...last];
     }
 
     function appResult(app): var {
@@ -382,6 +385,7 @@ Scope {
                 name: name(path), desc: Paths.shortenHome(folder), symbol: picture ? undefined : isFolder ? "folder" : fileSymbol(path), picture: picture ? path : undefined,
                 run: () => Apps.openWith(path),
                 more: () => [
+                    ...Plugins.forFile(path),
                     { name: "Open its folder", symbol: "folder_open", run: () => Apps.openWith(folder) },
                     { name: "Open a terminal there", symbol: "terminal", run: () => Apps.terminal(["bash", "-c", 'cd "$1" && exec "$SHELL"', "bash", isFolder ? path : folder], false) },
                     { name: "Copy its path", symbol: "content_copy", run: () => Apps.copy(path) },

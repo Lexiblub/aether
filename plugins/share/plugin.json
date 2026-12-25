@@ -1,0 +1,7 @@
+{
+    "name": "Share with a phone",
+    "description": "Sends a file to a phone, or gets some from it, with a QR code. Without an app or a cable, in the same Wi-Fi.",
+    "icon": "qr_code_2",
+    "needs": "python",
+    "main": "Main.qml"
+}

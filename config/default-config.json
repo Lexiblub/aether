@@ -255,6 +255,13 @@
     "fromTop": "dashboard",
     "fromBottom": "keyboard"
   },
+  "plugins": {
+    "on": [],
+    "options": {}
+  },
+  "hooks": {
+    "commands": []
+  },
   "keyboardLight": {
     "offAfter": 60
   },

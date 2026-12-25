@@ -1,0 +1,6 @@
+{
+    "name": "Games",
+    "description": "The launcher finds your games from Steam, Lutris and Heroic, also those without an entry in the menu.",
+    "icon": "sports_esports",
+    "main": "Main.qml"
+}

@@ -46,6 +46,8 @@ Singleton {
     property alias power: powerJson
     property alias screenKeyboard: screenKeyboardJson
     property alias touch: touchJson
+    property alias plugins: pluginsJson
+    property alias hooks: hooksJson
     property alias keyboardLight: keyboardLightJson
     property alias rotation: rotationJson
 
@@ -415,6 +417,15 @@ Singleton {
                 property string fromBottom: "keyboard"
             }
 
+            property JsonObject plugins: JsonObject {
+                id: pluginsJson
+                property list<string> on: []              // extensions that you switched on, see services/Plugins.qml
+                property var options: ({})                // what they remember
+            }
+            property JsonObject hooks: JsonObject {
+                id: hooksJson
+                property list<var> commands: []           // { event, command }: for when something happens, see services/Hooks.qml
+            }
             property JsonObject keyboardLight: JsonObject {
                 id: keyboardLightJson
                 property int offAfter: 60                 // seconds without input, 0 = never

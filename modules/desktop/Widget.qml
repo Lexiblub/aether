@@ -30,7 +30,7 @@ Item {
 
         // Without a card, a soft shadow keeps it readable on every picture. It is only
         // painted again when something in it changes
-        layer.enabled: !root.entry.card
+        layer.enabled: !root.entry.card && root.kind?.shadow !== false
         layer.textureSize: Qt.size(Math.ceil(width * root.size * Screen.devicePixelRatio), Math.ceil(height * root.size * Screen.devicePixelRatio))
         layer.effect: MultiEffect {
             shadowEnabled: true

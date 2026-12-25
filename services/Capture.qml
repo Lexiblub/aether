@@ -130,6 +130,7 @@ Singleton {
     /** A new picture is in this file: copy it, and tell about it. */
     function keep(file: string): void {
         const edit = Config.capture.edit;
+        Hooks.fire("screenshot", file);
         Quickshell.execDetached(["sh", "-c", 'chmod 600 -- "$1"; [ "$2" ] && wl-copy -t image/png < "$1"', "sh", file, Config.capture.copy ? "1" : ""]);
         if (edit)
             editing = file;

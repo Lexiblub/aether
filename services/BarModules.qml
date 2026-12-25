@@ -45,7 +45,7 @@ Singleton {
         const own = id.startsWith("own:") ? Config.bar.buttons.find(b => b.name === id.slice(4)) : null;
         if (own)
             return { id, name: own.name, icon: own.icon || "smart_button", desc: own.command, file: "OwnButton.qml" };
-        return all.find(m => m.id === id) ?? null;
+        return all.find(m => m.id === id) ?? Plugins.pieces.find(m => m.id === id) ?? null;
     }
 
     function place(id: string): string {
@@ -53,7 +53,7 @@ Singleton {
     }
 
     /** The ones that are not in the bar at the moment. */
-    readonly property var unused: [...all, ...Config.bar.buttons.map(b => find(`own:${b.name}`))]
+    readonly property var unused: [...all, ...Plugins.pieces, ...Config.bar.buttons.map(b => find(`own:${b.name}`))]
         .filter(m => m.id === "space" || !place(m.id) || m.flag && !Config.bar[m.flag])
 
     function add(id: string, part: string): void {

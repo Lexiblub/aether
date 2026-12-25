@@ -20,7 +20,7 @@ Singleton {
     id: root
 
     function find(id: string): var {
-        return all.find(a => a.id === id) ?? null;
+        return all.find(a => a.id === id) ?? Plugins.actions.find(a => a.id === id) ?? null;
     }
 
     function run(id: string, arg: string): bool {
@@ -33,14 +33,14 @@ Singleton {
 
     /** The ones that make sense here and now, for lists to choose from. */
     function usable(): var {
-        return all.filter(a => !a.hidden && (!a.when || a.when()));
+        return [...all, ...Plugins.actions].filter(a => !a.hidden && (!a.when || a.when()));
     }
 
     /** The same for an OptionSelect, each in its group. */
     function choices(): var {
         const groups = {};
         for (const a of usable())
-            (groups[a.group] = groups[a.group] ?? []).push({ name: a.name, symbol: a.symbol, value: a.id });
+            (groups[a.group || "Extensions"] = groups[a.group || "Extensions"] ?? []).push({ name: a.name, symbol: a.symbol, value: a.id });
         return [{ name: "Nothing", value: "" }, ...Object.keys(groups).map(g => ({ name: g, entries: groups[g] }))];
     }
 

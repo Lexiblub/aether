@@ -114,7 +114,8 @@ ShellRoot {
     PanelLoader { name: "settings"; file: "settings/SettingsWindow.qml"; remember: 0 }
 
     // These work in the background. Nothing on screen would start them.
-    property var background: [Power, Idle, KeyboardLight, ScreenRotation,
+    property var background: [Power, Idle, KeyboardLight, ScreenRotation, Hooks,
+        Config.plugins.on.length ? Plugins : null,
         Config.security.passwordDialog ? Auth : null,
         Config.appearance.apps.length || Config.appearance.templates.length ? AppThemes : null,
         Config.apps.restore ? Restore : null,

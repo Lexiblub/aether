@@ -111,6 +111,7 @@ Singleton {
                 root.level <= 5 ? "Battery almost empty" : urgent ? "Battery very low" : "Battery low",
                 `${root.percent}% left` + (root.timeLeft ? `, about ${root.timeLeft}` : "") + (urgent ? ". Plug in the charger soon." : ".")];
             warning.running = true;
+            Hooks.fire("batteryLow", `${root.percent}`);
         }
     }
 

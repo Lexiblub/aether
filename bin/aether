@@ -95,6 +95,8 @@ Usage:
   aether emoji | clip             open launcher in emoji / clipboard mode
   aether dnd                      toggle do-not-disturb
   aether menu [-p <question>]     let someone choose one of the lines on standard input
+  aether event <name> [value]     run your commands for an event, also one of your own
+  aether plugin                   the extensions. Also: add <git address>, on, off, remove <name>, update
   aether keys                     which key does what, and what your config changed
   aether doctor                   check dependencies, permissions and hardware
   aether update                   update to the latest version (shows changelog first)
@@ -157,6 +159,56 @@ menu() {
     choice="$(cat "$MENU/answer")"
     [[ -n "$choice" ]] || exit 1
     printf '%s\n' "$choice"
+}
+
+# ------------------------------------------------------------- extensions --
+plugin() {
+    local folder="$CONF_DIR/plugins" name="${2:-}" address id state title text problem
+    case "${1:-list}" in
+        add)
+            address=${2:?the address of a git repository}
+            name="$(basename "$address" .git)"
+            name="${name#aether-}"
+            [[ $name =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]] || { echo "EE '$name' cannot be the name of an extension." >&2; exit 1; }
+            [[ ! -e "$folder/$name" ]] || { echo "EE There already is an extension '$name'." >&2; exit 1; }
+            (umask 077; mkdir -p "$folder")
+            git clone --depth 1 -- "$address" "$folder/$name"
+            [[ -f "$folder/$name/plugin.json" ]] || { echo "EE There is no plugin.json in it, so it is not an extension for Aether. It is in $folder/$name." >&2; exit 1; }
+            jq -r '":: \(.name // "?"): \(.description // "")"' "$folder/$name/plugin.json"
+            echo ":: It is a program that can do everything you can do. Have a look at it first: $folder/$name"
+            echo ":: To switch it on: aether plugin on $name"
+            if running; then ipc plugins look; fi ;;
+        update)
+            for name in "$folder"/*/; do
+                [[ -d "$name.git" ]] || continue
+                git -C "$name" fetch -q --depth 20 origin
+                [[ -n "$(git -C "$name" log --oneline 'HEAD..@{upstream}')" ]] || { echo ":: $(basename "$name") is up to date."; continue; }
+                echo ":: $(basename "$name") has changes:"
+                git -C "$name" --no-pager log --oneline 'HEAD..@{upstream}'
+                read -r -p ":: Get them? [y/N] " text
+                [[ "$text" =~ ^[Yy] ]] && git -C "$name" merge -q --ff-only '@{upstream}' && echo ":: Done. To use it: aether restart"
+            done ;;
+        remove)
+            [[ $name =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ && -f "$folder/$name/plugin.json" ]] || { echo "EE There is no extension '$name' in $folder." >&2; exit 1; }
+            read -r -p ":: Delete $folder/$name? [y/N] " text
+            [[ "$text" =~ ^[Yy] ]] || exit 1
+            if running; then ipc plugins set "$name" false >/dev/null; fi
+            rm -rf -- "${folder:?}/${name:?}"
+            if running; then ipc plugins look; fi ;;
+        on | off)
+            ensure_running
+            ipc plugins look; sleep 0.5
+            [[ "$(ipc plugins set "${name:?which one? See 'aether plugin'}" "$([[ $1 == on ]] && echo true || echo false)")" == ok ]] ||
+                { echo "EE There is no extension '$name'. 'aether plugin' lists them." >&2; exit 1; } ;;
+        list)
+            ensure_running
+            ipc plugins look; sleep 0.5
+            ipc plugins list | while IFS=$'\t' read -r id state title text problem; do
+                printf '  %-4s %-16s %s%s\n' "$state" "$id" "$title" "${text:+  -  $text}"
+                [[ -z "$problem" ]] || printf '       %-16s %s\n' "" "$problem"
+            done ;;
+        *) usage | grep "aether plugin"; exit 1 ;;
+    esac
 }
 
 # ----------------------------------------------------------------- doctor --
@@ -353,6 +405,8 @@ case "$cmd" in
             *)                                 usage | grep "aether rotate"; exit 1 ;;
         esac ;;
     settings)      ensure_running; ipc drawers open settings ;;
+    event)         ensure_running; ipc events fire "${2:?which event?}" "${3:-}" ;;
+    plugin|plugins) shift; plugin "$@" ;;
     emoji)         ensure_running; ipc launcher open ":" >/dev/null ;;
     clip)          ensure_running; ipc launcher open ";" >/dev/null ;;
     dnd)           ensure_running; ipc notifs toggleDnd ;;

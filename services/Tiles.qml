@@ -49,11 +49,11 @@ Singleton {
     }
 
     function find(id: string): var {
-        return all.find(t => t.id === id) ?? null;
+        return all.find(t => t.id === id) ?? Plugins.tiles.find(t => t.id === id) ?? null;
     }
 
     readonly property var shown: Config.controlcenter.tiles.map(id => find(id)).filter(t => t && (!t.when || t.when()))
-    readonly property var others: all.filter(t => !Config.controlcenter.tiles.includes(t.id) && (!t.when || t.when()))
+    readonly property var others: [...all, ...Plugins.tiles].filter(t => !Config.controlcenter.tiles.includes(t.id) && (!t.when || t.when()))
 
     function add(id: string): void {
         Config.controlcenter.tiles = [...Config.controlcenter.tiles, id];

@@ -1,0 +1,7 @@
+{
+    "name": "Bookmarks",
+    "description": "The launcher finds the bookmarks of your web browser: Firefox, Chromium and their relatives.",
+    "icon": "bookmark",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

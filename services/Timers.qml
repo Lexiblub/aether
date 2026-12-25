@@ -159,7 +159,10 @@ Singleton {
             property var what
             property bool late: false
 
-            Component.onCompleted: root.ringing++
+            Component.onCompleted: {
+                root.ringing++;
+                Hooks.fire("timer", what.label);
+            }
             property Connections ears: Connections {
                 target: root
                 function onSilence(): void {

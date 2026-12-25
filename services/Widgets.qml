@@ -21,10 +21,10 @@ Singleton {
         { id: "picture", name: "Picture", icon: "image", file: "PictureWidget.qml", ask: { key: "path", label: "Picture" } },
         { id: "command", name: "Output of a command", icon: "terminal", file: "CommandWidget.qml", card: true, ask: { key: "command", label: "Command" } }
     ]
-    readonly property var usable: types.filter(t => !t.when || t.when())
+    readonly property var usable: [...types.filter(t => !t.when || t.when()), ...Plugins.widgets]
 
     function type(id: string): var {
-        return types.find(t => t.id === id) ?? null;
+        return types.find(t => t.id === id) ?? Plugins.widgets.find(t => t.id === id) ?? null;
     }
 
     function add(id: string, screen: string): void {
