@@ -94,6 +94,15 @@ ShellRoot {
         onLoaded: Qt.callLater(() => Visibilities.open("welcome", ""))
     }
 
+    // Hyprland's files read these options, too
+    property string forHyprland: [Config.windows.ownWorkspaces, Config.windows.smartGaps, Config.windows.lidOff, Config.launcher.superKey, Config.input.gestures].join()
+    property string lastForHyprland
+    onForHyprlandChanged: {
+        if (lastForHyprland)
+            HyprConf.readAgain();
+        lastForHyprland = forHyprland;
+    }
+
     // These work in the background. Nothing on screen would start them.
     property var background: [Power, Idle, Modes, LoginLook, KeyboardLight, ScreenRotation, Hooks,
         Config.plugins.on.length ? Plugins : null,

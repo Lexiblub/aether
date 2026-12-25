@@ -42,13 +42,15 @@ switch_on() { # id
     if [[ -x $aether ]] || aether="$(command -v aether)"; then
         "$aether" ipc ping ping >/dev/null 2>&1 && "$aether" plugin on "$1" && return
     fi
-    [[ -f $config ]] || return 0
+    [[ -f $config ]] || (umask 077; mkdir -p "$(dirname "$config")"; echo '{}' >"$config")
     local piece=""
     [[ ! $(jq -r '.bar // empty' "$here/../plugins/$1/plugin.json") ]] || piece="plugin:$1"
-    (umask 077; jq --arg id "$1" --arg piece "$piece" '
+    # The file has only what you changed. The bar's own list is in the defaults
+    (umask 077; jq --arg id "$1" --arg piece "$piece" --slurpfile usual "$here/../config/default-config.json" '
         .plugins.on = ((.plugins.on // []) + [$id] | unique)
-        | if $piece != "" and (.bar.end // empty | index($piece) | not) then .bar.end = [$piece] + .bar.end else . end' "$config" >"$config.new") &&
-        cat "$config.new" >"$config"
+        | (.bar.end // $usual[0].bar.end) as $end
+        | if $piece != "" and ($end | index($piece) | not) then .bar.end = [$piece] + $end else . end' "$config" >"$config.new") &&
+        [[ -s $config.new ]] && cat "$config.new" >"$config"
     rm -f -- "$config.new"
 }
 

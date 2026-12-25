@@ -57,6 +57,68 @@ Singleton {
         view.save();
     }
 
+    // ----- for 'aether get', 'aether set' and 'aether reset <option>' -----
+
+    /** One option, a group, or all of them. The answer starts with '=', or with '!' if it is a problem. */
+    function look(name: string): string {
+        const all = view.values(), value = all[name];
+        if (value !== undefined)
+            return `=${typeof JSON.parse(value) === "string" ? JSON.parse(value) : value}`;
+        const some = Object.keys(all).filter(path => !name || path.startsWith(`${name}.`));
+        if (!some.length)
+            return unknown(name, all);
+        const nested = view.nested(some, all);
+        return `=${JSON.stringify(name ? nested[name] : nested, null, 4)}`;
+    }
+
+    function unknown(name: string, all): string {
+        const last = name.split(".").pop().toLowerCase();
+        const near = last ? Object.keys(all).filter(path => path.toLowerCase().includes(last)).slice(0, 4) : [];
+        return `!There is no option '${name}'. ${near.length ? `Did you mean ${near.join(", ")}?` : "'aether get' shows them all."}`;
+    }
+
+    /** Changes one. The text has to fit the kind of the option. */
+    function put(name: string, text: string): string {
+        const usual = view.usual[name];
+        if (usual === undefined)
+            return unknown(name, view.usual);
+        const kind = JSON.parse(usual), now = JSON.parse(view.values()[name]);
+        let value = text;
+        if (view.hold)
+            return "!There is a typing mistake in config.json, so nothing can be saved. 'aether doctor' shows the line.";
+        if (typeof kind === "boolean") {
+            if (!/^(true|false|on|off|yes|no|toggle)$/.test(text))
+                return `!'${name}' is true or false. 'toggle' changes it to the other one.`;
+            value = text === "toggle" ? !now : /^(true|on|yes)$/.test(text);
+        } else if (typeof kind === "number") {
+            value = Number(text);
+            if (!text.trim() || !isFinite(value))
+                return `!'${name}' is a number, such as ${usual}.`;
+        } else if (typeof kind !== "string") {
+            try {
+                value = JSON.parse(text);
+            } catch (e) {
+                value = null;
+            }
+            if (value === null || typeof value !== "object" || Array.isArray(value) !== Array.isArray(kind))
+                return `!'${name}' needs ${Array.isArray(kind) ? "a list, such as [\"one\", \"two\"]" : "something like {\"one\": 1}"}.`;
+        }
+        view.put(name, value);
+        return "=";
+    }
+
+    /** Back to the default. Works for a whole group, too. */
+    function forget(name: string): string {
+        const some = Object.keys(view.usual).filter(path => path === name || path.startsWith(`${name}.`));
+        if (!some.length)
+            return unknown(name, view.usual);
+        const now = view.values();
+        for (const path of some)
+            if (now[path] !== view.usual[path])
+                view.put(path, JSON.parse(view.usual[path]));
+        return "=";
+    }
+
     Timer {
         id: complain
         interval: 3000
@@ -69,6 +131,7 @@ Singleton {
 
         path: `${Paths.config}/config.json`
         watchChanges: true
+        onlyChanges: true
 
         // With a typing mistake in the file nothing gets saved, or the rest of it would be lost
         onLoaded: {

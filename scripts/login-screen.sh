@@ -22,8 +22,9 @@ sync_look() {
     local config="${XDG_CONFIG_HOME:-$HOME/.config}/aether/config.json" state="${XDG_STATE_HOME:-$HOME/.local/state}/aether" picture
     mkdir -p "$place/look/config/aether" "$place/look/state/aether"
     # Only what a login screen needs: other settings can be private
-    jq '{appearance: (.appearance | {scheme, darkMode, rounding, spacing, fontScale, animationSpeed, panelOpacity, fontFamily, monoFontFamily}), bar: (.bar | {clock24h}), lock: (.lock | {blurWallpaper})}' \
-        "$config" > "$place/look/config/aether/config.json.new" && mv "$place/look/config/aether/config.json.new" "$place/look/config/aether/config.json"
+    { cat "$config" 2>/dev/null || echo '{}'; } | jq '{appearance: (.appearance | {scheme, darkMode, rounding, spacing, fontScale, animationSpeed, panelOpacity, fontFamily, monoFontFamily}), bar: (.bar | {clock24h}), lock: (.lock | {blurWallpaper})}
+        | map_values(with_entries(select(.value != null)))' \
+        > "$place/look/config/aether/config.json.new" && mv "$place/look/config/aether/config.json.new" "$place/look/config/aether/config.json"
     install -m 644 "$state/scheme.json" "$place/look/state/aether/scheme.json"
 
     picture="$(cat "$state/wallpaper" 2>/dev/null || true)"

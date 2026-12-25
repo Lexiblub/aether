@@ -31,7 +31,10 @@ ipc() { qs "${INSTANCE[@]}" ipc call "$@"; }
 folders() (
     umask 077
     mkdir -p "$CONF_DIR/hypr" "$STATE_DIR"
-    [[ -e "$CONF_DIR/config.json" ]] || touch "$STATE_DIR/first-start"      # the shell says welcome
+    if [[ ! -e "$CONF_DIR/config.json" ]]; then
+        touch "$STATE_DIR/first-start"      # the shell says welcome
+        echo '{}' > "$CONF_DIR/config.json"
+    fi
 )
 
 # Keeps the shell running. It is the lock screen too: if it disappeared while the
@@ -103,6 +106,8 @@ Usage:
   aether rotate auto              automatic rotation on or off
   aether rotate normal|left-up|right-up|bottom-up   rotate by hand
   aether settings                 open the settings app
+  aether get [option]             what an option is set to, such as bar.position, or all of them
+  aether set <option> <value>     change one. 'toggle' switches it on or off
   aether emoji | clip             open launcher in emoji / clipboard mode
   aether dnd                      toggle do-not-disturb
   aether menu [-p <question>]     let someone choose one of the lines on standard input
@@ -110,7 +115,7 @@ Usage:
   aether login-screen install     a login screen that looks like this. Also: remove, status
   aether backup [file]            save all settings in a file
   aether restore <file>           take the settings from such a file
-  aether reset                    back to the settings that Aether came with
+  aether reset [option]           back to the settings that Aether came with, or only one of them
   aether event <name> [value]     run your commands for an event, also one of your own
   aether plugin                   the extensions. Also: add <git address>, on, off, remove <name>, update
   aether extras                   other programs that Aether can do more with
@@ -197,8 +202,21 @@ restore() {
     echo ":: Done. The settings from before are in $old"
 }
 
+# The shell answers with a '=' and the value, or with a '!' and what is wrong
+option() {
+    local answer
+    ensure_running
+    answer="$(ipc options "$@")"
+    [[ "$answer" != '!'* ]] || { echo "EE ${answer#!}" >&2; exit 1; }
+    [[ "$answer" == = ]] || printf '%s\n' "${answer#=}"
+}
+
 reset() {
     local answer old
+    if [[ -n "${1:-}" && "$1" != --yes ]]; then
+        option reset "$1"
+        return
+    fi
     if [[ "${1:-}" != --yes ]]; then
         read -r -p ":: Start over with the settings that Aether came with? [y/N] " answer
         [[ "$answer" =~ ^[Yy] ]] || exit 1
@@ -511,6 +529,8 @@ case "$cmd" in
     backup)        echo ":: Saved as $("$SHELL_DIR/scripts/backup.sh" save "${2:+$(realpath -m "$2")}")" ;;
     restore)       shift; restore "$@" ;;
     reset)         shift; reset "$@" ;;
+    get)           option get "${2:-}" ;;
+    set)           option set "${2:?which option? See 'aether get'}" "=${3?and its new value}" ;;
     webapp)        shift; "$SHELL_DIR/scripts/web-app.sh" "$@" ;;
     login-screen)  shift; exec "$SHELL_DIR/scripts/login-screen.sh" "$@" ;;
     event)         ensure_running; ipc events fire "${2:?which event?}" "${3:-}" ;;

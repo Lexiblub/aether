@@ -318,10 +318,7 @@ FloatingWindow {
                     label: "The Super key alone opens the launcher"
                     desc: "Super + Space always does"
                     checked: Config.launcher.superKey
-                    onToggled: v => {
-                        Config.launcher.superKey = v;
-                        HyprConf.readAgain();
-                    }
+                    onToggled: v => Config.launcher.superKey = v
                 }
             }
         }

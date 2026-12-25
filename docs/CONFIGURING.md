@@ -12,8 +12,19 @@ its search field to find an option. This page is for those who like files.
 | `plugins/` | [your own extensions](EXTENDING.md#extensions) |
 | `hypr/` | your copies of Aether's Hyprland files |
 
-The shell reads `config.json` again as soon as you save it. It needs no restart, and the
-file may contain only the options that you want to be different.
+`config.json` holds only the options that are different from the defaults, so you see at once
+what you changed. The shell reads it again as soon as you save it, without a restart. An option
+that you take out of the file goes back to its default. For scripts and keys, or to look
+something up:
+
+```sh
+aether get                        # every option, and what it is set to
+aether get bar                    # those of the bar
+aether get bar.position           # left
+aether set bar.position top
+aether set bar.showClock toggle   # on or off
+aether reset bar.position         # back to the default
+```
 
 Your calendar, your to-do list, the pictures of web apps and the speech model for dictation are
 in `~/.local/share/aether-data`. What Aether remembers, such as the wallpaper, is in

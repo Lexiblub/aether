@@ -31,10 +31,7 @@ ColumnLayout {
             label: "The Super key alone opens it"
             desc: "Super + Space keeps working"
             checked: Config.launcher.superKey
-            onToggled: v => {
-                Config.launcher.superKey = v;
-                HyprConf.readAgain();
-            }
+            onToggled: v => Config.launcher.superKey = v
         }
 
         OptionToggle {

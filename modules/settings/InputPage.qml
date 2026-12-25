@@ -315,10 +315,7 @@ ColumnLayout {
             label: "Gestures with three and four fingers"
             desc: "Three fingers sideways: the next workspace. Up: the overview. Down: put the window away. Four fingers up: the launcher"
             checked: Config.input.gestures
-            onToggled: v => {
-                Config.input.gestures = v;
-                HyprConf.readAgain();
-            }
+            onToggled: v => Config.input.gestures = v
         }
         HyprToggle {
             path: "gestures.workspace_swipe_touch"

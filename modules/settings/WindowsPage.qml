@@ -33,19 +33,13 @@ ColumnLayout {
             label: "Own workspaces for each screen"
             desc: "Super + 1 to 0 then go to the workspaces 1 to 10 of the screen in use, and each screen keeps showing its own"
             checked: Config.windows.ownWorkspaces
-            onToggled: v => {
-                Config.windows.ownWorkspaces = v;
-                HyprConf.readAgain();
-            }
+            onToggled: v => Config.windows.ownWorkspaces = v
         }
         OptionToggle {
             label: "The whole screen for a window that is alone"
             desc: "No gaps, border and round corners around it"
             checked: Config.windows.smartGaps
-            onToggled: v => {
-                Config.windows.smartGaps = v;
-                HyprConf.readAgain();
-            }
+            onToggled: v => Config.windows.smartGaps = v
         }
         OptionToggle {
             label: "Say which workspace it is"

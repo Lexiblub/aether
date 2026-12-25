@@ -44,6 +44,20 @@ Scope {
     }
 
     IpcHandler {
+        target: "options"
+        function get(name: string): string {
+            return Config.look(name);
+        }
+        // With a '=' before the value, or it would take a list apart
+        function set(name: string, value: string): string {
+            return Config.put(name, value.slice(1));
+        }
+        function reset(name: string): string {
+            return Config.forget(name);
+        }
+    }
+
+    IpcHandler {
         target: "plugins"
         function look(): void {
             Plugins.look();
