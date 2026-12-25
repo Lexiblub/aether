@@ -17,26 +17,37 @@ Singleton {
     property string status: ""              // why there are none
 
     readonly property string song: Players.active ? `${Players.artist}\n${Players.title}` : ""
-    property string loaded: ""
+    property string loaded: ""              // the song that the words belong to, or will belong to
+    property bool silent: false             // the site did not answer
 
-    readonly property bool due: wanted && Config.media.lyrics && song !== "" && song !== loaded
-    onDueChanged: {
-        if (due)
-            fetch();
+    readonly property bool allowed: wanted && Config.media.lyrics
+    onAllowedChanged: {
+        if (silent)
+            loaded = "";        // try again
+        moment.restart();
     }
     onSongChanged: {
+        loaded = status = "";
         lines = [];
-        status = "";
-        if (due)
-            Qt.callLater(fetch);
+        moment.restart();
     }
 
-    function fetch(): void {
-        if (request.running || !due)
+    Timer {
+        // Players tell the title and the artist one after the other, and you may skip some songs
+        id: moment
+        interval: 400
+        onTriggered: root.look()
+    }
+
+    function look(): void {
+        if (request.running || !allowed || !song || song === loaded)
             return;
         loaded = song;
         lines = [];
-        status = "Looking for the words…";
+        silent = false;
+        status = Players.artist ? "Looking for the words…" : "No words found for this song";
+        if (!Players.artist)
+            return;
         const p = Players.active;
         const query = { artist_name: Players.artist, track_name: Players.title, album_name: p.trackAlbum ?? "", duration: p.lengthSupported ? Math.round(p.length) : "" };
         request.command = ["curl", "-sf", "--max-time", "10", "-H", "User-Agent: aether-shell",
@@ -50,9 +61,13 @@ Singleton {
             id: answer
         }
         onExited: code => {
-            root.read(code === 0 ? answer.text : "");
-            if (root.due)
-                root.fetch();       // the next song started meanwhile
+            if (root.loaded === root.song) {
+                root.read(code === 0 ? answer.text : "");
+                root.silent = code !== 0 && code !== 22;        // 22: it knows no such song
+                if (root.silent)
+                    root.status = "lrclib.net does not answer";
+            }
+            root.look();        // the next song started meanwhile
         }
     }
 

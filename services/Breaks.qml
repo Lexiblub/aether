@@ -36,6 +36,6 @@ Singleton {
 
     Process {
         id: message
-        command: ["notify-send", "--app-name=Breaks", "--icon=appointment-soon-symbolic", "--expire-time=20000", "Look away for a moment", `You have been at it for ${Config.time.breakEvery} minutes. Look at something far away, or stretch a little.`]
+        command: ["notify-send", "--app-name=Breaks", "--icon=appointment-soon-symbolic", "--expire-time=20000", "Look away for a moment", `You have been at it for ${Config.time.breakEvery === 1 ? "a minute" : `${Config.time.breakEvery} minutes`}. Look at something far away, or stretch a little.`]
     }
 }
