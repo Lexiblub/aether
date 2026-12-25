@@ -140,6 +140,8 @@ the complete list:
 | Searching for programs (`+` in the launcher) | nobody: it searches the list that pacman has already | |
 | Searching the web | nobody: your browser opens | |
 | Extension `backups` | the disk or the server that you choose, through `restic` | once you chose one. Everything is encrypted before it leaves this laptop |
+| Extension `download` | the page behind the link, through `yt-dlp` | when you download something |
+| Extension `feeds` | the pages that you enter | every hour, or as often as you choose. Pictures in them are not fetched |
 | Extension `radio` | `all.api.radio-browser.info` for the search, and the stations | when you search or listen |
 | Extension `translate` | Google Translate, through `translate-shell` | when you ask for a translation. It gets the text |
 | Extension `song` | Shazam, through `songrec` | when you ask. It gets a fingerprint of a few seconds of sound, not the sound |

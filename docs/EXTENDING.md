@@ -140,11 +140,15 @@ Settings → Extensions or with `aether plugin on <name>`:
 |---|---|---|
 | `backups` | encrypted copies of your files on another disk or a server, by themselves. Of each day one copy stays, and all of them open as folders | `restic`, and `fuse3` to open them |
 | `bookmarks` | the launcher finds the bookmarks of Firefox, Chromium and their relatives | `sqlite` for Firefox |
+| `containers` | starts and stops the containers and virtual machines of Docker, Podman, Distrobox and libvirt, and shows what they say | |
 | `convert` | pictures, videos, sounds and documents into other formats, from the launcher | `imagemagick`, `ffmpeg`, `poppler`, `libreoffice`, depending on what |
 | `crosshair` | a mark in the middle of the screen, for games | |
 | `dictate` | speak, and the text appears where the cursor is. Works on this laptop | `whisper.cpp`, and a model that it can load for you |
+| `download` | saves videos, or only their sound, from the pages that yt-dlp knows | `yt-dlp`, `ffmpeg` |
+| `feeds` | headlines of the pages that you choose, in the bar, on the desktop and with `news` in the launcher | `python` |
 | `games` | the launcher finds games from Steam, Lutris and Heroic | |
 | `passwords` | copies or types passwords: `pw github` in the launcher | `pass`, or `rbw` for Bitwarden |
+| `projects` | the launcher finds the projects of VS Code, Zed, JetBrains and their relatives, and folders with git in them | |
 | `radio` | internet radio | `mpv` |
 | `saver` | a screensaver | |
 | `secondscreen` | a tablet, a phone or another laptop as a second screen, or to see and control this one | `wayvnc`, and a VNC app on the other device |

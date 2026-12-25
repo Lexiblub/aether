@@ -400,7 +400,7 @@ Scope {
                     ] : []),
                     ...Plugins.forFile(path),
                     { name: "Open its folder", symbol: "folder_open", run: () => Apps.openWith(folder) },
-                    { name: "Open a terminal there", symbol: "terminal", run: () => Apps.terminal(["bash", "-c", 'cd "$1" && exec "$SHELL"', "bash", isFolder ? path : folder], false) },
+                    { name: "Open a terminal there", symbol: "terminal", run: () => Apps.terminalIn(isFolder ? path : folder) },
                     { name: "Copy its path", symbol: "content_copy", run: () => Apps.copy(path) },
                     { name: "Copy the file", desc: "To paste it in a file manager or a chat", symbol: "file_copy", run: () => Quickshell.execDetached(["sh", "-c", 'printf "file://%s" "$1" | wl-copy --type text/uri-list', "sh", encodeURI(path)]) }
                 ]

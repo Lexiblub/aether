@@ -28,6 +28,7 @@ singleton Brightness 1.0 Brightness.qml
 singleton KeyboardLight 1.0 KeyboardLight.qml
 LightDevice 1.0 LightDevice.qml
 IdleTimer 1.0 IdleTimer.qml
+Regularly 1.0 Regularly.qml
 singleton Battery 1.0 Battery.qml
 singleton Power 1.0 Power.qml
 singleton Idle 1.0 Idle.qml

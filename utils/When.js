@@ -170,7 +170,7 @@ function again(at, every, from) {
     return d.getTime();
 }
 
-/** "today, 15:30", "tomorrow, 9:00", "Fri 8 Jan, 9:00" */
+/** "today, 15:30", "tomorrow, 9:00", "yesterday, 9:00", "Fri 8 Jan, 9:00" */
 function describe(at, from) {
     const d = new Date(at), now = new Date(from || Date.now());
     const midnight = t => new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
@@ -178,7 +178,7 @@ function describe(at, from) {
     const time = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
     const name = DAYS[d.getDay()][0].toUpperCase() + DAYS[d.getDay()].slice(1);
     const month = MONTHS[d.getMonth()][0].toUpperCase() + MONTHS[d.getMonth()].slice(1);
-    return `${ahead === 0 ? "today" : ahead === 1 ? "tomorrow" : `${name} ${d.getDate()} ${month}`}, ${time}`;
+    return `${ahead === 0 ? "today" : ahead === 1 ? "tomorrow" : ahead === -1 ? "yesterday" : `${name} ${d.getDate()} ${month}`}, ${time}`;
 }
 
 /** 5400000 -> "1 h 30 min" */
@@ -190,6 +190,12 @@ function duration(ms) {
     if (h)
         return `${h} h${min ? ` ${min} min` : ""}`;
     return min ? `${min} min${s % 60 ? ` ${s % 60} s` : ""}` : `${s} s`;
+}
+
+/** How long ago something was, in few letters: "now", "5 min", "3 h", "Fri 8 Jan" */
+function ago(at) {
+    const min = Math.floor((Date.now() - at) / MINUTE);
+    return min < 1 ? "now" : min < 60 ? `${min} min` : min < 1440 ? `${Math.floor(min / 60)} h` : describe(at).split(",")[0];
 }
 
 /** 95000 -> "1:35" */

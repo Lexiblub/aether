@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.widgets
+import "../../utils/When.js" as When
 
 /** The notifications that wait, and on request the ones that are gone. */
 ColumnLayout {
@@ -12,11 +13,6 @@ ColumnLayout {
     property bool earlier: false
 
     spacing: Appearance.padding.normal
-
-    function ago(at: real): string {
-        const min = Math.round((Date.now() - at) / 60000);
-        return min < 1 ? "now" : min < 60 ? `${min} min` : min < 1440 ? `${Math.floor(min / 60)} h` : Qt.formatDate(new Date(at), "ddd d MMM");
-    }
 
     RowLayout {
         Layout.fillWidth: true
@@ -80,7 +76,7 @@ ColumnLayout {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: `${old.modelData.app}  ·  ${root.ago(old.modelData.at)}`
+                    text: `${old.modelData.app}  ·  ${When.ago(old.modelData.at)}`
                     font.pixelSize: Appearance.font.small
                     color: Theme.primary
                 }

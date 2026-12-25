@@ -1,0 +1,7 @@
+{
+    "name": "Projects",
+    "description": "The launcher finds the projects that you had open in VS Code, Zed, the programs of JetBrains and their relatives, and folders with git in them.",
+    "icon": "folder_code",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

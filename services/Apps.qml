@@ -181,6 +181,10 @@ Singleton {
         });
     }
 
+    function terminalIn(folder: string): void {
+        terminal(["bash", "-c", 'cd "$1" && exec "$SHELL"', "bash", folder], false);
+    }
+
     /** Opens a file, a folder or a web address with the program that is set for it. */
     function openWith(target: string): void {
         Quickshell.execDetached(["xdg-open", target]);
