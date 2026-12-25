@@ -76,7 +76,7 @@ PanelWindow {
 
     HyprlandFocusGrab {
         windows: [win, ...ScreenKeyboard.windows]
-        active: win.visible && !Visibilities.menuOpen
+        active: win.visible && Visibilities.clicksClose
         onCleared: Visibilities.close("assistant")
     }
 

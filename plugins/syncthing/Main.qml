@@ -51,10 +51,11 @@ Scope {
         }
     }
 
-    readonly property string state: problem === "missing" ? "Not installed" : problem ? "Off" : !known ? "One moment…" : broken ? "Something is wrong" : paused ? "Paused" : busy ? "Syncing" : `Up to date, ${devices.filter(d => d.on).length} of ${devices.length} devices here`
+    readonly property bool empty: known && folders.length === 0 && devices.length === 0
+    readonly property string state: problem === "missing" ? "Not installed" : problem ? "Off" : !known ? "One moment…" : broken ? "Something is wrong" : paused ? "Paused" : busy ? "Syncing" : empty ? "Knows no folders yet" : `Up to date, ${devices.filter(d => d.on).length} of ${devices.length} devices here`
 
     function run(what: string): void {
-        worker.command = what === "start" ? ["systemctl", "--user", "start", "syncthing.service"] : [Plugins.path("syncthing", "syncthing.sh"), what];
+        worker.command = what === "start" ? ["systemctl", "--user", "enable", "--now", "syncthing.service"] : [Plugins.path("syncthing", "syncthing.sh"), what];
         worker.running = true;
     }
     Process {

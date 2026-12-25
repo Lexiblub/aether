@@ -68,6 +68,12 @@ Panel {
             text: "Start it"
             onClicked: win.main.run("start")
         }
+        TextButton {
+            visible: win.main.empty && !win.main.problem
+            icon: "open_in_new"
+            text: "Add folders and devices"
+            onClicked: win.main.page()
+        }
         Repeater {
             model: win.main.problem ? 0 : win.main.folders.length
             Item {

@@ -22,6 +22,8 @@ Singleton {
     property string taskSearch: ""      // what the task manager looks for when it opens
 
     property bool menuOpen: false       // a small menu, which gets the clicks until it closes
+    // A click elsewhere closes the panel. Not while it waits for a menu, or for your password
+    readonly property bool clicksClose: !menuOpen && !(Config.security.passwordDialog && Auth.active)
 
     readonly property bool launcher: current === "launcher"
     readonly property bool controlcenter: current === "controlcenter"

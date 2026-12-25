@@ -197,7 +197,7 @@ candidates() {
         1:scheme) { names dynamic color; find "$SHELL_DIR/themes" "$CONF_DIR/themes" -name '*.json' -printf '%f\n' 2>/dev/null | sed 's/\.json$//'; } | sort -u ;;
         1:get | 1:set | 1:reset) ! running || ipc options get "" | sed '1s/^=//' |
             jq -r 'paths(type != "object") as $p | select($p | all(type == "string")) | "\($p | join("."))\t\(getpath($p) | tojson | .[0:60])"' ;;
-        2:set) [[ "$(running && ipc options get "$2")" != @(=true|=false) ]] || names true false toggle ;;
+        2:set) if [[ "$(running && ipc options get "$2")" == @(=true|=false) ]]; then names true false toggle; else choices "$2" | sed '/./!d'; fi ;;
         1:plugin) names list add on off remove update ;;
         2:plugin) find "$SHELL_DIR/plugins" "$CONF_DIR/plugins" -mindepth 2 -maxdepth 2 -name plugin.json 2>/dev/null | while IFS= read -r line; do
                 name="${line%/plugin.json}"
@@ -208,6 +208,8 @@ candidates() {
         *:extras) sed -n '/^[^#]/p' "$SHELL_DIR/data/extras.tsv" | awk -F '\t' '$2 ~ /^[a-z0-9]/ { split($2, p, " "); print p[1] "\t" $3 }' ;;
     esac
 }
+
+shell_pid() { qs "${INSTANCE[@]}" list --json 2>/dev/null | jq -r '.[0].pid // empty' 2>/dev/null || true; }
 
 # A menu for your own scripts. Fails if nothing was chosen.
 #   choice="$(printf '%s\n' Work Home | aether menu -p 'Which profile?')" || exit
@@ -222,7 +224,7 @@ menu() {
     [[ "$(ipc launcher open "menu:$MENU")" == ok ]] || { echo "EE The screen is locked." >&2; exit 1; }
     # If the shell ends in the meantime, nobody else would answer
     local shell
-    shell="$(qs "${INSTANCE[@]}" list --json 2>/dev/null | jq -r '.[0].pid // empty' 2>/dev/null || true)"
+    shell="$(shell_pid)"
     if [[ "$shell" ]]; then
         while kill -0 "$shell" 2>/dev/null; do sleep 1; done && : > "$MENU/answer" &
         WATCH=$!
@@ -251,9 +253,33 @@ restore() {
     echo ":: Done. The settings from before are in $old"
 }
 
+# What an option can be, if there are only a few. Config.qml says so behind it: left | right | top.
+# With an empty line first if it can be nothing at all
+choices() {
+    awk -v want="$1" '
+        /property JsonObject .*\{ *$/ { path[++deep] = $3; sub(/:$/, "", path[deep]) }
+        deep && /^ *\} *$/ { deep-- }
+        deep && /property string .*\/\/.* \| / {
+            name = $3; sub(/:$/, "", name)
+            for (i = deep; i; i--) name = path[i] "." name
+            if (name != want) next
+            none = $4 == "\"\""
+            sub(/.*\/\/ */, ""); gsub(/ *\([^)]*\)/, ""); sub(/^[^|]*: /, "")
+            count = split($0, all, / *\| */)
+            if (none) print ""
+            for (i = 1; i <= count; i++) print all[i]
+            exit
+        }' "$SHELL_DIR/config/Config.qml"
+}
+
 # The shell answers with a '=' and the value, or with a '!' and what is wrong
 option() {
     local answer
+    if [[ $1 == set ]]; then
+        answer="$(choices "$2")"
+        [[ -z "$answer" ]] || grep -qxF -- "${3#=}" <<<"$answer" ||
+            { echo "EE $2 can be $(sed '/./!d' <<<"$answer" | paste -sd'|' | sed 's/|/, /g')." >&2; exit 1; }
+    fi
     ensure_running
     answer="$(ipc options "$@")"
     [[ "$answer" != '!'* ]] || { echo "EE ${answer#!}" >&2; exit 1; }
@@ -411,6 +437,13 @@ doctor() {
     output="$(wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null | sed -n 's/.*node\.description = "\(.*\)"$/\1/p' || true)"
     if [[ -n "$output" && "$output" != "Dummy Output" ]]; then ok "$output"
     else warn "no speakers or headphones -> sudo pacman -S --needed pipewire-audio pipewire-pulse sof-firmware, then restart"; fi
+    # Without rtkit, PipeWire allows all programs with sound, so Aether too, no real-time at all. If the
+    # kernel gives it to one for a moment, as it does when the laptop is very busy, it ends the program
+    if [[ ! -e /usr/lib/rtkit-daemon ]]; then
+        warn "no rtkit: sound can stutter, and Linux may end Aether when the laptop is very busy -> sudo pacman -S rtkit, then log in again"
+    elif grep -qsE '^Max realtime timeout +0 ' "/proc/$(shell_pid)/limits"; then
+        note "log out and in again, so that rtkit helps Aether, too"
+    fi
 
     echo ":: Permissions"
     local dir mode

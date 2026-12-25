@@ -13,6 +13,7 @@ depends=(
     'pipewire'
     'pipewire-audio'
     'wireplumber'
+    'rtkit'
     'networkmanager'
     'upower'
     'udisks2'

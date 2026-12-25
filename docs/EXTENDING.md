@@ -156,7 +156,7 @@ Settings → Extensions or with `aether plugin on <name>`:
 | `github` | notifications of GitHub, Codeberg and other servers with Forgejo or Gitea | the program `gh`, or a key |
 | `graphics` | which graphics card works, for laptops with two of them | `supergfxctl` or `envycontrol`, both from the AUR |
 | `home` | lights, scenes, heating and more of Home Assistant. Favorites become tiles, keys and corners | a key from Home Assistant |
-| `hyprpm` | plugins of Hyprland itself, such as title bars: adds them, and switches them on and off | `cmake`, `meson`, `cpio` and `gcc` to build them |
+| `hyprpm` | plugins of Hyprland itself, such as title bars: adds them, and switches them on and off | `hyprpm`, and `base-devel` to build them |
 | `mail` | how many mails are unread, and from whom. For every service with IMAP | `python`, and a keyring for the password |
 | `passwords` | copies or types passwords: `pw github` in the launcher | `pass` or `gopass`, `rbw` for Bitwarden, or `op` for 1Password |
 | `phonescreen` | the screen of an Android phone in a window, to use it with the mouse and the keyboard. And its camera as a webcam | `scrcpy`, for the webcam also `v4l2loopback-dkms` |

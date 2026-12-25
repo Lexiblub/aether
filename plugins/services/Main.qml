@@ -79,9 +79,6 @@ Scope {
     function run(verb: string, s: var): void {
         if (worker.running)
             return;
-        const what = ({ start: "starts", stop: "stops", restart: "restarts", enable: "starts with the laptop:", disable: "no longer starts with the laptop:" })[verb];
-        if (!s.user)
-            Auth.explain(`Aether ${what} ${shortName(s)}.`);
         working = s.id;
         worker.unit = s;
         worker.command = ["systemctl", ...(s.user ? ["--user"] : []), verb, "--", s.unit];
@@ -90,6 +87,7 @@ Scope {
     Process {
         id: worker
         property var unit
+        environment: ({ SYSTEMD_BUS_TIMEOUT: "10min" })     // it would only wait 25 seconds for your password
         stderr: StdioCollector {
             id: trouble
         }

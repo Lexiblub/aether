@@ -39,7 +39,7 @@ REF=""
 PACKAGES=(
     git curl jq rsync
     quickshell matugen
-    pipewire pipewire-audio wireplumber
+    pipewire pipewire-audio wireplumber rtkit
     networkmanager upower udisks2
     bluez bluez-utils
     brightnessctl iio-sensor-proxy hyprsunset
@@ -205,6 +205,8 @@ if [[ ${#missing[@]} -gt 0 ]]; then
     info "Installing from Arch's repositories (sudo pacman): ${missing[*]}"
     run sudo pacman -S --needed --noconfirm "${missing[@]}" ||
         die "pacman failed. If it did not find a package, update your system first: sudo pacman -Syu"
+    # The desktop portal asks rtkit what it allows only once, when it starts
+    [[ " ${missing[*]} " != *" rtkit "* ]] || run systemctl --user try-restart xdg-desktop-portal.service 2>/dev/null || true
 else
     ok "All packages are already installed."
 fi

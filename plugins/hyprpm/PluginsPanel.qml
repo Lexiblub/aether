@@ -24,7 +24,7 @@ Panel {
         StyledText {
             Layout.fillWidth: true
             wrapMode: Text.Wrap
-            text: win.main.missing ? "hyprpm is not there. It comes with Hyprland, and needs cmake, cpio, meson and gcc."
+            text: win.main.missing ? "The program hyprpm is missing. It does the work, and Arch has it as a package of its own."
                 : "They become a part of Hyprland, so a bad one can end your session. After each update of Hyprland they have to be built again."
             color: Theme.overSurfaceVariant
             font.pixelSize: Appearance.font.small

@@ -22,6 +22,7 @@ cmd:restic	restic fuse3	Backups	Encrypted copies of your files, on another disk 
 cmd:tailscale	tailscale	Tailscale	Reach your other devices from everywhere. Afterwards once: sudo tailscale up --operator=$USER	hub	tailscaled.service	tailscale
 cmd:syncthing	syncthing	Syncthing	Keeps folders the same on all your devices	sync_saved_locally		syncthing
 cmd:rg rga	ripgrep	Search inside files	Finds a text in your files	find_in_page		contents
+cmd:hyprpm	hyprpm base-devel	Plugins of Hyprland	Adds them to Hyprland itself, such as title bars	extension		hyprpm
 cmd:scrcpy	scrcpy	Phone in a window	Use an Android phone with the mouse and the keyboard	mobile_screen_share		phonescreen
 cmd:wayvnc	wayvnc	A tablet as a second screen	Or a phone, or another laptop	tablet_android		secondscreen
 cmd:yt-dlp	yt-dlp ffmpeg	Download videos	And their sound, from very many pages	download		download
