@@ -276,7 +276,7 @@ aether scheme <name|dynamic>    a theme, or colors from the wallpaper
 aether shot [region|window|screen|text|code|pin]
 aether record [toggle|part]     record the screen
 aether menu -p "Which one?"     let someone choose a line, for your scripts
-aether webapp add <name> <address>          a web page as an app
+aether webapp add <name> <url>  a web page as an app
 aether backup | restore <file>  save all settings, and take them back
 aether plugin add <git address> an extension by someone else
 aether login-screen install     a login screen that looks like this
