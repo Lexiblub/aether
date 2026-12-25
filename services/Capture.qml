@@ -62,9 +62,17 @@ Singleton {
         }
     }
 
+    /** Lets you choose a part of the screen, and gives the text on it to that function. */
+    property var forWhom: null
+    function readText(done): void {
+        begin("text");
+        forWhom = done;
+    }
+
     function cancel(): void {
         counting.stop();
         delay = 0;
+        forWhom = null;
         Visibilities.close("capture");
     }
 
@@ -224,6 +232,10 @@ Singleton {
     function found(kind: string, text: string): void {
         if (!text)
             return Indicator.say(kind === "text" ? "text_select_start" : "qr_code_scanner", kind === "text" ? "No text there" : "No code there");
+        const done = forWhom;
+        forWhom = null;
+        if (done && kind === "text")
+            return done(text);
         Apps.copy(text);
         const link = text.match(/^(https?:\/\/\S+)$/);
         const wifi = kind === "code" && Qr.wifiFrom(text) !== null;

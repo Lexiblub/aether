@@ -1,0 +1,6 @@
+{
+    "name": "Convert files",
+    "description": "More choices for a file that the launcher found: a picture as JPG or PDF, a smaller video, only its sound, a folder as ZIP. The original stays.",
+    "icon": "transform",
+    "main": "Main.qml"
+}

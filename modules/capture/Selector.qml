@@ -79,8 +79,10 @@ Variants {
                 return;
             }
             const kept = mode === "picture" ? Capture.nameFor(Config.capture.folder, "Screenshot", "png") : `${Capture.place}/${mode}-${Date.now()}.png`;
+            const whom = Capture.forWhom;
             cut(all, kept, mode === "text" ? 2 : 1, () => {
                 Capture.cancel();
+                Capture.forWhom = whom;
                 if (mode === "picture")
                     Capture.keep(kept);
                 else if (mode === "pin")

@@ -1,6 +1,6 @@
 {
     "name": "Translate",
-    "description": "Type \"tl\" and a text in the launcher. With a language: tl de good morning. Asks Google Translate.",
+    "description": "Text that you selected, that is on the screen, or that you type: \"tl good morning\" in the launcher, or \"tl de good morning\". Asks Google Translate.",
     "icon": "translate",
     "needs": "translate-shell",
     "main": "Main.qml",
