@@ -306,6 +306,10 @@ case "${1-}" in
     remove)
         shift
         for name in "$@"; do [[ " $all " != *" $name "* ]] || "$name" remove; done
+        # Your config is what it was, so the copy of it is not needed any more
+        find "$config" -maxdepth 3 -type f -name '*.before-aether' 2>/dev/null | while IFS= read -r copy; do
+            ! cmp -s -- "$copy" "${copy%.before-aether}" || rm -f -- "$copy"
+        done
         ;;
     *) echo "usage: app-colors.sh found | apply <app...> | remove <app...>" >&2; exit 1 ;;
 esac

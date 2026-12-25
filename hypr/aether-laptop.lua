@@ -101,10 +101,11 @@ hl.on("config.reloaded", function()
     if lid_closed() then lid(true) end
 end)
 
--- Also after a reload: maybe you switched it on just now
+-- Also after a reload: maybe you switched it on just now. Without screens, Hyprland still starts
+-- or only checks the config, and that crashes with a timer
 local function settle() hl.timer(require("aether-tools").settle_workspaces, { timeout = 400, type = "oneshot" }) end
 hl.on("monitor.added", settle)
-settle()
+if #hl.get_monitors() > 0 then settle() end
 
 -- The other screen was unplugged while the lid is closed
 hl.on("monitor.removed", function()

@@ -31,6 +31,7 @@ case "${1:-}" in
             rm -f "$CONF"
         fi
         rm -f "$new"
+        ! cmp -s "$CONF" "$CONF.before-aether" || rm -f "$CONF.before-aether"
         # It only reads that when it starts
         systemctl --user try-restart xdg-desktop-portal-hyprland.service 2>/dev/null || true
         exit ;;
