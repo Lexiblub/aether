@@ -166,6 +166,9 @@ Scope {
     // ----- "timer 10m tea", "todo buy milk", "event tomorrow 15:00 dentist" -----
 
     function writeDown(text: string): list<var> {
+        const off = text.match(/^(?:shut ?down|power ?off|turn off)\s+(\S.*)$/i), then = off ? When.parse(off[1]) : null;
+        if (then?.exact && !then.days.length)
+            return [{ name: "Shut down", desc: then.length ? `In ${When.duration(then.length)}` : When.describe(then.at), symbol: "power_settings_new", big: true, run: () => Session.powerOffIn(Math.max(1, Math.round((then.at - Date.now()) / 60000))) }];
         const words = text.match(/^(timer|alarm|wake me|remind(?: me)?|event|todo|to do|note)\s+(\S.*)$/i);
         if (!words)
             return [];

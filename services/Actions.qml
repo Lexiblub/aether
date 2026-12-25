@@ -135,7 +135,7 @@ Singleton {
         { id: "logout", group: "Session", name: "Log out", symbol: "logout", words: "sign out exit", run: () => Visibilities.open("session", "logout") },
         { id: "reboot", group: "Session", name: "Restart", symbol: "restart_alt", words: "reboot", run: () => Visibilities.open("session", "reboot") },
         { id: "restartShell", group: "Session", name: "Restart Aether", desc: "Only the shell. Your windows stay open", symbol: "refresh", words: "reload shell", run: () => Quickshell.execDetached([`${Paths.data}/bin/aether`, "restart"]) },
-        { id: "shutdown", group: "Session", name: "Shut down", desc: "Or later: aether do shutdown 30", symbol: "power_settings_new", words: "power off poweroff turn off", run: arg => parseInt(arg) > 0 ? Session.powerOffIn(parseInt(arg)) : Visibilities.open("session", "shutdown") },
+        { id: "shutdown", group: "Session", name: "Shut down", desc: "Or type: shutdown in 30 min", symbol: "power_settings_new", words: "power off poweroff turn off", run: arg => parseInt(arg) > 0 ? Session.powerOffIn(parseInt(arg)) : Visibilities.open("session", "shutdown") },
 
         // ----- capture -----
         { id: "capture", group: "Capture", name: "Capture tools", desc: "Picture, text, QR code, color, pin or video of a part of the screen", symbol: "screenshot_frame", hidden: true, run: arg => Capture.begin(arg) },
