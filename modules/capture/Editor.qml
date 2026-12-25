@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 /** Draw on a picture, cut it, hide something in it. The original file stays as it is. */
@@ -124,7 +125,7 @@ FloatingWindow {
 
                         Image {
                             id: still
-                            source: win.file ? `file://${win.file}` : ""
+                            source: Paths.url(win.file)
                             width: sourceSize.width
                             height: sourceSize.height
                             cache: false

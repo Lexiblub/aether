@@ -56,9 +56,6 @@ FloatingWindow {
         search.forceActiveFocus();
     })
 
-    function url(path: string): string {
-        return `file://${path.split("/").map(encodeURIComponent).join("/")}`;
-    }
     function plain(location): string {
         return decodeURIComponent(`${location}`.replace(/^file:\/\//, ""));
     }
@@ -79,7 +76,7 @@ FloatingWindow {
 
     FolderListModel {
         id: model
-        folder: win.url(win.place || "/")
+        folder: Paths.url(win.place || "/")
         showDirsFirst: true
         showHidden: win.showHidden
         showFiles: !win.folderOnly
@@ -356,7 +353,7 @@ FloatingWindow {
                                 Image {
                                     id: thumb
                                     anchors.fill: parent
-                                    source: cell.picture ? win.url(cell.file.path) : ""
+                                    source: cell.picture ? Paths.url(cell.file.path) : ""
                                     sourceSize: Qt.size(260, 180)
                                     fillMode: Image.PreserveAspectFit
                                     asynchronous: true

@@ -74,7 +74,7 @@ StyledRect {
                 cache: false
                 autoTransform: true
                 sourceSize: Qt.size(720, 720)
-                source: root.kind === "picture" ? `file://${root.picture.split("/").map(encodeURIComponent).join("/")}` : ""
+                source: root.kind === "picture" ? Paths.url(root.picture) : ""
             }
         }
 

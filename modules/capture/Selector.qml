@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 /** Lies over the screens with a still picture of them, to choose a part. */
@@ -135,7 +136,7 @@ Variants {
         Image {
             id: still
             anchors.fill: parent
-            source: win.picture ? `file://${win.picture}` : ""
+            source: Paths.url(win.picture)
             smooth: win.density % 1 !== 0
         }
 

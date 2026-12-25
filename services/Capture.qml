@@ -236,7 +236,7 @@ Singleton {
 
     function showInFolder(file: string): void {
         // File managers that know how select the file as well
-        Quickshell.execDetached(["sh", "-c", 'gdbus call --session --dest org.freedesktop.FileManager1 --object-path /org/freedesktop/FileManager1 --method org.freedesktop.FileManager1.ShowItems "[\'file://$1\']" "" >/dev/null 2>&1 || xdg-open "$(dirname "$1")"', "sh", file]);
+        Quickshell.execDetached(["sh", "-c", 'gdbus call --session --dest org.freedesktop.FileManager1 --object-path /org/freedesktop/FileManager1 --method org.freedesktop.FileManager1.ShowItems "[\'$2\']" "" >/dev/null 2>&1 || xdg-open "$(dirname "$1")"', "sh", file, Paths.url(file)]);
     }
 
     /** The whole screen at once, without asking which part. */

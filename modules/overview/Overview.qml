@@ -1,10 +1,12 @@
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 /**
@@ -25,10 +27,10 @@ PanelWindow {
         const list = [];
         for (let i = 1; i <= last + (used.includes(last) ? 1 : 0); i++)
             if (!Config.windows.ownWorkspaces || i % 10 > 0 && i % 10 <= Config.bar.workspaceCount && i < Windows.monitors.length * 10 || used.includes(i) || used.includes(i - 1))
-                list.push({ id: i, name: `${Windows.numberOf(i)}`, target: `${i}`, screen: Config.windows.ownWorkspaces ? Math.floor((i - 1) / 10) + 1 : 0 });
+                list.push({ id: i, name: `${Windows.numberOf(i)}`, target: `${i}`, used: used.includes(i), screen: Config.windows.ownWorkspaces ? Math.floor((i - 1) / 10) + 1 : 0 });
         const named = new Set(Windows.clients.filter(c => c.workspaceId < 0 && !c.workspace.startsWith("special:")).map(c => c.workspace));
         for (const name of named)
-            list.push({ id: 0, name, target: `name:${name}` });
+            list.push({ id: 0, name, target: `name:${name}`, used: true });
         return list;
     }
     readonly property var aside: Windows.clients.filter(c => c.workspace.startsWith("special:"))
@@ -49,6 +51,11 @@ PanelWindow {
 
     function placeOf(client): int {
         return places.findIndex(p => p.id ? p.id === client.workspaceId : p.name === client.workspace);
+    }
+
+    function isHere(place): bool {
+        const now = Hyprland.focusedWorkspace;
+        return place.id ? now?.id === place.id : now?.name === place.name;
     }
 
     function cellX(i: int): real {
@@ -154,14 +161,17 @@ PanelWindow {
         anchors.bottomMargin: shelf.visible ? shelf.height + Appearance.padding.larger * 2 : anchors.margins
 
         Repeater {
-            model: win.places
+            model: ScriptModel {
+                values: win.places
+                objectProp: "target"        // keeps the boxes when only a window changes
+            }
 
             StyledRect {
                 id: cell
 
                 required property var modelData
                 required property int index
-                readonly property bool here: modelData.id ? Hyprland.focusedWorkspace?.id === modelData.id : Hyprland.focusedWorkspace?.name === modelData.name
+                readonly property bool here: win.isHere(modelData)
 
                 x: win.cellX(index)
                 y: win.cellY(index)
@@ -171,12 +181,41 @@ PanelWindow {
                 border.width: index === win.chosen ? 2 : 1
                 border.color: index === win.chosen ? Theme.primary : Theme.outlineVariant
 
+                // The wallpaper, faded so that windows and numbers stand out
+                ClippingRectangle {
+                    id: back
+                    readonly property string screenName: Hyprland.workspaces.values.find(w => w.id === cell.modelData.id)?.monitor?.name ?? win.screen?.name ?? ""
+                    readonly property string file: WallpaperSvc.pictureFor(screenName)
+
+                    anchors.fill: parent
+                    anchors.margins: cell.border.width
+                    radius: cell.radius - cell.border.width
+                    color: "transparent"
+                    opacity: drop.containsDrag ? 0.25 : 0.6
+
+                    Loader {
+                        anchors.fill: parent
+                        active: !back.file
+                        sourceComponent: DrawnWallpaper {
+                            kind: WallpaperSvc.drawingFor(back.screenName)
+                        }
+                    }
+                    Image {
+                        anchors.fill: parent
+                        source: Paths.url(back.file)
+                        sourceSize: Qt.size(640, 400)
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+                }
+
                 StyledText {
                     anchors.centerIn: parent
+                    visible: !cell.modelData.used
                     text: cell.modelData.name
                     font.pixelSize: Math.max(16, cell.height * 0.3)
                     font.weight: 700
-                    color: Theme.alpha(cell.here ? Theme.primary : Theme.overSurfaceVariant, 0.35)
+                    color: Theme.alpha(cell.here ? Theme.primary : Theme.overSurface, 0.6)
                 }
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -202,6 +241,39 @@ PanelWindow {
 
                 StateLayer {
                     onClicked: win.go(cell.modelData)
+                }
+            }
+        }
+
+        // The number above the windows. Empty workspaces have it in the middle
+        Repeater {
+            model: ScriptModel {
+                values: win.places.filter(p => p.used)
+                objectProp: "target"
+            }
+
+            StyledRect {
+                id: tag
+
+                required property var modelData
+                readonly property int place: win.places.findIndex(p => p.target === modelData.target)
+                readonly property bool here: win.isHere(modelData)
+
+                x: win.cellX(place) + 7
+                y: win.cellY(place) + 7
+                z: 5
+                width: Math.max(height, number.implicitWidth + 16)
+                height: 24
+                radius: 12
+                color: here ? Theme.primary : Theme.alpha(Theme.surface, 0.85)
+
+                StyledText {
+                    id: number
+                    anchors.centerIn: parent
+                    text: tag.modelData.name
+                    font.pixelSize: Appearance.font.small
+                    font.weight: 700
+                    color: tag.here ? Theme.overPrimary : Theme.overSurface
                 }
             }
         }

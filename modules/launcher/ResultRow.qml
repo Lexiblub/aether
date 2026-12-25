@@ -148,7 +148,7 @@ StyledRect {
                 cache: false
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.height: 80
-                source: row.result.picture ? `file://${row.result.picture}` : frame.fetched
+                source: row.result.picture ? Paths.url(row.result.picture) : frame.fetched
             }
         }
     }

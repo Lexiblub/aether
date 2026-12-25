@@ -2,6 +2,7 @@ import Quickshell
 import QtQuick
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 /**
@@ -45,7 +46,7 @@ Variants {
         Image {
             id: still
             anchors.fill: parent
-            source: `file://${win.modelData.file}`
+            source: Paths.url(win.modelData.file)
             cache: false
             smooth: width !== sourceSize.width
         }

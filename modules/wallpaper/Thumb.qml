@@ -1,6 +1,7 @@
 import Quickshell.Widgets
 import QtQuick
 import qs.config
+import qs.utils
 import qs.widgets
 
 /** A small version of a picture, or of a wallpaper that Aether draws. */
@@ -8,7 +9,7 @@ Item {
     id: thumb
     property string file: ""
     property string drawing: ""
-    property string url: file ? `file://${file.split("/").map(encodeURIComponent).join("/")}` : ""
+    property string url: Paths.url(file)
     property string caption: ""
     property bool chosen: false
     property bool marked: false

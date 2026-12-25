@@ -30,7 +30,7 @@ Rectangle {
         id: wall
         readonly property string file: WallpaperSvc.pictureFor(root.screenName)
         anchors.fill: parent
-        source: file ? `file://${file.split("/").map(encodeURIComponent).join("/")}` : ""
+        source: Paths.url(file)
         sourceSize: root.width > 0 ? Qt.size(root.width, root.height) : undefined
         fillMode: Image.PreserveAspectCrop
         visible: !Config.lock.blurWallpaper

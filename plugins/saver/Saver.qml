@@ -3,6 +3,7 @@ import Quickshell.Wayland
 import QtQuick
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 /** Covers every screen until somebody touches something. */
@@ -53,7 +54,7 @@ Variants {
             property string path: ""
             anchors.fill: parent
             visible: win.pictures
-            source: path ? `file://${path.split("/").map(encodeURIComponent).join("/")}` : ""
+            source: Paths.url(path)
             sourceSize: Qt.size(win.width, win.height)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true

@@ -25,4 +25,9 @@ Singleton {
     function shortenHome(path: string): string {
         return path.startsWith(home) ? "~" + path.slice(home.length) : path;
     }
+
+    /** The address of a file, whatever characters are in its name. Nothing if there is none. */
+    function url(path: string): string {
+        return path ? `file://${path.split("/").map(encodeURIComponent).join("/").replace(/'/g, "%27")}` : "";
+    }
 }

@@ -62,7 +62,7 @@ Singleton {
     function app(name): string {
         name = name?.replace("image://icon/", "");
         if (!name) return "";
-        if (name.startsWith("/")) return `file://${name}`;
+        if (name.startsWith("/")) return Paths.url(name);
         return /^(file|image):/.test(name) ? name : Quickshell.iconPath(name, true);
     }
 }

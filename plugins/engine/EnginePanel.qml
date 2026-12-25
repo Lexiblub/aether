@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.utils
 import qs.widgets
 
 Panel {
@@ -67,7 +68,7 @@ Panel {
                     Image {
                         anchors.fill: parent
                         anchors.margins: one.on ? 4 : 0
-                        source: one.w.preview ? `file://${one.w.preview.split("/").map(encodeURIComponent).join("/")}` : ""
+                        source: Paths.url(one.w.preview ?? "")
                         sourceSize: Qt.size(256, 256)
                         asynchronous: true
                         cache: false

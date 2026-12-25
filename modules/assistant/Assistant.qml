@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 PanelWindow {
@@ -403,7 +404,7 @@ PanelWindow {
                             fillMode: Image.PreserveAspectFit
                             horizontalAlignment: Image.AlignLeft
                             cache: false
-                            source: Ai.picture ? `file://${Ai.picture}` : ""
+                            source: Paths.url(Ai.picture)
                         }
                         IconButton {
                             Layout.alignment: Qt.AlignTop

@@ -93,7 +93,8 @@ start() {
     case "$(tell --action=default=Open --action=open=Open --action=folder=Folder --action=copy=Copy --action=delete=Delete -- "Recording saved" "$(basename "$file"), $(du -h "$file" | cut -f1)")" in
         open | default) xdg-open "$file" ;;
         folder) xdg-open "$folder" ;;
-        copy) printf 'file://%s\r\n' "$file" | wl-copy --type text/uri-list ;;     # paste it in a file manager or a chat
+        # To paste it in a file manager or a chat
+        copy) printf 'file://%s\r\n' "$(jq -rn --arg file "$file" '$file | split("/") | map(@uri) | join("/")')" | wl-copy --type text/uri-list ;;
         delete) gio trash -- "$file" 2>/dev/null || rm -f -- "$file" ;;
     esac
 }

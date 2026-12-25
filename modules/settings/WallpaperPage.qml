@@ -47,7 +47,7 @@ ColumnLayout {
                             id: small
                             readonly property string file: WallpaperSvc.pictureFor(view.name)
                             anchors.fill: parent
-                            source: file ? `file://${file.split("/").map(encodeURIComponent).join("/")}` : ""
+                            source: Paths.url(file)
                             sourceSize.width: 460
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true

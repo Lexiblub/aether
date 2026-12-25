@@ -12,6 +12,9 @@ hl.config({
         -- If the shell crashes while the screen is locked, let its replacement
         -- take over the lock. The session stays locked in between.
         allow_session_lock_restore = true,
+        -- Hyprland tells you after this many milliseconds that the lock screen died. A busy
+        -- laptop can need longer than its usual second, right after waking up for example.
+        lockdead_screen_delay = 5000,
 
         -- Aether turns the screen off when you are away. Any key or the
         -- touchpad brings it back, even if the shell is not running.

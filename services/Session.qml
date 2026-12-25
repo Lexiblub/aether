@@ -19,7 +19,7 @@ Singleton {
     // Your picture, "" = you have none. The number at the end makes the shell load it again when it is another one
     property int faceVersion: 0
     property bool hasFace: false
-    readonly property string face: hasFace ? `file://${Paths.home.split("/").map(encodeURIComponent).join("/")}/.face?${faceVersion}` : ""
+    readonly property string face: hasFace ? `${Paths.url(Paths.home)}/.face?${faceVersion}` : ""
 
     function lookForFace(): void {
         faceLooker.running = true;

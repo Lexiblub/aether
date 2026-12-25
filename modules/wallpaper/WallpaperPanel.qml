@@ -16,7 +16,7 @@ Panel {
     implicitWidth: Math.min(1000, (screen?.width ?? 1200) * 0.92)
     implicitHeight: Math.min(680, room * 0.88)
 
-    property string tab: Visibilities.arg || "pictures"     // pictures | themes | web
+    property string tab: ({ themes: "themes", colors: "themes", web: "web" })[Visibilities.arg] ?? "pictures"
     property string target: ""                              // a screen, "" = all of them
     property string part: ""                                // a folder in the folder
     property int page: 1

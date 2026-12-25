@@ -21,7 +21,7 @@ Item {
         Image {
             id: picture
             anchors.fill: parent
-            source: root.entry.path ? `file://${Paths.expandHome(root.entry.path).split("/").map(encodeURIComponent).join("/")}` : ""
+            source: Paths.url(Paths.expandHome(root.entry.path ?? ""))
             sourceSize.width: 280 * Math.max(1, root.entry.size ?? 1) * 2
             asynchronous: true
             fillMode: Image.PreserveAspectFit

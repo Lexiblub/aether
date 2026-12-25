@@ -407,7 +407,7 @@ Scope {
                     { name: "Open a terminal there", symbol: "terminal", run: () => Apps.terminalIn(isFolder ? path : folder) },
                     { name: "Copy its path", symbol: "content_copy", run: () => Apps.copy(path) },
                     ...(isFolder ? [] : [{ name: "Check it", desc: "Copies its SHA-256 checksum. If you copied one from a web page, tells if it fits", symbol: "fact_check", run: () => tools.checksum(path) }]),
-                    { name: "Copy the file", desc: "To paste it in a file manager or a chat", symbol: "file_copy", run: () => Quickshell.execDetached(["sh", "-c", 'printf "file://%s" "$1" | wl-copy --type text/uri-list', "sh", encodeURI(path)]) }
+                    { name: "Copy the file", desc: "To paste it in a file manager or a chat", symbol: "file_copy", run: () => Quickshell.execDetached(["sh", "-c", 'printf %s "$1" | wl-copy --type text/uri-list', "sh", Paths.url(path)]) }
                 ]
             };
         });

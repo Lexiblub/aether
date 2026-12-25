@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.services
+import qs.utils
 
 /** Asks systemd while the panel is open. Nothing runs in between. */
 Scope {
@@ -81,19 +82,22 @@ Scope {
             return;
         working = s.id;
         worker.unit = s;
-        worker.command = ["systemctl", ...(s.user ? ["--user"] : []), verb, "--", s.unit];
+        const lasting = ["enable", "disable"].includes(verb), what = ["systemctl", ...(s.user ? ["--user"] : []), verb, "--", s.unit];
+        worker.command = s.user ? what : [`${Paths.scripts}/as-admin.sh`, `org.freedesktop.systemd1.manage-unit${lasting ? "-files" : "s"}`, ...what];
+        if (!s.user)
+            Auth.explain(({ start: "Aether starts the service %.", stop: "Aether stops the service %.", restart: "Aether starts the service % again.",
+                enable: "Aether lets the service % start with the laptop.", disable: "Aether no longer lets the service % start with the laptop." })[verb].replace("%", () => shortName(s)));
         worker.running = true;
     }
     Process {
         id: worker
         property var unit
-        environment: ({ SYSTEMD_BUS_TIMEOUT: "10min" })     // it would only wait 25 seconds for your password
         stderr: StdioCollector {
             id: trouble
         }
         onExited: code => {
             root.working = "";
-            if (code !== 0 && !/Access denied|not authorized|authentication/i.test(trouble.text))
+            if (code !== 0 && code !== 126 && code !== 127)     // these two: you said no
                 Quickshell.execDetached(["notify-send", "--app-name=Services", "--icon=dialog-error", "--", `${root.shortName(unit)} did not do that`, trouble.text.trim().split("\n")[0].slice(0, 300)]);
             root.look();
         }

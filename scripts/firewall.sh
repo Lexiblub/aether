@@ -5,7 +5,6 @@
 #   firewall.sh on|off      from now on, also after a restart. "on" lets those in, too
 #   firewall.sh let-in      only that, for a firewall that is on already
 # All but the first ask for the password.
-export SYSTEMD_BUS_TIMEOUT=180      # time enough to type a password
 set -euo pipefail
 
 # Only what you start yourself listens there: KDE Connect for the phone (1714 to 1764), files that
@@ -52,7 +51,7 @@ elif command -v firewall-cmd >/dev/null; then
     case "${1:-}" in
         status) if systemctl --quiet is-active firewalld.service; then echo "firewalld on $(is_open firewalld)"; else echo "firewalld off"; fi ;;
         on) pkexec sh -ec "systemctl enable --now firewalld.service; $let_in_firewalld" && remember firewalld ;;
-        off) systemctl disable --now firewalld.service ;;
+        off) pkexec systemctl disable --now firewalld.service ;;
         let-in) pkexec sh -ec "$let_in_firewalld" && remember firewalld ;;
     esac
 elif [[ ${1:-} == status ]] && systemctl --quiet is-active nftables.service iptables.service; then

@@ -121,7 +121,7 @@ Singleton {
                     } catch (e) {
                         wrong[id] = "There is a mistake in its plugin.json";
                     }
-                    const file = name => /^[\w\/-]+\.qml$/.test(said[name] ?? "") ? `file://${folder}/${said[name]}` : "";
+                    const file = name => /^[\w\/-]+\.qml$/.test(said[name] ?? "") ? Paths.url(`${folder}/${said[name]}`) : "";
                     found[id] = { id, folder, own: folder.startsWith(Paths.config), name: `${said.name || id}`, description: `${said.description ?? ""}`, icon: `${said.icon || "extension"}`,
                         author: `${said.author ?? ""}`, version: `${said.version ?? ""}`, needs: `${said.needs ?? ""}`, card: said.card !== false, shadow: said.shadow !== false,
                         bar: file("bar"), widget: file("widget"), main: file("main"), settings: file("settings") };

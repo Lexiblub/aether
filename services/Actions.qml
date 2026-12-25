@@ -21,7 +21,8 @@ Singleton {
     id: root
 
     function find(id: string): var {
-        return all.find(a => a.id === id) ?? own().find(a => a.id === id) ?? null;
+        const small = id.toLowerCase(), is = a => a.id.toLowerCase() === small;     // "controlCenter" is fine, too
+        return all.find(is) ?? own().find(is) ?? null;
     }
 
     /** Those of extensions, and what you made yourself. */

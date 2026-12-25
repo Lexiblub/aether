@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 ColumnLayout {
@@ -37,16 +38,15 @@ ColumnLayout {
     }
     Process {
         id: setter              // asks for the password, if that is necessary
-        // Without this, it gives up after 25 seconds, even if you are still typing
-        environment: ({ SYSTEMD_BUS_TIMEOUT: "180" })
         onExited: code => {
             looker.running = true;
             Daytime.find();         // the sun sets at another time there
             if (code !== 0)
                 Indicator.say("error", "Nothing was changed");
         }
-        function run(...words): void {
-            command = words;
+        function run(action: string, why: string, ...words): void {
+            Auth.explain(why);
+            command = [`${Paths.scripts}/as-admin.sh`, `org.freedesktop.${action}`, ...words];
             running = true;
         }
     }
@@ -83,7 +83,7 @@ ColumnLayout {
                     required property string modelData
                     text: modelData.replace(/_/g, " ")
                     onClicked: {
-                        setter.run("timedatectl", "set-timezone", modelData);
+                        setter.run("timedate1.set-timezone", "Aether changes the time zone.", "timedatectl", "set-timezone", modelData);
                         zone.clear();
                     }
                 }
@@ -94,7 +94,7 @@ ColumnLayout {
             label: "Set the clock from the internet"
             desc: page.clock.NTP === "yes" && page.clock.NTPSynchronized === "no" ? "It did not get an answer yet" : ""
             checked: page.clock.NTP === "yes"
-            onToggled: v => setter.run("timedatectl", "set-ntp", v ? "true" : "false")
+            onToggled: v => setter.run("timedate1.set-ntp", v ? "Aether lets the laptop get the time from the internet." : "Aether no longer lets the laptop get the time from the internet.", "timedatectl", "set-ntp", v ? "true" : "false")
         }
         OptionToggle {
             label: "24 hours"
@@ -107,7 +107,7 @@ ColumnLayout {
             entries: locales.list.map(l => ({ name: locales.nameOf(l), value: l }))
             current: page.language
             shown: page.language ? locales.nameOf(page.language) : "Not set"
-            onSelected: v => setter.run("localectl", "set-locale", `LANG=${v}`)
+            onSelected: v => setter.run("locale1.set-locale", "Aether changes the language.", "localectl", "set-locale", `LANG=${v}`)
 
             Process {
                 id: locales

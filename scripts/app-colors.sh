@@ -202,7 +202,7 @@ to_all_terminals() {
     text="$(cat)"
     for tty in /dev/pts/[0-9]*; do
         # Not to one that stands still (Ctrl+S), it would keep us waiting
-        [[ ! -O $tty ]] || printf '%s' "$text" | timeout 1 dd of="$tty" oflag=nonblock,nocreat conv=notrunc status=none 2>/dev/null
+        [[ ! -O $tty ]] || printf '%s' "$text" | timeout 1 dd of="$tty" oflag=nonblock,nocreat conv=notrunc status=none 2>/dev/null || true
     done
 }
 

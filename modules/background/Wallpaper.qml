@@ -2,6 +2,7 @@ import Quickshell.Widgets
 import QtQuick
 import qs.config
 import qs.services
+import qs.utils
 
 /** A picture that changes nicely. The second copy of it only exists while it changes. */
 Item {
@@ -28,7 +29,7 @@ Item {
         property string file: ""
         width: root.width
         height: root.height
-        source: file ? `file://${file.split("/").map(encodeURIComponent).join("/")}` : ""
+        source: Paths.url(file)
         fillMode: root.fill
         asynchronous: true
         // A picture for a cinema does not have to be in memory in its full size

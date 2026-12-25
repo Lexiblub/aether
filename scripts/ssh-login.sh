@@ -4,7 +4,6 @@
 #   ssh-login.sh on|off          from now on, also after a restart. A firewall that is on lets it in
 #   ssh-login.sh key|password    only with a key, or also with the password of the account
 # All but the first ask for the password.
-export SYSTEMD_BUS_TIMEOUT=180      # time enough to type a password
 set -euo pipefail
 
 rule=/etc/ssh/sshd_config.d/10-aether.conf

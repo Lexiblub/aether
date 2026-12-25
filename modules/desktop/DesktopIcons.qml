@@ -25,7 +25,7 @@ Scope {
 
     FolderListModel {
         id: files
-        folder: root.folder ? `file://${root.folder}` : ""
+        folder: Paths.url(root.folder)
         showDirsFirst: true
         nameFilters: ["*"]
         sortField: FolderListModel.Name
@@ -74,7 +74,7 @@ Scope {
 
                         Drag.active: pointer.drag.active
                         Drag.dragType: Drag.Automatic
-                        Drag.mimeData: ({ "text/uri-list": `file://${filePath.split("/").map(encodeURIComponent).join("/")}` })
+                        Drag.mimeData: ({ "text/uri-list": Paths.url(filePath) })
                         Drag.supportedActions: Qt.CopyAction
 
                         ColumnLayout {
