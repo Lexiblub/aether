@@ -67,6 +67,11 @@ if [[ ${#colored[@]} -gt 0 && -x "$DATA_DIR/scripts/app-colors.sh" ]]; then
     echo ":: Other programs have their own colors again: ${colored[*]}"
 fi
 
+# When an app wants to see the screen, the window that comes with the portal asks again
+if grep -qs 'share-picker\.sh$' "$CONFIG_HOME/hypr/xdph.conf"; then
+    "$DATA_DIR/scripts/share-picker.sh" off >/dev/null 2>&1 || echo "!! Remove the line with share-picker.sh from $CONFIG_HOME/hypr/xdph.conf yourself."
+fi
+
 echo ":: Removing files..."
 rm -f "$HOME/.local/bin/aether"
 for link in "${XDG_DATA_HOME:-$HOME/.local/share}"/{bash-completion/completions/aether,fish/vendor_completions.d/aether.fish}; do
