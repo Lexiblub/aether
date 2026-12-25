@@ -233,6 +233,7 @@ Singleton {
         // Only what is safe to look at anywhere (purity 100), and large enough for a laptop
         search.command = ["curl", "-sfL", "--max-time", "15", "--max-filesize", "4000000",
             `https://wallhaven.cc/api/v1/search?q=${encodeURIComponent(words)}&categories=111&purity=100&atleast=1920x1080&sorting=${words ? "relevance" : "toplist"}&page=${page}`];
+        search.running = false;
         search.running = true;
     }
 
@@ -243,6 +244,7 @@ Singleton {
         search.source = "bing";
         search.more = false;
         search.command = ["curl", "-sfL", "--max-time", "15", "--max-filesize", "4000000", "https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=en-US"];
+        search.running = false;
         search.running = true;
     }
 
@@ -271,11 +273,12 @@ Singleton {
     }
 
     /** Saves it in your folder of pictures, and shows it. */
-    function download(picture): void {
+    function download(picture, daily = false): void {
         if (loader.running)
             return;
         fetching = picture.name;
         const folder = `${root.folder}/Aether`;
+        loader.daily = daily === true;
         loader.file = `${folder}/${picture.name}`;
         loader.command = ["sh", "-c", 'mkdir -p "$2" && { [ -s "$3" ] || { curl -sfL --max-time 90 --max-filesize 80000000 -o "$3.part" "$1" && mv "$3.part" "$3"; }; }', "sh", picture.full, folder, loader.file];
         loader.running = true;
@@ -284,12 +287,16 @@ Singleton {
     Process {
         id: loader
         property string file
+        property bool daily
         onExited: code => {
             root.fetching = "";
-            if (code === 0)
+            if (code === 0) {
+                if (daily)
+                    root.gotDaily = root.today;
                 root.set(file, "");
-            else
+            } else {
                 root.status = "Could not load that picture";
+            }
         }
     }
 
@@ -309,12 +316,13 @@ Singleton {
         id: dailySoon
         interval: 20000         // the network may not be there yet
         onTriggered: {
+            interval = 600000;
+            if (root.today === "" || root.today === root.gotDaily)
+                return;
+            start();            // look again later, in case it does not work now
             search.then = () => {
-                if (!root.found.length)
-                    return;
-                root.gotDaily = root.today;
-                root.remember();
-                root.download(root.found[0]);
+                if (root.found.length)
+                    root.download(root.found[0], true);
             };
             root.searchBing();
         }
