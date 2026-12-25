@@ -89,7 +89,7 @@ StyledRect {
             color: Theme.surfaceContainerHigh
 
             readonly property var question: BluetoothSvc.question ?? ({ kind: "", code: "" })
-            readonly property string who: BluetoothSvc.pairing?.name || "The other device"
+            readonly property string who: (BluetoothSvc.pairing ?? BluetoothSvc.devices.find(d => d.connected && !d.paired))?.name || "the other device"
             onQuestionChanged: {
                 code.clear();
                 if (question.kind === "enter")
@@ -107,7 +107,7 @@ StyledRect {
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     text: ({ confirm: `Does ${box.who} show this number, too?`, show: `Type this on ${box.who}, then press Enter there:`,
-                        enter: `Which code does ${box.who} show? For older devices it is often 0000 or 1234.`, allow: `${box.who} wants to connect. Allow it?` })[box.question.kind] ?? ""
+                        enter: `Which code does ${box.who} show? For older devices it is often 0000 or 1234.`, allow: `Allow ${box.who} to connect?` })[box.question.kind] ?? ""
                 }
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
