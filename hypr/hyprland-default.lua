@@ -71,26 +71,25 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "ease" }
 ------------------------------------------------------------------ keys --------
 -- None of these clash with Aether's keys.
 
-hl.bind("SUPER + Q", hl.dsp.exec_cmd(terminal))
-hl.bind("SUPER + W", hl.dsp.window.close())
-hl.bind("SUPER + F", hl.dsp.window.fullscreen())
-hl.bind("SUPER + T", hl.dsp.window.float({ action = "toggle" }))
-hl.bind("SUPER + P", hl.dsp.window.pseudo())
-hl.bind("SUPER + J", hl.dsp.layout("togglesplit"))
-hl.bind("SUPER + SHIFT + M", hl.dsp.exit())
+hl.bind("SUPER + Q", hl.dsp.exec_cmd(terminal), { description = "Terminal" })
+hl.bind("SUPER + W", hl.dsp.window.close(), { description = "Close the window" })
+hl.bind("SUPER + F", hl.dsp.window.fullscreen(), { description = "Full screen" })
+hl.bind("SUPER + T", hl.dsp.window.float({ action = "toggle" }), { description = "Let the window float, or put it back" })
+hl.bind("SUPER + J", hl.dsp.layout("togglesplit"), { description = "Side by side, or on top of each other" })
+hl.bind("SUPER + SHIFT + M", hl.dsp.exit(), { description = "Log out" })
 
 -- Move the focus with the arrow keys
 for _, direction in ipairs({ "left", "right", "up", "down" }) do
-    hl.bind("SUPER + " .. direction, hl.dsp.focus({ direction = direction }))
+    hl.bind("SUPER + " .. direction, hl.dsp.focus({ direction = direction }), { description = "Go to the window next to this one" })
 end
 
 -- Super + 1..0 goes to a workspace, with Shift it takes the window along
 for i = 1, 10 do
     local key = i % 10
-    hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }))
-    hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+    hl.bind("SUPER + " .. key, hl.dsp.focus({ workspace = i }), { description = "Go to this workspace" })
+    hl.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), { description = "Take the window to this workspace" })
 end
 
 -- Drag windows with Super + left button, resize them with Super + right button
-hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Move the window" })
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Resize the window" })

@@ -289,6 +289,7 @@ copy_if_absent() { # src dst
         run install -m 600 "$1" "$2"
     fi
 }
+[[ -e "$CONF_DIR/config.json" ]] || run touch "$STATE_DIR/first-start"      # the shell says welcome
 copy_if_absent "$DATA_DIR/config/default-config.json" "$CONF_DIR/config.json"
 copy_if_absent "$DATA_DIR/themes/catppuccin-mocha.json" "$STATE_DIR/scheme.json"
 run mkdir -p "$HOME/Pictures/Screenshots" "$HOME/Videos/Recordings"

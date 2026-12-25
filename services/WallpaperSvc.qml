@@ -12,6 +12,9 @@ Singleton {
     readonly property list<string> pictures: ["jpg", "jpeg", "png", "webp", "avif", "jxl", "bmp"]
     readonly property list<string> videos: ["mp4", "mkv", "webm", "mov", "gif"]
 
+    // What the shell can draw itself, with widgets/DrawnWallpaper.qml. As a path: "aether:hills"
+    readonly property var drawings: [{ id: "hills", name: "Hills" }, { id: "waves", name: "Waves" }, { id: "circles", name: "Circles" }, { id: "glow", name: "Glow" }, { id: "plain", name: "Only a color" }]
+
     property string chosen: ""              // what you picked
     property var own: memory.value.own ?? ({})      // { "<screen>": path } for screens with their own
     readonly property bool night: Config.wallpaper.night !== "" && Daytime.night(Config.appearance.dayNight === "times" ? "times" : "sun")
@@ -34,12 +37,21 @@ Singleton {
         return videos.includes(ending(path));
     }
 
+    function drawingOf(path: string): string {
+        return path.startsWith("aether:") ? path.slice(7) : "";
+    }
+
     function pictureOf(path: string): string {
-        return isVideo(path) ? stills[path] ?? "" : path;
+        return drawingOf(path) ? "" : isVideo(path) ? stills[path] ?? "" : path;
     }
 
     function pictureFor(screen: string): string {
         return pictureOf(own[screen] || wanted);
+    }
+
+    /** What to draw if there is no picture. */
+    function drawingFor(screen: string): string {
+        return drawingOf(own[screen] || wanted) || (own[screen] || wanted ? "plain" : drawings[0].id);
     }
 
     /** For all screens, or only for one. */

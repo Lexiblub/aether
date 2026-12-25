@@ -42,6 +42,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name = "aether-welcome",
+    match = { title = "^Welcome to Aether$" },
+    float = true,
+    center = true,
+    size = "min(860,monitor_w*0.92) min(640,monitor_h*0.88)",
+})
+
+hl.window_rule({
     name = "aether-editor",
     match = { title = "^Edit picture$" },
     float = true,

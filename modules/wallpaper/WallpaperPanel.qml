@@ -24,10 +24,10 @@ Panel {
     readonly property var parts: [...new Set(WallpaperSvc.all.map(p => p.slice(WallpaperSvc.folder.length + 1)).filter(p => p.includes("/")).map(p => p.split("/")[0]))].sort()
     readonly property var pictures: {
         const words = field.text.toLowerCase().split(/\s+/).filter(w => w);
-        return WallpaperSvc.all.filter(p => {
+        return [...WallpaperSvc.all.filter(p => {
             const short_ = p.slice(WallpaperSvc.folder.length + 1).toLowerCase();
             return (!part || short_.startsWith(`${part.toLowerCase()}/`)) && words.every(w => short_.includes(w));
-        });
+        }), ...WallpaperSvc.drawings.filter(d => !part && words.every(w => `${d.name.toLowerCase()} drawn`.includes(w))).map(d => `aether:${d.id}`)];
     }
 
     Component.onCompleted: {
@@ -155,7 +155,8 @@ Panel {
                 height: grid.cellHeight
                 video: WallpaperSvc.isVideo(modelData)
                 file: WallpaperSvc.pictureOf(modelData)
-                caption: modelData.split("/").pop()
+                drawing: WallpaperSvc.drawingOf(modelData)
+                caption: drawing ? `${WallpaperSvc.drawings.find(d => d.id === drawing)?.name ?? ""} · drawn in your colors` : modelData.split("/").pop()
                 chosen: (win.target && WallpaperSvc.own[win.target] || WallpaperSvc.chosen) === modelData
                 marked: grid.activeFocus || field.activeFocus ? grid.currentIndex === index : false
                 onClicked: win.choose(modelData)
@@ -168,7 +169,16 @@ Panel {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             wrapMode: Text.Wrap
-            text: WallpaperSvc.looking ? "Looking for pictures…" : WallpaperSvc.all.length ? "No picture has this name" : `There are no pictures in ${Paths.shortenHome(WallpaperSvc.folder)}.\nPut some there, or choose another folder in the settings.`
+            text: WallpaperSvc.looking ? "Looking for pictures…" : "No picture has this name"
+            color: Theme.overSurfaceVariant
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            visible: win.tab === "pictures" && !WallpaperSvc.looking && WallpaperSvc.all.length === 0
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            text: `There are no pictures of yours in ${Paths.shortenHome(WallpaperSvc.folder)}. Put some there, or choose another folder in the settings.`
             color: Theme.overSurfaceVariant
         }
 
@@ -230,76 +240,6 @@ Panel {
                 busy: WallpaperSvc.fetching === modelData.name
                 onClicked: WallpaperSvc.download(modelData)
             }
-        }
-    }
-
-    component Thumb: Item {
-        id: thumb
-        property string file: ""
-        property string url: file ? `file://${file.split("/").map(encodeURIComponent).join("/")}` : ""
-        property string caption: ""
-        property bool chosen: false
-        property bool marked: false
-        property bool video: false
-        property bool busy: false
-        signal clicked()
-
-        ClippingRectangle {
-            anchors.fill: parent
-            anchors.margins: 5
-            radius: Appearance.rounding.normal
-            color: Theme.surfaceContainerHigh
-
-            Image {
-                anchors.fill: parent
-                source: thumb.url
-                sourceSize: Qt.size(320, 200)
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-                opacity: status === Image.Ready ? 1 : 0
-                Behavior on opacity {
-                    Anim {}
-                }
-            }
-            MaterialIcon {
-                anchors.centerIn: parent
-                visible: thumb.video || thumb.busy
-                text: thumb.busy ? "downloading" : "play_circle"
-                font.pixelSize: 34
-                color: "white"
-            }
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: 24
-                visible: over.containsMouse
-                color: "#99000000"
-                StyledText {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    verticalAlignment: Text.AlignVCenter
-                    text: thumb.caption
-                    color: "white"
-                    font.pixelSize: Appearance.font.small
-                }
-            }
-        }
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 3
-            radius: Appearance.rounding.normal + 2
-            color: "transparent"
-            border.width: thumb.chosen || thumb.marked ? 3 : 0
-            border.color: thumb.chosen ? Theme.primary : Theme.outline
-        }
-        MouseArea {
-            id: over
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: thumb.clicked()
         }
     }
 }

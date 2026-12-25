@@ -14,6 +14,7 @@ Singleton {
     readonly property string themes: `${data}/themes`
     readonly property string schemeFile: `${state}/scheme.json`
     readonly property string wallpaperStateFile: `${state}/wallpaper`
+    readonly property string firstStartFile: `${state}/first-start`     // from install.sh or bin/aether
 
     function expandHome(path: string): string {
         return path.startsWith("~") ? home + path.slice(1) : path;

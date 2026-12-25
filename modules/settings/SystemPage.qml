@@ -181,4 +181,117 @@ ColumnLayout {
             onToggled: v => Config.security.passwordDialog = v
         }
     }
+
+    SettingsGroup {
+        id: backup
+        title: "ALL SETTINGS IN A FILE"
+
+        property string saved: ""       // the file that was just written
+        property string file: ""        // one that you chose
+        property var inside: []         // what is in it
+        property string problem: ""
+        property bool sure: false
+
+        Process {
+            id: saver
+            command: [`${Paths.scripts}/backup.sh`, "save"]
+            stdout: StdioCollector {
+                onStreamFinished: backup.saved = text.trim()
+            }
+            stderr: StdioCollector {
+                onStreamFinished: backup.problem = text.trim()
+            }
+        }
+        Process {
+            id: looker
+            command: [`${Paths.scripts}/backup.sh`, "show", backup.file]
+            stdout: StdioCollector {
+                onStreamFinished: backup.inside = text.split("\n").filter(l => l)
+            }
+            stderr: StdioCollector {
+                onStreamFinished: backup.problem = text.trim()
+            }
+        }
+        FilePicker {
+            id: picker
+        }
+
+        Note {
+            text: "To keep them, or to take them to another laptop. Passwords and keys are not in it, and neither are your notes and the to-do list. The settings from before are always kept."
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: Appearance.padding.small
+
+            TextButton {
+                icon: "save"
+                text: "Save them"
+                onClicked: {
+                    backup.problem = "";
+                    saver.running = true;
+                }
+            }
+            TextButton {
+                icon: "upload_file"
+                text: "Load them…"
+                onClicked: picker.choose("Settings from a file", ["Settings (*.tar.gz)"], file => {
+                    backup.problem = "";
+                    backup.inside = [];
+                    backup.file = file;
+                    looker.running = true;
+                })
+            }
+            TextButton {
+                kind: backup.sure ? "danger" : "tonal"
+                icon: "restart_alt"
+                text: backup.sure ? "Yes, start over" : "Start over"
+                onClicked: {
+                    if (backup.sure)
+                        Quickshell.execDetached([`${Paths.data}/bin/aether`, "reset", "--yes"]);
+                    backup.sure = !backup.sure;
+                }
+            }
+        }
+        RowLayout {
+            visible: backup.saved !== ""
+            StyledText {
+                Layout.fillWidth: true
+                text: `Saved as ${Paths.shortenHome(backup.saved)}`
+            }
+            TextButton {
+                kind: "plain"
+                text: "Show it"
+                onClicked: Capture.showInFolder(backup.saved)
+            }
+        }
+        StyledText {
+            Layout.fillWidth: true
+            visible: backup.problem !== ""
+            text: backup.problem
+            wrapMode: Text.Wrap
+            color: Theme.error
+        }
+        StyledText {
+            Layout.fillWidth: true
+            visible: backup.inside.length > 0
+            text: `${backup.file.split("/").pop()}\n${backup.inside.slice(0, 14).join("\n")}${backup.inside.length > 14 ? `\nand ${backup.inside.length - 14} more` : ""}`
+            wrapMode: Text.Wrap
+            maximumLineCount: 30
+            font.pixelSize: Appearance.font.small
+        }
+        RowLayout {
+            visible: backup.inside.length > 0
+            StyledText {
+                Layout.fillWidth: true
+                text: "Commands and programs in it will run. Only use a file that you saved yourself, or that you trust."
+                wrapMode: Text.Wrap
+                color: Theme.tertiary
+            }
+            TextButton {
+                kind: "filled"
+                text: "Use them"
+                onClicked: Quickshell.execDetached([`${Paths.data}/bin/aether`, "restore", "--yes", backup.file])
+            }
+        }
+    }
 }

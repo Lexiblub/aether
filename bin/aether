@@ -27,7 +27,11 @@ running() {
 ipc() { qs "${INSTANCE[@]}" ipc call "$@"; }
 
 # The shell saves its settings here. install.sh makes these folders, a package cannot.
-folders() (umask 077; mkdir -p "$CONF_DIR/hypr" "$STATE_DIR")
+folders() (
+    umask 077
+    mkdir -p "$CONF_DIR/hypr" "$STATE_DIR"
+    [[ -e "$CONF_DIR/config.json" ]] || touch "$STATE_DIR/first-start"      # the shell says welcome
+)
 
 # Keeps the shell running. It is the lock screen too: if it disappeared while the
 # screen was locked, nothing but a new shell could unlock it. Quickshell restarts
@@ -95,6 +99,10 @@ Usage:
   aether emoji | clip             open launcher in emoji / clipboard mode
   aether dnd                      toggle do-not-disturb
   aether menu [-p <question>]     let someone choose one of the lines on standard input
+  aether webapp add <name> <address>        a web page as an app. Also: list, remove <file>
+  aether backup [file]            save all settings in a file
+  aether restore <file>           take the settings from such a file
+  aether reset                    back to the settings that Aether came with
   aether event <name> [value]     run your commands for an event, also one of your own
   aether plugin                   the extensions. Also: add <git address>, on, off, remove <name>, update
   aether keys                     which key does what, and what your config changed
@@ -159,6 +167,38 @@ menu() {
     choice="$(cat "$MENU/answer")"
     [[ -n "$choice" ]] || exit 1
     printf '%s\n' "$choice"
+}
+
+# ---------------------------------------------------------------- settings --
+# Both keep the settings that were there before
+restore() {
+    local yes=0 file old answer
+    if [[ "${1:-}" == --yes ]]; then yes=1; shift; fi
+    file="$(realpath -- "${1:?which file?}")"
+    "$SHELL_DIR/scripts/backup.sh" show "$file"
+    if ((!yes)); then
+        read -r -p ":: Use these settings instead of yours? [y/N] " answer
+        [[ "$answer" =~ ^[Yy] ]] || exit 1
+    fi
+    quit
+    old="$("$SHELL_DIR/scripts/backup.sh" load "$file" || true)"
+    start
+    ipc settings apply
+    [[ -n "$old" ]] || exit 1
+    echo ":: Done. The settings from before are in $old"
+}
+
+reset() {
+    local answer old
+    if [[ "${1:-}" != --yes ]]; then
+        read -r -p ":: Start over with the settings that Aether came with? [y/N] " answer
+        [[ "$answer" =~ ^[Yy] ]] || exit 1
+    fi
+    quit
+    old="$("$SHELL_DIR/scripts/backup.sh" reset)"
+    start
+    ipc settings apply
+    echo ":: Done. The settings from before are in $old"
 }
 
 # ------------------------------------------------------------- extensions --
@@ -369,6 +409,7 @@ case "$cmd" in
         ensure_running
         if [[ "${2:-}" == "-r" ]]; then ipc wallpaper random
         else
+            [[ "${2:-}" != aether:* ]] || { ipc wallpaper set "$2"; exit; }       # one that Aether draws
             [[ -f "${2:-}" ]] || { echo "EE not a file: ${2:-<missing>}" >&2; exit 1; }
             ipc wallpaper set "$(realpath "$2")"
         fi ;;
@@ -405,6 +446,10 @@ case "$cmd" in
             *)                                 usage | grep "aether rotate"; exit 1 ;;
         esac ;;
     settings)      ensure_running; ipc drawers open settings ;;
+    backup)        echo ":: Saved as $("$SHELL_DIR/scripts/backup.sh" save "${2:+$(realpath -m "$2")}")" ;;
+    restore)       shift; restore "$@" ;;
+    reset)         shift; reset "$@" ;;
+    webapp)        shift; "$SHELL_DIR/scripts/web-app.sh" "$@" ;;
     event)         ensure_running; ipc events fire "${2:?which event?}" "${3:-}" ;;
     plugin|plugins) shift; plugin "$@" ;;
     emoji)         ensure_running; ipc launcher open ":" >/dev/null ;;

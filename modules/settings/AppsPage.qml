@@ -173,6 +173,117 @@ ColumnLayout {
         }
     }
 
+    // ----- web pages as apps -----
+
+    property list<var> webApps: []      // { file, name, address, icon }
+
+    Process {
+        id: webLister
+        running: true
+        command: [`${Paths.scripts}/web-app.sh`, "list"]
+        stdout: StdioCollector {
+            onStreamFinished: page.webApps = text.split("\n").filter(l => l).map(l => l.split("\t")).map(f => ({ file: f[0], name: f[1], address: f[2], icon: f[3] }))
+        }
+    }
+    Process {
+        id: webMaker
+        stderr: StdioCollector {
+            onStreamFinished: webProblem.text = text.trim()
+        }
+        onExited: code => {
+            webLister.running = true;
+            if (code !== 0)
+                return;
+            webName.clear();
+            webAddress.clear();
+        }
+    }
+
+    SettingsGroup {
+        title: "WEB PAGES AS APPS"
+
+        Repeater {
+            model: page.webApps
+
+            RowLayout {
+                id: web
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: Appearance.padding.normal
+
+                AppIcon {
+                    size: 28
+                    name: web.modelData.icon
+                    symbol: "public"
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: web.modelData.name
+                    }
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: web.modelData.address
+                        font.pixelSize: Appearance.font.small
+                        color: Theme.overSurfaceVariant
+                    }
+                }
+                IconButton {
+                    icon: "open_in_new"
+                    onClicked: Apps.launch(Apps.find(web.modelData.file.replace(/\.desktop$/, "")), null)
+                }
+                IconButton {
+                    icon: "delete"
+                    onClicked: {
+                        webMaker.command = [`${Paths.scripts}/web-app.sh`, "remove", web.modelData.file];
+                        webMaker.running = true;
+                    }
+                }
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Appearance.padding.small
+
+            StyledTextField {
+                id: webName
+                Layout.preferredWidth: 170
+                placeholderText: "Name"
+            }
+            StyledTextField {
+                id: webAddress
+                Layout.fillWidth: true
+                placeholderText: "Address, such as calendar.example.org"
+                onAccepted: webAdd.clicked()
+            }
+            TextButton {
+                id: webAdd
+                enabled: webName.text.trim() !== "" && webAddress.text.trim() !== "" && !webMaker.running
+                icon: "add"
+                text: webMaker.running ? "Looking for its picture…" : "Add"
+                onClicked: {
+                    if (!enabled)
+                        return;
+                    webProblem.text = "";
+                    webMaker.command = [`${Paths.scripts}/web-app.sh`, "add", webName.text.trim(), webAddress.text.trim()];
+                    webMaker.running = true;
+                }
+            }
+        }
+        StyledText {
+            id: webProblem
+            Layout.fillWidth: true
+            visible: text !== ""
+            wrapMode: Text.Wrap
+            color: Theme.error
+        }
+        Note {
+            text: "They are in the launcher like other apps. With Chromium, Chrome, Brave, Vivaldi or Edge each one gets a window of its own, otherwise a normal page of your browser. The picture comes from the page."
+        }
+    }
+
     function appMenu(): var {
         const letters = {};
         for (const app of [...DesktopEntries.applications.values].filter(a => !a.noDisplay).sort((a, b) => a.name.localeCompare(b.name)))

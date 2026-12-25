@@ -25,7 +25,15 @@ Variants {
             right: true
         }
 
+        Loader {
+            anchors.fill: parent
+            active: picture.path === ""
+            sourceComponent: DrawnWallpaper {
+                kind: WallpaperSvc.drawingFor(win.modelData.name)
+            }
+        }
         Wallpaper {
+            id: picture
             anchors.fill: parent
             path: WallpaperSvc.pictureFor(win.modelData.name)
             density: win.devicePixelRatio

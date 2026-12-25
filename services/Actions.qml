@@ -71,6 +71,7 @@ Singleton {
         { id: "assistant", group: "Panels", name: "Assistant", desc: "Ask the AI assistant", symbol: "smart_toy", words: "ai chat", run: arg => Visibilities.toggle("assistant", arg) },
         { id: "settings", group: "Panels", name: "Settings", desc: "Change how Aether looks and works", symbol: "settings", words: "preferences options", run: arg => arg ? Visibilities.open("settings", arg) : Visibilities.toggle("settings", "") },
 
+        { id: "welcome", group: "Panels", name: "Welcome", desc: "The first choices again", symbol: "waving_hand", words: "first start tour setup wizard introduction", run: () => Visibilities.toggle("welcome", "") },
         { id: "keys", group: "Panels", name: "All keys", desc: "What every key does", symbol: "keyboard", words: "shortcuts keybinds cheat sheet help", run: () => Visibilities.toggle("keys", "") },
 
         { id: "media", group: "Panels", name: "Music", desc: "The player, its volume and the words of the song", symbol: "music_note", words: "lyrics song player", run: () => Visibilities.toggle("media", "") },

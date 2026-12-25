@@ -36,6 +36,24 @@ Singleton {
         return [...mods.filter(m => said.includes(m[0].toUpperCase())).map(m => m[0]), keyName(key)].join(" + ");
     }
 
+    /** What 'hyprctl binds' says as a list for people: { keys, what, mine }. Aether's come first. */
+    function list(binds): var {
+        const mine = [], yours = [];
+        for (const b of binds) {
+            if (b.submap || b.release)
+                continue;
+            const aether = b.description.startsWith("Aether: ");
+            const entry = { keys: pretty(b), what: aether ? b.description.slice(8) : b.description || what(b.dispatcher), mine: aether };
+            // "Super + 1" to "Super + 0" as one
+            const same = yours.find(y => !aether && y.what === entry.what && y.keys.replace(/[^+ ]+$/, "") === entry.keys.replace(/[^+ ]+$/, ""));
+            if (same)
+                same.keys = `${same.keys.replace(/ …  .*$/, "")} …  ${entry.keys.split(" + ").pop()}`;
+            else
+                (aether ? mine : yours).push(entry);
+        }
+        return [...mine, ...yours];
+    }
+
     /** What a bind without a description does, as well as Hyprland says it. */
     function what(dispatcher: string): string {
         const name = dispatcher.replace(/^HL\.Dispatcher\((.*)\)$/, "$1");

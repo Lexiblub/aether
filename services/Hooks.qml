@@ -74,7 +74,7 @@ Singleton {
             readonly property bool dark: Theme.isDark
             readonly property bool tablet: Tablet.on
             readonly property bool game: Modes.game
-            readonly property string wallpaper: WallpaperSvc.current
+            readonly property string wallpaper: WallpaperSvc.wanted
             readonly property string workspace: Hyprland.focusedWorkspace?.name ?? ""
             readonly property string screens: [...Quickshell.screens].map(s => s.name).join(" ")
             readonly property string network: !Network.connected ? "" : Network.ssid || "cable"

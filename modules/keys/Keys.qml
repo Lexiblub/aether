@@ -30,21 +30,7 @@ Panel {
     function opened(): void {
         field.text = "";
         field.forceActiveFocus();
-        Hypr.json("binds", list => {
-            const mine = [], yours = [];
-            for (const b of list) {
-                if (b.submap || b.release)
-                    continue;
-                const aether = b.description.startsWith("Aether: ");
-                const entry = { keys: KeyNames.pretty(b), what: aether ? b.description.slice(8) : b.description || KeyNames.what(b.dispatcher), mine: aether };
-                const same = yours.find(y => !aether && !b.description && y.what === entry.what && y.keys.replace(/[^+ ]+$/, "") === entry.keys.replace(/[^+ ]+$/, ""));
-                if (same)
-                    same.keys = `${same.keys.replace(/ …  .*$/, "")} …  ${entry.keys.split(" + ").pop()}`;
-                else
-                    (aether ? mine : yours).push(entry);
-            }
-            binds = [...mine, ...yours];
-        });
+        Hypr.json("binds", list => binds = KeyNames.list(list));
     }
 
     ColumnLayout {

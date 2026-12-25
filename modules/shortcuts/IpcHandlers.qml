@@ -36,6 +36,14 @@ Scope {
     }
 
     IpcHandler {
+        target: "settings"
+        // After other settings came from a file
+        function apply(): void {
+            HyprConf.reload();
+        }
+    }
+
+    IpcHandler {
         target: "plugins"
         function look(): void {
             Plugins.look();

@@ -3,8 +3,10 @@
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 import qs.modules.background
 import qs.modules.bar
@@ -32,6 +34,7 @@ import qs.modules.switcher
 import qs.modules.system
 import qs.modules.tasks
 import qs.modules.wallpaper
+import qs.modules.welcome
 
 ShellRoot {
     Background {}
@@ -112,6 +115,14 @@ ShellRoot {
     PanelLoader { name: "updates"; file: "system/UpdatesPanel.qml"; remember: 5 }
     PanelLoader { name: "tasks"; file: "tasks/TaskWindow.qml"; remember: 0 }
     PanelLoader { name: "settings"; file: "settings/SettingsWindow.qml"; remember: 0 }
+    PanelLoader { name: "welcome"; file: "welcome/Welcome.qml"; remember: 0 }
+
+    // Only on the very first start. The window removes the file
+    FileView {
+        path: Paths.firstStartFile
+        printErrors: false
+        onLoaded: Qt.callLater(() => Visibilities.open("welcome", ""))
+    }
 
     // These work in the background. Nothing on screen would start them.
     property var background: [Power, Idle, KeyboardLight, ScreenRotation, Hooks,

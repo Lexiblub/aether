@@ -18,6 +18,14 @@ Rectangle {
 
     color: Theme.surface
 
+    Loader {
+        anchors.fill: parent
+        active: wall.file === ""
+        sourceComponent: DrawnWallpaper {
+            kind: WallpaperSvc.drawingFor(root.screenName)
+        }
+    }
+
     Image {
         id: wall
         readonly property string file: WallpaperSvc.pictureFor(root.screenName)

@@ -36,7 +36,15 @@ ColumnLayout {
                         implicitHeight: 230 * view.modelData.height / view.modelData.width
                         radius: Appearance.rounding.normal
                         color: Theme.surfaceContainerHigh
+                        Loader {
+                            anchors.fill: parent
+                            active: small.file === ""
+                            sourceComponent: DrawnWallpaper {
+                                kind: WallpaperSvc.drawingFor(view.name)
+                            }
+                        }
                         Image {
+                            id: small
                             readonly property string file: WallpaperSvc.pictureFor(view.name)
                             anchors.fill: parent
                             source: file ? `file://${file.split("/").map(encodeURIComponent).join("/")}` : ""

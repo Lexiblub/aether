@@ -31,7 +31,7 @@ Singleton {
         { id: "network", icon: "lan", label: "Network", words: "wifi vpn wireguard hotspot dns ip address tailscale", file: "NetworkPage.qml" },
         { id: "sound", icon: "volume_up", label: "Sound", words: "volume speakers microphone mixer lyrics", file: "SoundPage.qml" },
         { id: "power", icon: "battery_android_bolt", label: "Power", file: "PowerPage.qml" },
-        { group: "Apps", id: "apps", icon: "apps", label: "Apps", words: "default browser mail autostart startup login restore session terminal", file: "AppsPage.qml" },
+        { group: "Apps", id: "apps", icon: "apps", label: "Apps", words: "default browser mail autostart startup login restore session terminal web page app website pwa", file: "AppsPage.qml" },
         { id: "capture", icon: "photo_camera", label: "Screenshots and video", words: "capture record screenshot ocr text color picker gif", file: "CapturePage.qml" },
         { id: "time", icon: "calendar_today", label: "Time and calendar", words: "clock alarm timer pomodoro agenda todo notes world screen", file: "TimePage.qml" },
         { id: "weather", icon: "partly_cloudy_day", label: "Weather", file: "WeatherPage.qml" },
