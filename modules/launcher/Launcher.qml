@@ -15,13 +15,17 @@ Panel {
     name: "launcher"
     anchors.top: true
     margins.top: Math.round(room * (ScreenKeyboard.height ? 0.04 : 0.14))
-    implicitWidth: Config.launcher.width
-    implicitHeight: layout.implicitHeight + padding * 2
+    implicitWidth: Config.launcher.width + (looksInside ? preview.wide + padding : 0)
+    implicitHeight: Math.min(Math.max(layout.implicitHeight, looksInside ? 440 * Appearance.scale : 0) + padding * 2, room - margins.top - 20)
     card.color: Theme.panel(Theme.surfaceContainer)
 
     property int selected: 0
     property var moreOf: null       // the result whose further actions are shown
     readonly property bool isMenu: menu.folder !== ""
+    // While you search files, or in what you copied, it shows what is in them
+    readonly property var chosen: moreOf ?? results[selected] ?? null
+    readonly property bool looksInside: Config.launcher.preview && !isMenu && (moreOf ? moreOf.look !== undefined : sources.mode.key === "/" || sources.mode.key === ";")
+        && (screen?.width ?? 0) > Config.launcher.width + preview.wide + 80
     readonly property var results: {
         const list = isMenu ? menu.items : moreOf ? moreOf.more() : [];
         if (!isMenu && !moreOf)
@@ -57,12 +61,14 @@ Panel {
     function cleanUp(): void {
         if (isMenu)
             menu.answer("");
-        Quickshell.execDetached(["sh", "-c", 'rm -f "$1"/aether-clip-*', "sh", Paths.runtime]);
+        Quickshell.execDetached(["sh", "-c", 'rm -f "$1"/aether-clip-* "$1"/aether-look-*', "sh", Paths.runtime]);
     }
 
     function activate(result): void {
         if (!result)
             return;
+        if (result.menu)
+            return showMore(result);
         if (result.stay) {
             result.run();
             moreOf = null;
@@ -131,9 +137,34 @@ Panel {
         printErrors: false
     }
 
+    Loader {
+        id: preview
+
+        readonly property int wide: Math.round(340 * Appearance.scale)
+
+        anchors.right: parent.right
+        width: wide
+        height: parent.height
+        active: win.looksInside
+        source: active ? "Preview.qml" : ""
+
+        Binding {
+            target: preview.item
+            property: "file"
+            value: win.chosen?.look ?? ""
+            when: preview.status === Loader.Ready
+        }
+        Binding {
+            target: preview.item
+            property: "copy"
+            value: win.chosen?.lookCopy ?? 0
+            when: preview.status === Loader.Ready
+        }
+    }
+
     ColumnLayout {
         id: layout
-        width: parent.width
+        width: parent.width - (win.looksInside ? preview.wide + win.padding : 0)
         spacing: Appearance.padding.normal
 
         RowLayout {

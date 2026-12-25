@@ -35,7 +35,7 @@ RowLayout {
     }
 
     StyledSwitch {
-        checked: root.checked
+        on: root.checked
         onClicked: root.toggled(checked)
     }
 }

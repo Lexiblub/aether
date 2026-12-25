@@ -186,9 +186,9 @@ Scope {
             return [{ name: what, desc: "Write it down", symbol: "note_add", big: true, run: () => { Notes.create(); Notes.edit(what); Notes.save(); } }];
         const t = When.parse(what);
         if (!t)
-            return [{ name: "When? For example: 10m tea, or at 15:30 call Kim", symbol: "schedule", stay: true, run: () => {} }];
+            return [{ name: "When? For example: 10m tea, at 15:30 call Kim, or every 45m drink", symbol: "schedule", stay: true, run: () => {} }];
         const when = t.length ? `in ${When.duration(t.length)}` : t.day && kind === "event" ? `${When.describe(t.at).split(",")[0]}, all day` : When.describe(t.day ? t.at + 9 * 3600000 : t.at);
-        const often = t.days.length ? `, ${When.dayNames(t.days)}` : "";
+        const often = t.every ? `, then every ${When.duration(t.every)}` : t.days.length ? `, ${When.dayNames(t.days)}` : "";
         if (kind === "event")
             return [{ name: t.label || "What is it?", desc: `Into the calendar: ${when}${often}`, symbol: "event", big: true, stay: !t.label,
                 run: () => { if (t.label) Agenda.add(what, new Date().setHours(0, 0, 0, 0)); } }];
@@ -306,6 +306,8 @@ Scope {
         return ranked(ClipboardSvc.entries, e => [e.preview], e => ({
             name: e.isImage ? "Picture" : e.preview, desc: e.isImage ? e.preview.replace(/^\[\[ binary data |\]\]$/g, "") : "", symbol: e.pinned ? "keep" : e.isImage ? "image" : "notes",
             image: e.isImage ? e.id : 0,
+            look: "",
+            lookCopy: e.id,
             run: () => ClipboardSvc.copy(e, true),
             more: () => [
                 { name: "Only copy it", symbol: "content_copy", run: () => ClipboardSvc.copy(e, false) },
@@ -385,10 +387,17 @@ Scope {
             const isFolder = path.endsWith("/");
             const picture = /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(path);
             const folder = path.replace(/[^\/]+\/?$/, "");
+            const program = /\.appimage$/i.test(path);
             return {
+                look: path,
+                menu: program,      // Enter shows what there is to do with it
                 name: name(path), desc: Paths.shortenHome(folder), symbol: picture ? undefined : isFolder ? "folder" : Icons.file(path.split(".").pop()), picture: picture ? path : undefined,
                 run: () => Apps.openWith(path),
                 more: () => [
+                    ...(program ? [
+                        { name: "Add it to the apps", desc: "Moves it to ~/Applications, and the launcher shows it like the others", symbol: "library_add", run: () => Apps.addAppImage(path) },
+                        { name: "Only start it", desc: "This is a program. Start it if you know where it comes from", symbol: "play_arrow", run: () => Quickshell.execDetached(["sh", "-c", 'chmod u+x -- "$1" && exec "$1"', "sh", path]) }
+                    ] : []),
                     ...Plugins.forFile(path),
                     { name: "Open its folder", symbol: "folder_open", run: () => Apps.openWith(folder) },
                     { name: "Open a terminal there", symbol: "terminal", run: () => Apps.terminal(["bash", "-c", 'cd "$1" && exec "$SHELL"', "bash", isFolder ? path : folder], false) },

@@ -8,7 +8,7 @@ RowLayout {
     id: root
 
     property alias text: label.text
-    property alias checked: button.checked
+    property alias checked: button.on
 
     signal toggled()
 

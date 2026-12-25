@@ -20,6 +20,8 @@ Singleton {
     property list<string> windows: []
     property string settingsPage: ""
 
+    property bool menuOpen: false       // a small menu, which gets the clicks until it closes
+
     readonly property bool launcher: current === "launcher"
     readonly property bool controlcenter: current === "controlcenter"
 

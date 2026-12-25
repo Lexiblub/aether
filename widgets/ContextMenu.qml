@@ -2,6 +2,7 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.services
 
 /**
  * A menu that opens next to something: menu.open(item, entries).
@@ -24,6 +25,26 @@ Scope {
     readonly property bool opened: item !== null
 
     signal closed()
+
+    // In Hyprland only one can catch the clicks elsewhere. The panel below does it again when this menu
+    // is really gone. Earlier, the menu itself would count as elsewhere
+    onOpenedChanged: {
+        if (opened) {
+            gone.stop();
+            Visibilities.menuOpen = true;
+        } else {
+            gone.restart();
+        }
+    }
+    Component.onDestruction: {
+        if (opened || gone.running)
+            Visibilities.menuOpen = false;
+    }
+    Timer {
+        id: gone
+        interval: 120
+        onTriggered: Visibilities.menuOpen = false
+    }
 
     function open(at: Item, list): void {
         if (item) {

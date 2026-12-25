@@ -130,6 +130,8 @@ Singleton {
                 root.loadedAt = Date.now();
                 root.version++;
                 root.planReminder();
+                if (root.joining)
+                    root.joinNow();
                 if (root.links.length)
                     fetcher.running = true;
             }
@@ -164,6 +166,28 @@ Singleton {
                     root.load();
             }
         }
+    }
+
+    // ----- video meetings -----
+
+    property bool joining: false
+
+    /** Opens the meeting that is on, or that begins within half an hour. */
+    function join(): void {
+        joining = true;
+        load();
+    }
+
+    function joinNow(): void {
+        joining = false;
+        const now = Date.now();
+        const all = between(now, now + 30 * 60000).filter(e => e.meeting);
+        // Ten minutes before the next one begins, it is the one that you mean
+        const e = all.filter(e => e.start - 10 * 60000 <= now).pop() ?? all[0];
+        if (e)
+            Apps.openWith(e.meeting);
+        else
+            Indicator.say("video_call", "No video meeting now");
     }
 
     // ----- reminders -----
@@ -209,9 +233,25 @@ Singleton {
         onTriggered: {
             const e = root.upcoming;
             root.told = e.start - Config.agenda.remind * 60000;
-            Quickshell.execDetached([`${Paths.scripts}/ring.sh`, "message", "x-office-calendar", e.summary || "Appointment",
-                `${When.describe(e.start)}${e.location ? `, ${e.location}` : ""}`]);
+            bell.createObject(root, { meeting: e.meeting, command: [`${Paths.scripts}/ring.sh`, "message", "x-office-calendar", e.summary || "Appointment",
+                `${When.describe(e.start)}${e.location && !e.location.includes(e.meeting || "\n") ? `, ${e.location.split("\n")[0]}` : ""}`, ...(e.meeting ? ["join=Join"] : [])] });
             root.planReminder();
+        }
+    }
+
+    Component {
+        id: bell
+
+        Process {
+            property string meeting
+            running: true
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    if (text.trim() === "join")
+                        Apps.openWith(meeting);
+                }
+            }
+            onExited: destroy()
         }
     }
 }

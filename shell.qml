@@ -61,7 +61,8 @@ ShellRoot {
     LazyPart { file: "capture/Pins.qml"; active: Capture.pins.length > 0 }
     LazyPart { file: "capture/DrawOver.qml"; active: Capture.drawing }
     LazyPart { file: "capture/CallLight.qml"; active: Capture.light || Config.capture.lightWithCamera && Privacy.camera }
-    LazyPart { file: "capture/RecordFrame.qml"; active: Recorder.active && Recorder.region !== "" }
+    LazyPart { file: "capture/RecordFrame.qml"; active: Recorder.active && Recorder.region !== "" || Capture.longPart !== "" }
+    LazyPart { file: "capture/LongPicture.qml"; active: Capture.longPart !== "" }
     LazyPart { file: "desktop/DesktopWidgets.qml"; active: Config.desktop.widgets.length > 0 }
     LazyPart { file: "desktop/WidgetEditor.qml"; active: Widgets.arranging }
     LazyPart { file: "desktop/DesktopIcons.qml"; active: Config.desktop.icons }

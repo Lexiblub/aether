@@ -50,7 +50,7 @@ PanelWindow {
 
     HyprlandFocusGrab {
         windows: [win, ...ScreenKeyboard.windows]
-        active: win.visible
+        active: win.visible && !Visibilities.menuOpen
         onCleared: Visibilities.close(win.name)
     }
 

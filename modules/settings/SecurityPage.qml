@@ -114,6 +114,65 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        id: ssh
+        title: "FROM OTHER COMPUTERS"
+        Component.onCompleted: Network.inspect()        // for the address
+
+        property string state: ""       // "missing", "on", "off", or "" until it is known
+        property string port: "22"
+        property bool keysOnly: false
+        property int keys: 0            // how many may log in
+        readonly property string place: `${Quickshell.env("USER")}@${(Network.details.address ?? "").split(/[\/,]/)[0] || "the address of this laptop"}`
+        readonly property string extra: port === "22" ? "" : `-p ${port} `
+
+        OptionToggle {
+            enabled: (ssh.state === "on" || ssh.state === "off") && !sshWork.running
+            label: "Log in with SSH"
+            desc: ssh.state === "missing" ? "Needs the package openssh" : ssh.state !== "on" ? "To work on this laptop from another computer, or to fetch files from it"
+                : `On the other computer: ssh ${ssh.extra}${ssh.place}`
+            checked: ssh.state === "on"
+            onToggled: v => {
+                Auth.explain(v ? "Aether lets you log in to this laptop from other computers." : "Aether ends logging in to this laptop from other computers.");
+                sshWork.exec([sshLook.script, v ? "on" : "off"]);
+            }
+        }
+        OptionToggle {
+            visible: ssh.state === "on"
+            enabled: (ssh.keysOnly || ssh.keys > 0) && !sshWork.running
+            label: "Only with a key"
+            desc: ssh.keys > 0 ? `Nobody gets in who only knows or guesses your password. ${ssh.keys === 1 ? "One key" : `${ssh.keys} keys`} may log in`
+                : `Safer than a password. First run this on the other computer: ssh-copy-id ${ssh.extra}${ssh.place}`
+            checked: ssh.keysOnly
+            onToggled: v => {
+                Auth.explain(v ? "Aether lets others log in only with a key." : "Aether lets others log in with the password again.");
+                sshWork.exec([sshLook.script, v ? "key" : "password"]);
+            }
+        }
+        Process {
+            id: sshLook
+            readonly property string script: `${Paths.scripts}/ssh-login.sh`
+            running: true
+            command: [script, "status"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const [state, port, way, keys] = text.trim().split(" ");
+                    ssh.state = state;
+                    ssh.port = port ?? "22";
+                    ssh.keysOnly = way === "key";
+                    ssh.keys = parseInt(keys) || 0;
+                }
+            }
+        }
+        Process {
+            id: sshWork
+            onExited: {
+                sshLook.running = true;
+                doorsLook.running = true;
+            }
+        }
+    }
+
+    SettingsGroup {
         id: doors
         property var list: null         // { port, kind, who }, null until it is known
         title: "WHO LISTENS"
@@ -124,6 +183,7 @@ ColumnLayout {
             5900: "Remote desktop", 8384: "Syncthing", 11434: "Ollama", 22000: "Syncthing", 27036: "Steam" })
 
         Process {
+            id: doorsLook
             running: true
             command: ["ss", "-Htulnp"]
             stdout: StdioCollector {

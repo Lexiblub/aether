@@ -19,6 +19,7 @@ file:/usr/lib/ladspa/librnnoise_ladspa.so	noise-suppression-for-voice	Microphone
 cmd:cava	cava	Music waves	Bars that dance to the music	graphic_eq		waves
 cmd:trans	translate-shell	Translate	Text that you select, type or see on the screen. Asks Google Translate	translate		translate
 cmd:songrec	songrec	What song is this?	Listens for a few seconds. Asks Shazam	music_note		song
+cmd:espeak-ng piper-tts spd-say	espeak-ng	Read aloud	Text that you select, and answers of the assistant	text_to_speech		
 cmd:whisper-cli whisper-cpp	aur/whisper.cpp	Dictate	Speak, and the text appears. Works without the internet	mic		dictate
 cmd:pass rbw	pass	Passwords	In the launcher. If you use Bitwarden, install rbw instead	password		passwords
 file:/usr/share/themes/adw-gtk3	adw-gtk-theme	Colors for GTK apps	Older ones look like the newer ones, and get the colors of the theme	palette		

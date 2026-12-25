@@ -13,9 +13,10 @@ import "../utils/When.js" as When
 Singleton {
     id: root
 
-    // { id, kind: "timer" | "alarm" | "reminder" | "pomodoro", label, at, length, days, off, left }
+    // { id, kind: "timer" | "alarm" | "reminder" | "pomodoro", label, at, length, days, every, off, left }
     //   at     when, in milliseconds      left   what was left when it was paused
-    //   days   of the week, to repeat it  off    an alarm that waits for you to turn it on
+    //   days   of the week, to repeat it  every  again after so many milliseconds
+    //   off    an alarm that waits for you to turn it on
     readonly property var list: memory.value.list
 
     readonly property var next: {
@@ -50,13 +51,13 @@ Singleton {
         save({ list: list.filter(t => t.id !== id) });
     }
 
-    /** "10m tea", "at 15:30 call Kim". Returns when it will ring, or "" if there is no time in it. */
+    /** "10m tea", "at 15:30 call Kim", "every 45m drink". Returns when it will ring, or "" if there is no time in it. */
     function start(text: string): string {
         const t = When.parse(text);
         if (!t)
             return "";
         const at = t.day ? t.at + 9 * 3600000 : t.at;     // only a day: at nine in the morning
-        add({ kind: t.length ? "timer" : t.label ? "reminder" : "alarm", at, length: t.length, label: t.label, days: t.days });
+        add({ kind: t.every ? "reminder" : t.length ? "timer" : t.label ? "reminder" : "alarm", at, length: t.length, label: t.label, days: t.days, every: t.every });
         return t.length ? `in ${When.duration(t.length)}` : When.describe(at);
     }
 
@@ -78,6 +79,8 @@ Singleton {
     function toggle(t): void {
         if (!t.off)
             return change(t.id, { off: true });
+        if (t.every)
+            return change(t.id, { off: false, at: When.again(t.at, t.every, Date.now()) });
         const time = new Date(t.at);
         const every = t.days.length ? t.days : [0, 1, 2, 3, 4, 5, 6];
         change(t.id, { off: false, at: When.next(every, time.getHours() * 60 + time.getMinutes(), Date.now()) });
@@ -138,6 +141,13 @@ Singleton {
                 nextPhase(t);
                 continue;
             }
+            if (t.every) {
+                rest.push(Object.assign({}, t, { at: When.again(t.at, t.every, Date.now()) }));
+                // While the laptop slept nobody had to drink anything
+                if (!late || t.every >= 6 * 3600000)
+                    nudge.createObject(root, { what: t });
+                continue;
+            }
             if (t.days.length) {
                 const time = new Date(t.at);
                 rest.push(Object.assign({}, t, { at: When.next(t.days, time.getHours() * 60 + time.getMinutes(), Date.now()) }));
@@ -146,6 +156,31 @@ Singleton {
         }
         if (due.some(t => t.kind !== "pomodoro"))
             save({ list: rest });
+    }
+
+    // What comes again and again is quiet: one sound, and the message goes away by itself
+    Component {
+        id: nudge
+
+        Process {
+            property var what
+
+            Component.onCompleted: {
+                Hooks.fire("timer", what.label);
+                if (!Notifs.dnd)
+                    Quickshell.execDetached([`${Paths.scripts}/sound.sh`, "message"]);
+            }
+            running: true
+            command: ["notify-send", "--app-name=Clock", "--icon=appointment-soon-symbolic", "--expire-time=30000", "--hint=boolean:suppress-sound:true",
+                "--action=end=Stop reminding me", "--", what.label || "Reminder", `Every ${When.duration(what.every)}`]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    if (text.trim() === "end")
+                        root.remove(what.id);
+                }
+            }
+            onExited: destroy()
+        }
     }
 
     property int ringing: 0         // how many at this moment

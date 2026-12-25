@@ -57,7 +57,7 @@ Scope {
 
     Process {
         id: selection
-        command: ["timeout", "1", "wl-paste", "--primary", "--no-newline", "--type", "text/plain"]
+        command: ["timeout", "3", "wl-paste", "--primary", "--no-newline", "--type", "text"]
         stdout: StdioCollector {
             onStreamFinished: root.show(text.slice(0, 5000))
         }

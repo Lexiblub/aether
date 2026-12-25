@@ -5,11 +5,11 @@ import QtQuick
 import qs.config
 import qs.services
 
-/** Four thin lines around the part of the screen that is being recorded. */
+/** Four thin lines around the part of the screen that is recorded, or taken as a long picture. */
 Scope {
     id: root
 
-    readonly property var part: (Recorder.region.match(/-?\d+/g) ?? [0, 0, 0, 0]).map(n => parseInt(n))
+    readonly property var part: ((Capture.longPart || Recorder.region).match(/-?\d+/g) ?? [0, 0, 0, 0]).map(n => parseInt(n))
     readonly property var monitor: Hyprland.monitors.values.find(m => part[0] >= m.x && part[1] >= m.y && part[0] < m.x + m.width / m.scale && part[1] < m.y + m.height / m.scale) ?? null
     readonly property real x: part[0] - (monitor?.x ?? 0)
     readonly property real y: part[1] - (monitor?.y ?? 0)

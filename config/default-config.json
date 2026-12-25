@@ -55,6 +55,7 @@
     "showActions": true,
     "width": 560,
     "showModes": true,
+    "preview": true,
     "insert": true,
     "currency": false,
     "searchUrl": "https://duckduckgo.com/?q=",
@@ -188,7 +189,9 @@
     "locationName": "",
     "latitude": "",
     "longitude": "",
-    "fahrenheit": false
+    "fahrenheit": false,
+    "air": true,
+    "warn": false
   },
   "ai": {
     "enabled": false,
@@ -196,8 +199,15 @@
     "ollamaUrl": "http://127.0.0.1:11434",
     "ollamaModel": "llama3.2",
     "anthropicModel": "claude-opus-4-8",
+    "openaiUrl": "https://api.openai.com/v1",
     "openaiModel": "gpt-4o-mini",
-    "systemPrompt": "You are a concise, helpful desktop assistant. Prefer short answers."
+    "systemPrompt": "You are a concise, helpful desktop assistant. Prefer short answers.",
+    "questions": []
+  },
+  "speech": {
+    "speed": 175,
+    "language": "",
+    "command": ""
   },
   "clipboard": {
     "maxItems": 200

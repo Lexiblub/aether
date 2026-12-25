@@ -26,7 +26,7 @@ RowLayout {
             id: field
             Layout.fillWidth: true
             focus: true
-            placeholderText: "10m tea,  at 15:30 call Kim,  weekdays 7:00"
+            placeholderText: "10m tea,  at 15:30 call Kim,  every 45m drink"
             onAccepted: {
                 const when = Timers.start(text);
                 said.text = when ? `Rings ${when}` : "I did not find a time in it";
@@ -120,7 +120,7 @@ RowLayout {
                                 }
                                 StyledText {
                                     Layout.fillWidth: true
-                                    text: row.paused ? "Paused" : row.modelData.days.length ? When.dayNames(row.modelData.days) : row.counts ? `of ${When.duration(row.modelData.length)}` : When.describe(row.modelData.at).split(",")[0]
+                                    text: row.paused ? "Paused" : row.modelData.every ? `every ${When.duration(row.modelData.every)}` : row.modelData.days.length ? When.dayNames(row.modelData.days) : row.counts ? `of ${When.duration(row.modelData.length)}` : When.describe(row.modelData.at).split(",")[0]
                                     font.pixelSize: Appearance.font.small
                                     color: Theme.overSurfaceVariant
                                 }
@@ -141,7 +141,7 @@ RowLayout {
                             StyledSwitch {
                                 visible: !row.counts
                                 scale: 0.8
-                                checked: !row.modelData.off
+                                on: !row.modelData.off
                                 onClicked: Timers.toggle(row.modelData)
                             }
                             IconButton {

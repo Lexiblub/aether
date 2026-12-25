@@ -1,7 +1,7 @@
 .pragma library
 
 // Understands times the way people write them: "10m tea", "1h30", "at 15:30 call Kim",
-// "tomorrow 9:00 dentist", "every monday 8 gym", "24.12. 18:00 dinner".
+// "tomorrow 9:00 dentist", "every monday 8 gym", "24.12. 18:00 dinner", "every 45m drink".
 
 const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
 const UNITS = { s: 1000, m: MINUTE, h: HOUR, d: DAY };
@@ -16,6 +16,7 @@ function clean(text) {
  * { at, length, label, days, exact, day } or null if there is no time in the text.
  *   length   in milliseconds for "10 minutes", 0 for a time of the day
  *   days     [1, 3] = every Monday and Wednesday
+ *   every    in milliseconds for "every 45 minutes", else it is missing
  *   day      a day without a time, such as "tomorrow": 'at' is its midnight
  */
 function parse(text, from) {
@@ -28,6 +29,18 @@ function parse(text, from) {
         if (m)
             rest = rest.replace(m[0], " ");
         return m;
+    }
+
+    // ----- again and again: "every 45m", "every half hour", "every 2 days at 9:00" -----
+    const often = take(/\severy (?:(half)(?: an)? ?|(\d+(?:[.,]\d+)?) ?)?(m|mins?|minutes?|h|hrs?|hours?|std|d|days|w|weeks?)(?=\s)/i);
+    if (often) {
+        const unit = { m: MINUTE, h: HOUR, s: HOUR, d: DAY, w: 7 * DAY }[often[3][0].toLowerCase()];
+        const count = often[1] ? 0.5 : often[2] ? parseFloat(often[2].replace(",", ".")) : 1;
+        const every = unit < DAY ? Math.max(MINUTE, count * unit) : Math.max(1, Math.round(count)) * unit;
+        const time = every < DAY ? null : parse(rest, now);
+        if (time && time.exact && !time.length && !time.days.length)
+            return Object.assign(time, { every });
+        return { at: now + every, length: every < DAY ? every : 0, every, label: clean(rest), days: [], exact: true, day: false };
     }
 
     // ----- how long: "1h30", "1 h 30 min", "90 s", "in 2 days" -----
@@ -147,6 +160,16 @@ function next(days, minutes, from) {
     return 0;
 }
 
+/** When something comes next that comes every so many milliseconds. */
+function again(at, every, from) {
+    if (every < DAY)
+        return from + every;
+    const d = new Date(at);
+    while (d.getTime() <= from)
+        d.setDate(d.getDate() + Math.round(every / DAY));
+    return d.getTime();
+}
+
 /** "today, 15:30", "tomorrow, 9:00", "Fri 8 Jan, 9:00" */
 function describe(at, from) {
     const d = new Date(at), now = new Date(from || Date.now());
@@ -163,7 +186,7 @@ function duration(ms) {
     const s = Math.max(0, Math.round(ms / 1000));
     const h = Math.floor(s / 3600), min = Math.floor(s / 60) % 60;
     if (s >= 86400)
-        return `${Math.floor(s / 86400)} d ${h % 24} h`;
+        return `${Math.floor(s / 86400)} d${h % 24 ? ` ${h % 24} h` : ""}`;
     if (h)
         return `${h} h${min ? ` ${min} min` : ""}`;
     return min ? `${min} min${s % 60 ? ` ${s % 60} s` : ""}` : `${s} s`;

@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 ColumnLayout {
@@ -80,6 +81,69 @@ ColumnLayout {
                 text: "or Super with = and -"
                 color: Theme.overSurfaceVariant
             }
+        }
+    }
+
+    SettingsGroup {
+        id: aloud
+        title: "READING ALOUD"
+
+        property var languages: []
+
+        Component.onCompleted: {
+            Speech.look();
+            Extras.look();
+            voices.running = true;
+        }
+
+        Process {
+            id: voices
+            environment: Speech.surroundings
+            command: [`${Paths.scripts}/speak.sh`, "--voices"]
+            stdout: StdioCollector {
+                onStreamFinished: aloud.languages = text.split("\n").filter(l => l).map(l => l.split("\t")).map(([value, name]) => ({ value, name: name || value }))
+            }
+        }
+
+        Note {
+            text: Speech.who ? "Select text in any window, open the launcher and choose 'Read the selected text aloud', or give it a key in Settings, Shortcuts. Again, and it is quiet."
+                : "This needs a small program, espeak-ng. Its voice is simple, but it speaks more than 100 languages without the internet."
+        }
+        TextButton {
+            visible: Speech.who === ""
+            icon: "download"
+            text: "Install espeak-ng"
+            onClicked: Extras.install("Read aloud")
+        }
+        OptionSlider {
+            visible: Speech.who !== ""
+            label: "Speed"
+            value: Config.speech.speed
+            from: 80; to: 400; stepSize: 5
+            fmt: v => `${Math.round(v)} words a minute`
+            onMoved: v => Config.speech.speed = Math.round(v)
+        }
+        OptionSelect {
+            visible: aloud.languages.length > 0
+            label: "Language of the voice"
+            entries: [{ value: "", name: "As the program likes" }, ...aloud.languages]
+            current: Config.speech.language
+            onSelected: v => Config.speech.language = v
+        }
+        OptionText {
+            label: "Another voice"
+            placeholder: "A command that gets the text as its input"
+            value: Config.speech.command
+            onEdited: v => {
+                Config.speech.command = v;
+                Speech.look();
+            }
+        }
+        TextButton {
+            visible: Speech.who !== ""
+            icon: Speech.speaking ? "stop" : "play_arrow"
+            text: Speech.speaking ? "Stop" : "Listen"
+            onClicked: Speech.speaking ? Speech.stop() : Speech.say("This is how it sounds. One, two, three, four, five.")
         }
     }
 

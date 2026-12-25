@@ -47,11 +47,13 @@ Singleton {
             property int pid
             property bool force: false
             running: true
-            command: ["kill", force ? "-KILL" : "-TERM", `${pid}`]
+            command: ["sh", "-c", 'kill "$1" "$2" 2>/dev/null || ! [ -d "/proc/$2" ]', "sh", force ? "-KILL" : "-TERM", `${pid}`]
             onExited: code => {
-                // Belongs to the system: polkit asks for your password
-                if (code !== 0)
+                // Still there: it belongs to the system, and polkit asks for your password
+                if (code !== 0) {
+                    Auth.explain(`Aether stops ${root.list.find(p => p.pid === job.pid)?.name ?? "a program"}, which belongs to the system.`);
                     Quickshell.execDetached(["pkexec", "kill", job.force ? "-KILL" : "-TERM", `${job.pid}`]);
+                }
                 destroy();
             }
         }

@@ -111,7 +111,7 @@ case "${1:-}" in
             echo "Icon=${icon:-web-browser}"
             echo "Categories=Network;"
             echo "X-Aether-Address=$address"
-        } > "$apps/aether-web-$id.desktop"
+        } > "$apps/.aether-web-$id.new" && mv -f -- "$apps/.aether-web-$id.new" "$apps/aether-web-$id.desktop"      # all at once, the launcher looks right away
         [[ $browser ]] || echo "opens in your normal browser" ;;
     remove)
         file=${2:-}

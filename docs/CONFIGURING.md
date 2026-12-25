@@ -213,6 +213,7 @@ center changes both.
 | `width` | `560` | pixels |
 | `showActions` | `true` | actions among the results, not only after `>` |
 | `showModes` | `true` | the row of modes below the search field |
+| `preview` | `true` | what is in a file, beside the list, while you search for files (`/`) or in what you copied (`;`) |
 | `insert` | `true` | emoji, snippets and old copies go right into the window. Otherwise they are only copied |
 | `searchUrl` | `"https://duckduckgo.com/?q="` | what "search the web" opens |
 | `superKey` | `false` | the `Super` key alone opens the launcher |
@@ -291,7 +292,7 @@ Apps are written as in their desktop files, for example `"org.mozilla.firefox"`.
 | `time.places` | `[]` | world clocks, for example `["Asia/Tokyo"]` |
 | `time.breakEvery` | `0` | minutes until you should look away from the screen, `0` = never |
 | `time.screenTime` | `false` | counts how long you use which app. It stays on this laptop |
-| `agenda.remind` | `10` | minutes before an appointment, `0` = never |
+| `agenda.remind` | `10` | minutes before an appointment, `0` = never. If a link for Zoom, Meet, Teams, Jitsi or the like is in it, the reminder has a button to join |
 | `agenda.folders` | | where calendar files (`.ics`) are, for example from vdirsyncer |
 | `agenda.links` | `[]` | **asks the internet:** calendars at an address: `{ "name": "Work", "url": "https://….ics" }` |
 | `agenda.weekStart` | `1` | `0` = Sunday, `1` = Monday, `6` = Saturday |
@@ -304,11 +305,13 @@ Apps are written as in their desktop files, for example `"org.mozilla.firefox"`.
 **Asks the internet**, api.open-meteo.com, once you switch it on. Search for your town in
 Settings → Weather. There is no guessing of the place from your internet address.
 
-| Key | Default |
-|---|---|
-| `enabled` | `false` |
-| `locationName`, `latitude`, `longitude` | `""` |
-| `fahrenheit` | `false` |
+| Key | Default | Notes |
+|---|---|---|
+| `enabled` | `false` | |
+| `locationName`, `latitude`, `longitude` | `""` | |
+| `fahrenheit` | `false` | |
+| `air` | `true` | the quality of the air, pollen (only in Europe) and how strong the sun is |
+| `warn` | `false` | a notification when rain is coming within two hours |
 
 ### `ai`
 
@@ -319,12 +322,30 @@ Settings → Weather. There is no guessing of the place from your internet addre
 | `ollamaUrl` | `"http://127.0.0.1:11434"` | |
 | `ollamaModel` | `"llama3.2"` | |
 | `anthropicModel` | `"claude-opus-4-8"` | |
+| `openaiUrl` | `"https://api.openai.com/v1"` | or any server that speaks like it, such as LM Studio, llama.cpp, vLLM, OpenRouter |
 | `openaiModel` | `"gpt-4o-mini"` | |
 | `systemPrompt` | … | goes before every conversation |
+| `questions` | `[]` | your own questions about selected text: `{ "name": "Formal", "ask": "Write this in a formal way." }` |
 
 The keys for the last two are **not** stored here, but in the keyring of the system. Add them
 in Settings → AI, or with `scripts/ai-key.sh set anthropic`, which reads the key from its
 input.
+
+In the panel of the assistant, a text that you selected or a part of the screen can be what the
+question is about: `aether do askSelection`, `aether do askScreen`. A model has to understand
+pictures for the second one. With Ollama that is `llama3.2-vision`, for example.
+
+### `speech`
+
+`aether do readAloud` reads the text that you selected, with `espeak-ng`. If `piper-tts` and one
+of its voices are installed, they are used instead, and sound like a person. Voices can also lie
+in `~/.local/share/aether-data/voices`.
+
+| Key | Default | Notes |
+|---|---|---|
+| `speed` | `175` | words in a minute |
+| `language` | `""` | such as `"de"` |
+| `command` | `""` | another program that gets the text as its input |
 
 ## Capture and clipboard
 
@@ -363,6 +384,9 @@ input.
 | `session.logoutCommand` | `""` | what "Log out" runs. Empty: leave Hyprland. If you start Hyprland with uwsm, set `"uwsm stop"` |
 | `security.lockBeforeSuspend` | `true` | however the sleep starts: the menu, the lid, or because nobody is there |
 | `security.passwordDialog` | `true` | ask for your password when a program needs more rights. If another program does that already, Aether leaves it to that one |
+
+Settings → Security also has switches for the firewall and for logging in from other computers with
+SSH. They change the system, not this file.
 
 ### `power`
 

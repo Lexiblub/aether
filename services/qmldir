@@ -11,6 +11,7 @@ singleton Usage 1.0 Usage.qml
 singleton Rates 1.0 Rates.qml
 singleton SettingsIndex 1.0 SettingsIndex.qml
 singleton Audio 1.0 Audio.qml
+singleton Speech 1.0 Speech.qml
 singleton SoundEffects 1.0 SoundEffects.qml
 singleton KeyboardLayout 1.0 KeyboardLayout.qml
 singleton Recorder 1.0 Recorder.qml

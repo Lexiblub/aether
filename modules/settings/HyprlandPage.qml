@@ -100,7 +100,7 @@ ColumnLayout {
 
                 StyledSwitch {
                     visible: row.kind === "bool"
-                    checked: !!row.value
+                    on: !!row.value
                     onClicked: HyprConf.set(row.option.path, checked)
                 }
                 TextButton {

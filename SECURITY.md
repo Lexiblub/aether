@@ -30,9 +30,8 @@ This document is the contract.
 
 ### Secrets
 - AI provider API keys are stored in the **system keyring** via `secret-tool`
-  (libsecret) under service `aether`. They are never written to config files, never
-  logged, and never appear in `ps` output (keys are passed via stdin/env-file, not
-  argv).
+  (libsecret) under service `aether`. They are never written to a file, never logged, and
+  never appear in `ps` output (a pipe passes them to `curl`).
 - The passwords of Wi-Fi and VPN connections go to NetworkManager through stdin, never
   through a command line, which other users could read. NetworkManager keeps them.
 - The extension `passwords` reads from `pass` or `rbw`. It never writes a password down. One
@@ -64,8 +63,13 @@ This document is the contract.
 ### Password dialog
 - Aether is a polkit agent: it shows the dialog when a program needs more rights. The
   password goes to polkit's own helper, which checks it. Aether neither keeps nor logs it.
-- The dialog says which program asks, and for what, in polkit's own words. If another agent
-  runs already, Aether stays out of its way.
+- The dialog says which program asks, and for what, in polkit's own words. If Aether itself
+  asks, a sentence above them says why. If another agent runs already, Aether stays out of
+  its way.
+- For Arch, a password dialog that you close without an answer counts as a wrong password,
+  and three wrong ones lock the account for ten minutes. Aether takes back exactly those
+  (`faillock --user … --reset`, which your account may do by itself), and only if no wrong
+  password was typed: neither there, nor before. It never does so while the screen is locked.
 
 ### Login screen (off until you install it)
 - `aether login-screen install` sets up [greetd](https://sr.ht/~kennylevinsen/greetd/) and
@@ -113,6 +117,8 @@ This document is the contract.
   example, give the album cover as a web address, and Aether loads the cover from there.
 - Text from outside (notifications, window titles, Wi-Fi names, clipboard entries, AI
   answers) cannot make Aether load anything. Pictures in it are not fetched.
+- Settings → Security lets you log in from other computers with SSH, off by default, and can
+  limit that to keys. Then it writes one file, `/etc/ssh/sshd_config.d/10-aether.conf`.
 - Settings → Security switches on a firewall, if ufw or firewalld is installed. Then nobody in the
   same network can connect to this laptop, except for what you use yourself: KDE Connect (ports
   1714 to 1764), files that you share with a QR code (47110 to 47119, only while you share one),
@@ -123,13 +129,13 @@ the complete list:
 
 | What | Contacts | When |
 |---|---|---|
-| Weather | `api.open-meteo.com`, and `geocoding-api.open-meteo.com` for the search | once switched on. It gets the place that you chose; there is no guessing from your address |
+| Weather | `api.open-meteo.com`, `air-quality-api.open-meteo.com` for the air, and `geocoding-api.open-meteo.com` for the search | once switched on. It gets the place that you chose; there is no guessing from your address |
 | Exchange rates | `api.frankfurter.dev` | once switched on, once a day. It does not learn the amounts |
 | Words of songs | `lrclib.net` | once switched on. It gets artist, title, album and length of what plays while you look at the words |
 | Wallpapers | `wallhaven.cc`, `www.bing.com` | once switched on: when you search, and once a day for the picture of the day |
 | Calendars | the addresses that you enter | once you enter one |
 | Updates | the package servers of pacman, the AUR (`aur.archlinux.org`, through paru or yay), Flatpak's, those of [LVFS](https://fwupd.org) for firmware if you installed fwupd, and `archlinux.org` for the news | once switched on, or when you open the updates |
-| Assistant | `127.0.0.1` for Ollama, `api.anthropic.com` or `api.openai.com` | once switched on, when you ask it something |
+| Assistant | `127.0.0.1` for Ollama, `api.anthropic.com`, `api.openai.com` or the address that you give | once switched on, when you ask it something or want to see its models |
 | A web page as an app | that page, for its picture | when you add one |
 | Searching for programs (`+` in the launcher) | nobody: it searches the list that pacman has already | |
 | Searching the web | nobody: your browser opens | |

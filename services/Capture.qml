@@ -22,7 +22,9 @@ Singleton {
         { id: "code", name: "QR code", icon: "qr_code_scanner", needs: "zbarimg" },
         { id: "color", name: "Color", icon: "colorize" },
         { id: "pin", name: "Pin", icon: "keep" },
-        { id: "record", name: "Video", icon: "videocam" }
+        { id: "record", name: "Video", icon: "videocam" },
+        { id: "long", name: "Long", icon: "swipe_vertical", needs: "perl" },
+        { id: "measure", name: "Measure", icon: "straighten" }
     ]
     property string mode: "picture"
     property int delay: 0               // seconds, for the next one only
@@ -43,6 +45,8 @@ Singleton {
     // ----- choose a part -----
 
     function begin(what: string): void {
+        if (longPart)
+            return endLong(true);
         if (Visibilities.current === "capture" || counting.running)
             return cancel();
         mode = what || "picture";
@@ -73,6 +77,14 @@ Singleton {
     /** Lets you choose a part, and gives { screen, x, y, w, h } to that function, or null. */
     function choosePart(done): void {
         begin("part");
+        forWhom = done;
+    }
+
+    /** Lets you choose a part, and gives a picture of it to that function, not larger than that. */
+    property int largest: 0
+    function choosePicture(largest: int, done): void {
+        begin("give");
+        root.largest = largest;
         forWhom = done;
     }
 
@@ -119,7 +131,7 @@ Singleton {
             pointer=$3 number=$4; shift 4
             for screen; do grim $pointer -t ppm -o "$screen" "still-$number-$screen.ppm" & done
             wait
-            for tool in tesseract zbarimg gpu-screen-recorder wf-recorder; do command -v $tool; done`, "sh",
+            for tool in tesseract zbarimg gpu-screen-recorder wf-recorder perl; do command -v $tool; done`, "sh",
             root.place, Paths.expandHome(Config.capture.folder), Config.capture.pointer ? "-c" : "", `${count}`, ...screens]
         onStarted: count++
         stdout: StdioCollector {
@@ -136,6 +148,45 @@ Singleton {
                 found[name] = `${root.place}/still-${count - 1}-${name}.ppm`;
             root.pictures = found;
             Visibilities.open("capture", "");
+        }
+    }
+
+    // ----- a long picture of something that scrolls -----
+
+    property string longPart: ""        // "x,y wxh" while it is taken
+    property int longHigh: 0            // how long it is by now
+    property bool longLost: false       // scrolled too far at once
+
+    function beginLong(part: string): void {
+        longHigh = 0;
+        longLost = false;
+        longPart = part;
+        longPicture.file = nameFor(Config.capture.folder, "Long", "png");
+        longPicture.running = true;
+    }
+
+    function endLong(keep: bool): void {
+        longPicture.write(keep ? "done\n" : "stop\n");
+    }
+
+    Process {
+        id: longPicture
+        property string file
+        command: ["perl", `${Paths.scripts}/long-picture.pl`, root.longPart, file]
+        stdinEnabled: true
+        stdout: SplitParser {
+            onRead: line => {
+                root.longLost = line === "lost";
+                if (line.startsWith("high "))
+                    root.longHigh = parseInt(line.slice(5));
+            }
+        }
+        onExited: code => {
+            root.longPart = "";
+            if (code === 0)
+                root.keep(file);
+            else if (code !== 3)
+                Indicator.say("error", "The long picture did not work");
         }
     }
 

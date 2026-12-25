@@ -22,6 +22,18 @@ ColumnLayout {
             checked: Config.weather.fahrenheit
             onToggled: v => Config.weather.fahrenheit = v
         }
+        OptionToggle {
+            label: "Air, pollen and sun"
+            desc: "How clean the air is, which pollen flies (in Europe), and how strong the sun is"
+            checked: Config.weather.air
+            onToggled: v => Config.weather.air = v
+        }
+        OptionToggle {
+            label: "Say when rain is coming"
+            desc: "A notification, up to two hours before"
+            checked: Config.weather.warn
+            onToggled: v => Config.weather.warn = v
+        }
     }
 
     SettingsGroup {

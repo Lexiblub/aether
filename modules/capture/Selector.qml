@@ -51,6 +51,12 @@ Variants {
             return windows.find(w => x >= w.x && y >= w.y && x < w.x + w.w && y < w.y + w.h) ?? null;
         }
 
+        /** The size in the units of the screen, and in its pixels if those are smaller. */
+        function sizeOf(part): string {
+            const [w, h] = [part.w, part.h].map(Math.round), [pw, ph] = [part.w * density, part.h * density].map(Math.round);
+            return density === 1 ? `${w} × ${h}` : `${w} × ${h}  (${pw} × ${ph} pixels)`;
+        }
+
         /** Cuts a part out of the still picture. 'larger' makes small letters easier to read. */
         function cut(part, file: string, larger: real, done): void {
             const x = Math.max(0, Math.round(part.x * density)), y = Math.max(0, Math.round(part.y * density));
@@ -77,19 +83,30 @@ Variants {
                 Capture.cancel();
                 return done({ screen: screen.name, x: Math.round(all.x), y: Math.round(all.y), w: Math.round(all.w), h: Math.round(all.h) });
             }
+            const monitor = Hyprland.monitorFor(screen);
+            if (mode === "long") {
+                // With room below for the button that ends it
+                const all = part ?? { x: 0, y: 0, w: width, h: height - 60 };
+                Capture.cancel();
+                return Capture.beginLong(`${Math.round(all.x + (monitor?.x ?? 0))},${Math.round(all.y + (monitor?.y ?? 0))} ${Math.round(all.w)}x${Math.round(all.h)}`);
+            }
             if (mode === "record") {
-                const monitor = Hyprland.monitorFor(screen), wait = Capture.delay;
+                const wait = Capture.delay;
                 Capture.cancel();
                 Capture.delay = wait;
                 Recorder.start(part ? `${Math.round(part.x + (monitor?.x ?? 0))},${Math.round(part.y + (monitor?.y ?? 0))} ${Math.round(part.w)}x${Math.round(part.h)}` : "", screen.name);
                 return;
             }
+            const size = Math.max(all.w, all.h) * density;
             const kept = mode === "picture" ? Capture.nameFor(Config.capture.folder, "Screenshot", "png") : `${Capture.place}/${mode}-${Date.now()}.png`;
             const whom = Capture.forWhom;
-            cut(all, kept, mode === "text" ? 2 : 1, () => {
+            cut(all, kept, mode === "text" ? 2 : mode === "give" ? Math.min(1, Capture.largest / size) : 1, () => {
                 Capture.cancel();
                 Capture.forWhom = whom;
-                if (mode === "picture")
+                if (mode === "give") {
+                    Capture.forWhom = null;
+                    whom(kept);
+                } else if (mode === "picture")
                     Capture.keep(kept);
                 else if (mode === "pin")
                     Capture.pin(kept, all.x, all.y, all.w, all.h);
@@ -99,6 +116,7 @@ Variants {
         }
 
         onVisibleChanged: {
+            ruler.copied = "";
             part = null;
             dragging = false;
         }
@@ -123,7 +141,7 @@ Variants {
 
         // Everything but the chosen part is dark
         Repeater {
-            model: Capture.mode === "color" ? [] : [0, 1, 2, 3]
+            model: Capture.mode === "color" || Capture.mode === "measure" && !win.part ? [] : [0, 1, 2, 3]
 
             Rectangle {
                 required property int modelData
@@ -162,7 +180,7 @@ Variants {
             StyledText {
                 id: size
                 anchors.centerIn: parent
-                text: win.part ? `${Math.round(win.part.w * win.density)} × ${Math.round(win.part.h * win.density)}` : ""
+                text: !win.part ? "" : Capture.mode === "measure" ? win.sizeOf(win.part) : `${Math.round(win.part.w * win.density)} × ${Math.round(win.part.h * win.density)}`
                 font.pixelSize: Appearance.font.small
             }
         }
@@ -177,6 +195,8 @@ Variants {
             onPressed: event => {
                 win.from = Qt.point(event.x, event.y);
                 win.dragging = false;
+                if (Capture.mode === "measure")
+                    win.part = null;
             }
             onPositionChanged: event => {
                 if (Capture.mode === "color")
@@ -185,7 +205,7 @@ Variants {
                     win.dragging = true;
                     const x = Math.max(0, Math.min(win.from.x, event.x)), y = Math.max(0, Math.min(win.from.y, event.y));
                     win.part = { x, y, w: Math.min(win.width, Math.max(win.from.x, event.x)) - x, h: Math.min(win.height, Math.max(win.from.y, event.y)) - y };
-                } else if (!pressed) {
+                } else if (!pressed && Capture.mode !== "measure") {
                     win.part = win.windowAt(event.x, event.y);
                 }
             }
@@ -197,13 +217,64 @@ Variants {
                     Capture.cancel();
                     return Capture.pick(color);
                 }
+                if (Capture.mode === "measure") {
+                    // Stays open for the next thing. A part that you dragged stays until the next click
+                    const what = win.dragging ? win.part : ruler.reach;
+                    win.dragging = false;
+                    if (what)
+                        Apps.copy(ruler.copied = `${Math.round(what.w)} × ${Math.round(what.h)}`);
+                    return;
+                }
                 const small = !win.dragging || win.part.w < 3 || win.part.h < 3;
                 win.dragging = false;
                 win.choose(small ? win.windowAt(event.x, event.y) : win.part);
             }
             onExited: {
-                if (!pressed)
+                if (!pressed && Capture.mode !== "measure")
                     win.part = null;
+            }
+        }
+
+        // ----- how large something is -----
+        Item {
+            id: ruler
+
+            property string copied: ""
+
+            // From the pointer as far as the color stays the same
+            readonly property var reach: Capture.mode === "measure" && loupe.bytes && mouse.containsMouse && !win.part ? loupe.reach(mouse.mouseX, mouse.mouseY) : null
+
+            component Line: Rectangle {
+                color: Theme.primary
+            }
+
+            visible: reach !== null
+            anchors.fill: parent
+
+            Line { x: ruler.reach?.x ?? 0; y: Math.floor(mouse.mouseY); width: ruler.reach?.w ?? 0; height: 1 }
+            Line { x: ruler.reach?.x ?? 0; y: Math.floor(mouse.mouseY) - 5; width: 1; height: 11 }
+            Line { x: (ruler.reach?.x ?? 0) + (ruler.reach?.w ?? 0) - 1; y: Math.floor(mouse.mouseY) - 5; width: 1; height: 11 }
+            Line { x: Math.floor(mouse.mouseX); y: ruler.reach?.y ?? 0; width: 1; height: ruler.reach?.h ?? 0 }
+            Line { x: Math.floor(mouse.mouseX) - 5; y: ruler.reach?.y ?? 0; width: 11; height: 1 }
+            Line { x: Math.floor(mouse.mouseX) - 5; y: (ruler.reach?.y ?? 0) + (ruler.reach?.h ?? 0) - 1; width: 11; height: 1 }
+
+            StyledRect {
+                x: mouse.mouseX + (mouse.mouseX + width + 20 > win.width ? -width - 14 : 14)
+                y: mouse.mouseY + (mouse.mouseY + 50 > win.height ? -height - 14 : 14)
+                width: measured.implicitWidth + 20
+                height: 28
+                radius: 14
+                color: Theme.surfaceContainer
+                border.width: 1
+                border.color: Theme.outlineVariant
+
+                StyledText {
+                    id: measured
+                    anchors.centerIn: parent
+                    text: ruler.reach ? win.sizeOf(ruler.reach) : ""
+                    font.weight: 600
+                    font.pixelSize: Appearance.font.small
+                }
             }
         }
 
@@ -234,9 +305,29 @@ Variants {
                 return bytes ? Qt.rgba(bytes[at] / 255, bytes[at + 1] / 255, bytes[at + 2] / 255, 1) : "black";
             }
 
+            /** The part around a place, as wide and as high as its color goes on. */
+            function reach(x: real, y: real): var {
+                const w = still.sourceSize.width, h = still.sourceSize.height;
+                const px = Math.max(0, Math.min(w - 1, Math.floor(x * win.density))), py = Math.max(0, Math.min(h - 1, Math.floor(y * win.density)));
+                const at = start + py * stride + px * 3;
+                const r = bytes[at], g = bytes[at + 1], b = bytes[at + 2];
+                const same = i => Math.abs(bytes[i] - r) + Math.abs(bytes[i + 1] - g) + Math.abs(bytes[i + 2] - b) < 20;
+                let left = px, right = px, top = py, bottom = py;
+                while (left > 0 && same(at - (px - left + 1) * 3))
+                    left--;
+                while (right < w - 1 && same(at + (right - px + 1) * 3))
+                    right++;
+                while (top > 0 && same(at - (py - top + 1) * stride))
+                    top--;
+                while (bottom < h - 1 && same(at + (bottom - py + 1) * stride))
+                    bottom++;
+                return { x: left / win.density, y: top / win.density, w: (right - left + 1) / win.density, h: (bottom - top + 1) / win.density };
+            }
+
+            readonly property bool needed: (Capture.mode === "color" || Capture.mode === "measure") && win.visible
             readonly property bool wanted: Capture.mode === "color" && win.visible
-            onWantedChanged: {
-                if (wanted)
+            onNeededChanged: {
+                if (needed)
                     return read();
                 bytes = null;
                 raw.path = "";
@@ -329,7 +420,7 @@ Variants {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: 4
 
-                    visible: Capture.mode !== "part"
+                    visible: Capture.mode !== "part" && Capture.mode !== "give"
 
                     Repeater {
                         model: Capture.modes
@@ -339,7 +430,7 @@ Variants {
                             required property int index
                             kind: Capture.mode === modelData.id ? "filled" : "plain"
                             icon: modelData.icon
-                            text: modelData.name
+                            text: win.width > 1000 || Capture.mode === modelData.id ? modelData.name : ""
                             onClicked: Capture.mode = modelData.id
                         }
                     }
@@ -366,12 +457,14 @@ Variants {
                         readonly property var need: Capture.modes.find(m => m.id === Capture.mode)?.needs ?? ""
                         text: need && !Capture.tools[need] ? `This needs ${need === "zbarimg" ? "zbar" : need}, which is not installed`
                             : Capture.mode === "color" ? "Click a color to copy it"
-                            : Capture.mode === "part" ? "Drag over the part that the others may see" : "Drag over a part, click a window, or press Enter for the whole screen"
+                            : Capture.mode === "measure" ? ruler.copied ? `${ruler.copied} is copied` : "Point at something to see its size, or drag. A click copies it"
+                            : Capture.mode === "long" ? "Choose the part that you want to scroll through"
+                            : Capture.mode === "part" ? "Drag over the part that the others may see" : Capture.mode === "give" ? "Drag over the part that you want to ask about, or click a window" : "Drag over a part, click a window, or press Enter for the whole screen"
                         font.pixelSize: Appearance.font.small
                         color: Theme.overSurfaceVariant
                     }
                     Choice {
-                        visible: Capture.mode === "part"
+                        visible: Capture.mode === "part" || Capture.mode === "give"
                         icon: "arrow_back"
                         text: "Back"
                         onClicked: Capture.cancel()
@@ -415,7 +508,7 @@ Variants {
                         onClicked: Config.capture.gif = !on
                     }
                     Repeater {
-                        model: Capture.mode === "color" || Capture.mode === "part" ? 0 : [3, 10]
+                        model: Capture.mode === "color" || Capture.mode === "part" || Capture.mode === "give" ? 0 : [3, 10]
 
                         Choice {
                             required property int modelData
@@ -439,13 +532,14 @@ Variants {
             focus: true
             Keys.onPressed: event => {
                 const n = event.key - Qt.Key_1;
+                const special = Capture.mode === "part" || Capture.mode === "give";     // someone waits for the answer
                 if (event.key === Qt.Key_Escape)
                     Capture.cancel();
                 else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
-                    Capture.mode === "color" ? undefined : win.choose(null);
-                else if (n >= 0 && n < Capture.modes.length)
+                    Capture.mode === "color" || Capture.mode === "measure" ? undefined : win.choose(null);
+                else if (!special && n >= 0 && n < Capture.modes.length)
                     Capture.mode = Capture.modes[n].id;
-                else if (event.key === Qt.Key_Tab)
+                else if (!special && event.key === Qt.Key_Tab)
                     Capture.mode = Capture.modes[(Capture.modes.findIndex(m => m.id === Capture.mode) + 1) % Capture.modes.length].id;
                 else
                     return;

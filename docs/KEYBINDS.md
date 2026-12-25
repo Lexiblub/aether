@@ -87,9 +87,16 @@ within that part. Two keys get you to a button, three to a single line of text.
 | `Super + Shift + R` | start or stop a recording |
 | `Super + Shift + C` | color picker |
 
-While you choose a part: `Tab` or `1` to `6` change what happens with it, `Enter` takes the
-whole screen, `Esc` stops. In the editor, each tool shows its letter when the pointer is on
-it. `1` to `8` choose a color, `Ctrl + Z` takes back, `Ctrl + C` copies and `Ctrl + S` saves.
+While you choose a part: `Tab` or `1` to `8` change what happens with it, `Enter` takes the
+whole screen, `Esc` stops. The last two are for things that don't fit on the screen, and for
+measuring:
+
+- **Long screenshot:** choose the part that moves, and then scroll slowly. Aether puts the
+  pieces together. It works with a mouse wheel, a touchpad and the keys, in any program.
+- **Measure:** drag over something, and read how wide and high it is.
+
+In the editor, each tool shows its letter when the pointer is on it. `1` to `8` choose a color,
+`Ctrl + Z` takes back, `Ctrl + C` copies and `Ctrl + S` saves.
 
 ## Special keys on your laptop
 
@@ -122,7 +129,9 @@ keyboard from the bottom. Settings → Touch and tablet changes all of it.
 ## In the launcher
 
 Move with `↑` and `↓`, `Enter` runs. `→` shows what else can be done with a result, and
-`Alt + 1` to `9` run one directly. The first character that you type switches the mode:
+`Alt + 1` to `9` run one directly. For an app, `→` also has its web page and *Remove it from
+this laptop*. With files and copied things, you see what is in them on the right. The first
+character that you type switches the mode:
 
 | | |
 |---|---|
@@ -147,6 +156,7 @@ It also understands sentences, without any mode:
 | `timer 10 min tea` | |
 | `alarm 7:30`, `alarm every monday 6:45` | |
 | `remind me at 15:30 call Kim` | |
+| `remind me every 45m drink` | quietly, again and again. Also `every 2 hours`, `every 3 days at 9:00` |
 | `event tomorrow 15:00 dentist` | goes into your calendar |
 | `todo buy milk`, `note an idea` | |
 | `shutdown in 45 min`, `turn off at 23:30` | |
@@ -166,7 +176,9 @@ It also understands sentences, without any mode:
 ## Changing keys
 
 **Settings → Shortcuts** has all of them. There you can change them, add your own for any
-action or command, and see when two want the same key.
+action or command, and see when two want the same key. Some actions have no key until you
+give them one: *Ask about the selected text*, *Ask about a part of the screen*, *Read the
+selected text aloud*, *Join the video meeting*, *Long screenshot*, and many more.
 
 In your own `~/.config/hypr/hyprland.lua` it looks like this:
 

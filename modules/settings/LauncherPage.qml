@@ -49,6 +49,12 @@ ColumnLayout {
         }
 
         OptionToggle {
+            label: "Show what is in it"
+            desc: "Beside the list, while you search for files or in what you copied"
+            checked: Config.launcher.preview
+            onToggled: v => Config.launcher.preview = v
+        }
+        OptionToggle {
             label: "Insert what you choose"
             desc: "Emoji, snippets and old copies go right into the window you are in. Otherwise they are only copied."
             checked: Config.launcher.insert

@@ -23,8 +23,14 @@ PanelWindow {
     function submit(): void {
         if (!flow?.isResponseRequired)
             return;
-        flow.submit(field.text);
+        Auth.answer(field.text);
         field.clear();
+    }
+
+    Shortcut {
+        // Also while it is being checked, when the field below is off
+        sequence: "Escape"
+        onActivated: win.flow?.cancelAuthenticationRequest()
     }
 
     StyledRect {
@@ -80,9 +86,18 @@ PanelWindow {
 
             StyledText {
                 Layout.fillWidth: true
+                visible: text !== ""
+                text: Auth.reason
+                wrapMode: Text.Wrap
+                elide: Text.ElideNone
+            }
+            StyledText {
+                Layout.fillWidth: true
                 text: win.flow?.message ?? ""
                 wrapMode: Text.Wrap
                 elide: Text.ElideNone
+                font.pixelSize: Auth.reason ? Appearance.font.small : Appearance.font.normal
+                color: Auth.reason ? Theme.overSurfaceVariant : Theme.overSurface
             }
 
             // Whose password, if there is a choice
@@ -117,7 +132,6 @@ PanelWindow {
                     if (enabled)
                         forceActiveFocus();
                 }
-                Keys.onEscapePressed: win.flow?.cancelAuthenticationRequest()
             }
 
             StyledText {

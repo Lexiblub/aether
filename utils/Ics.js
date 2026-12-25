@@ -13,6 +13,27 @@ function unescape(text) {
     return text.replace(/\\n/gi, "\n").replace(/\\([\\;,])/g, "$1");
 }
 
+// Hosts of video meetings, and what the rest of the link looks like if it is not the help page
+const MEETINGS = [
+    [/(^|\.)zoom\.(us|com)$/, /^\/(j|my|w|s|wc)\//], [/(^|\.)teams\.(microsoft|live)\.com$/, /meetup-join|^\/meet\//],
+    [/^meet\.google\.com$/, /^\/[a-z]/], [/\.webex\.com$/, /j\.php|^\/(meet|join|wbxmjs)/], [/^discord\.gg$|^join\.skype\.com$|^facetime\.apple\.com$/, /./],
+    [/^(meet|jitsi|bbb\d*|conf|conference|call|video)\.|bigbluebutton|(^|\.)(whereby\.com|8x8\.vc|bluejeans\.com|chime\.aws|gotomeeting\.com|talky\.io|jit\.si)$/, /^\/./],
+    [/./, /^\/(index\.php\/)?call\/\w+$/]        // Nextcloud Talk
+];
+
+/** The link to the video meeting in a text, or "". */
+function meetingIn(text) {
+    for (let link of text.replace(/&amp;/g, "&").match(/https:\/\/[^\s<>"'\\)\]]+/g) || []) {
+        const wrapped = link.match(/safelinks\.protection\.outlook\.com\/.*[?&]url=(https%3A[^&]+)/i);
+        if (wrapped)
+            link = wrapped[1].replace(/%([0-7][0-9a-f])/gi, (_, code) => String.fromCharCode(parseInt(code, 16)));
+        const [, host, path] = link.match(/^https:\/\/([^\/?#]+)(.*)$/) || [];
+        if (host && MEETINGS.some(([a, b]) => a.test(host.toLowerCase()) && b.test(path)))
+            return link.replace(/[.,;:]+$/, "");
+    }
+    return "";
+}
+
 /** "20261225T090000Z" -> { wall, utc, allDay } */
 function time(value) {
     const m = value.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?/);
@@ -68,7 +89,7 @@ function parse(text) {
         if (name === "BEGIN") {
             inside.push(value);
             if (value === "VEVENT")
-                event = { uid: "", start: 0, end: null, allDay: false, summary: "", location: "", text: "", zone: "", rule: null, except: [], extra: [], instead: null, cancelled: false, alarms: [] };
+                event = { uid: "", start: 0, end: null, allDay: false, summary: "", location: "", meeting: "", links: "", zone: "", rule: null, except: [], extra: [], instead: null, cancelled: false, alarms: [] };
             else if (value === "VTIMEZONE")
                 zone = { id: "", changes: [] };
             else if (zone && (value === "STANDARD" || value === "DAYLIGHT"))
@@ -78,6 +99,8 @@ function parse(text) {
         if (name === "END") {
             inside.pop();
             if (value === "VEVENT" && event) {
+                event.meeting = event.meeting || meetingIn(`${event.location}\n${event.summary}\n${event.links}`);
+                delete event.links;         // descriptions are long, and nothing shows them
                 if (event.start !== null && !event.cancelled || event.instead !== null)
                     events.push(event);
                 event = null;
@@ -98,7 +121,9 @@ function parse(text) {
             const tz = (head.match(/;TZID="?([^";:]+)/i) || [])[1] || "";
             if (name === "SUMMARY") event.summary = unescape(value);
             else if (name === "LOCATION") event.location = unescape(value);
-            else if (name === "DESCRIPTION") event.text = unescape(value);
+            else if (name === "DESCRIPTION" || name === "URL") event.links += `\n${unescape(value)}`;
+            else if (name === "CONFERENCE" || name === "X-GOOGLE-CONFERENCE" || name === "X-MICROSOFT-SKYPETEAMSMEETINGURL")
+                event.meeting = /^https:\/\/[^\s<>"'\\]+$/.test(value) ? value : event.meeting;
             else if (name === "UID") event.uid = value;
             else if (name === "STATUS") event.cancelled = value === "CANCELLED";
             else if (name === "RRULE") event.rule = rule(value);
@@ -302,7 +327,7 @@ function repeat(start, r, from, to, limit) {
 
 /**
  * Everything that happens between two moments, in order:
- * { start, end, allDay, summary, location, text, uid, repeats, alarms }
+ * { start, end, allDay, summary, location, meeting: the link to join it, uid, repeats, alarms }
  */
 function expand(calendar, from, to) {
     const { events, zones } = calendar;
@@ -324,7 +349,7 @@ function expand(calendar, from, to) {
             // A day can have 23 or 25 hours: count whole days on the wall
             const end = e.allDay ? real(wall + Math.max(DAY, length), "", zones) : start + length;
             if (start < to && (end > from || start >= from))
-                out.push({ start, end, allDay: e.allDay, summary: e.summary, location: e.location, text: e.text, uid: e.uid, repeats: !!e.rule, alarms: e.alarms });
+                out.push({ start, end, allDay: e.allDay, summary: e.summary, location: e.location, meeting: e.meeting, uid: e.uid, repeats: !!e.rule, alarms: e.alarms });
         };
         if (!e.rule && !e.extra.length) {
             if (first < to && first + Math.max(length, 1) > from)

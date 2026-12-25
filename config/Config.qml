@@ -32,6 +32,7 @@ Singleton {
     property alias wallpaper: wallpaperJson
     property alias weather: weatherJson
     property alias ai: aiJson
+    property alias speech: speechJson
     property alias clipboard: clipboardJson
     property alias lock: lockJson
     property alias session: sessionJson
@@ -216,6 +217,7 @@ Singleton {
                 property bool showActions: true
                 property real width: 560
                 property bool showModes: true             // the row of modes below the search field
+                property bool preview: true               // what is in a file, while you search for files
                 property bool insert: true                // paste emoji, snippets and old copies at once
                 property bool currency: false             // privacy: opt-in network call, once a day
                 property string searchUrl: "https://duckduckgo.com/?q="
@@ -387,6 +389,8 @@ Singleton {
                 property string latitude: ""
                 property string longitude: ""
                 property bool fahrenheit: false
+                property bool air: true                   // the quality of the air, pollen, and how strong the sun is
+                property bool warn: false                 // a notification when rain is coming
             }
 
             property JsonObject ai: JsonObject {
@@ -396,8 +400,17 @@ Singleton {
                 property string ollamaUrl: "http://127.0.0.1:11434"
                 property string ollamaModel: "llama3.2"
                 property string anthropicModel: "claude-opus-4-8"
+                property string openaiUrl: "https://api.openai.com/v1"      // or any server that speaks like it
                 property string openaiModel: "gpt-4o-mini"
                 property string systemPrompt: "You are a concise, helpful desktop assistant. Prefer short answers."
+                property var questions: []                // of your own, about selected text: { name, ask }
+            }
+
+            property JsonObject speech: JsonObject {
+                id: speechJson
+                property int speed: 175                   // words in a minute
+                property string language: ""              // such as "de", "" = the program decides
+                property string command: ""               // one of your own, which gets the text as its input
             }
 
             property JsonObject clipboard: JsonObject {

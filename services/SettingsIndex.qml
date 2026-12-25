@@ -18,7 +18,7 @@ Singleton {
         { id: "wallpaper", icon: "wallpaper", label: "Wallpaper", words: "background picture slideshow video bing wallhaven widgets desktop icons", file: "WallpaperPage.qml" },
         { id: "style", icon: "blur_on", label: "Window style", words: "gaps border blur glass animations shadow rounding opacity", file: "WindowStylePage.qml" },
         { id: "fonts", icon: "match_case", label: "Fonts, pointer and icons", words: "cursor theme size text scaling", file: "FontsPage.qml" },
-        { id: "access", icon: "accessibility_new", label: "Accessibility", words: "color blind invert gray contrast zoom magnifier mono large pointer motion", file: "AccessibilityPage.qml" },
+        { id: "access", icon: "accessibility_new", label: "Accessibility", words: "color blind invert gray contrast zoom magnifier mono large pointer motion read aloud speak voice speech", file: "AccessibilityPage.qml" },
         { group: "Desktop", id: "bar", icon: "space_dashboard", label: "Bar", file: "BarPage.qml" },
         { id: "windows", icon: "select_window_2", label: "Windows and dock", words: "overview switcher corners scratchpad rules workspaces monitor gaps alone arrangement project session", file: "WindowsPage.qml" },
         { id: "modes", icon: "tune", label: "Modes", words: "work evening presentation focus routine automation profile schedule wifi", file: "ModesPage.qml" },
@@ -38,7 +38,7 @@ Singleton {
         { id: "weather", icon: "partly_cloudy_day", label: "Weather", file: "WeatherPage.qml" },
         { id: "ai", icon: "smart_toy", label: "AI", file: "AiPage.qml" },
         { group: "System", id: "system", icon: "laptop_chromebook", label: "System", words: "info about install more extras programs updates usb drives disk space password printer print cups backup restore reset save", file: "SystemPage.qml" },
-        { id: "security", icon: "shield", label: "Security and lock screen", words: "password fingerprint privacy firewall ufw password face picture avatar user account", file: "SecurityPage.qml" },
+        { id: "security", icon: "shield", label: "Security and lock screen", words: "password fingerprint privacy firewall ufw face picture avatar user account ssh remote log in from another computer who listens ports login screen greeter", file: "SecurityPage.qml" },
         { id: "extensions", icon: "extension", label: "Extensions", words: "plugins addons hooks events automation commands", file: "ExtensionsPage.qml" },
         { id: "hyprland", icon: "data_object", label: "Everything in Hyprland", words: "advanced all options config", file: "HyprlandPage.qml" },
         { id: "about", icon: "info", label: "About", file: "AboutPage.qml" }

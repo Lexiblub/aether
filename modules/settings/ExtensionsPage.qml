@@ -66,7 +66,7 @@ ColumnLayout {
                         onClicked: Apps.openWith(row.modelData.folder)
                     }
                     StyledSwitch {
-                        checked: row.on
+                        on: row.on
                         onClicked: Plugins.set(row.modelData.id, checked)
                     }
                 }

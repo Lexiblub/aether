@@ -123,7 +123,7 @@ ColumnLayout {
                     }
                 }
                 StyledSwitch {
-                    checked: row.entry.on !== false
+                    on: row.entry.on !== false
                     onClicked: row.set({ on: checked })
                 }
                 IconButton {

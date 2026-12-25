@@ -136,7 +136,7 @@ RowLayout {
                         ColumnLayout {
                             id: words
                             anchors.left: parent.left
-                            anchors.right: remove.left
+                            anchors.right: join.visible ? join.left : remove.left
                             anchors.leftMargin: 20
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 0
@@ -148,7 +148,7 @@ RowLayout {
                             StyledText {
                                 Layout.fillWidth: true
                                 text: [event.modelData.allDay ? "All day" : `${Qt.formatTime(new Date(event.modelData.start), "HH:mm")} – ${Qt.formatTime(new Date(event.modelData.end), "HH:mm")}`,
-                                    event.modelData.location.split("\n")[0], Agenda.calendars.length > 1 ? event.modelData.calendar : ""].filter(t => t).join("  ·  ")
+                                    event.modelData.meeting && event.modelData.location.includes(event.modelData.meeting) ? "" : event.modelData.location.split("\n")[0], Agenda.calendars.length > 1 ? event.modelData.calendar : ""].filter(t => t).join("  ·  ")
                                 font.pixelSize: Appearance.font.small
                                 color: Theme.overSurfaceVariant
                             }
@@ -156,6 +156,22 @@ RowLayout {
 
                         HoverHandler {
                             id: over
+                        }
+                        TextButton {
+                            id: join
+                            visible: !!event.modelData.meeting && !event.past
+                            anchors.right: remove.visible ? remove.left : parent.right
+                            anchors.rightMargin: Appearance.padding.small
+                            anchors.verticalCenter: parent.verticalCenter
+                            implicitHeight: 28
+                            // The next one stands out, from ten minutes before it begins
+                            kind: event.modelData.start - clock.date.getTime() < 600000 ? "filled" : "tonal"
+                            icon: "video_call"
+                            text: "Join"
+                            onClicked: {
+                                Visibilities.close("dashboard");
+                                Apps.openWith(event.modelData.meeting);
+                            }
                         }
                         IconButton {
                             id: remove

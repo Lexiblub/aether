@@ -18,10 +18,12 @@ Singleton {
     }
 
     function turn(on: bool): void {
+        Auth.explain(on ? "Aether switches the firewall on." : "Aether switches the firewall off.");
         worker.exec([looker.script, on ? "on" : "off"]);
     }
 
     function letIn(): void {
+        Auth.explain("Aether adds rules to the firewall: for your phone, for files that you share, and for guests of the hotspot.");
         worker.exec([looker.script, "let-in"]);
     }
 

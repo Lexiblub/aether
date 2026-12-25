@@ -93,11 +93,69 @@ Singleton {
         }
     }
 
+    // ----- where an app comes from -----
+
+    // { "<id>": { kind, name, version, size, from, page } }, those that someone asked for
+    property var origins: ({})
+
+    function origin(app): var {
+        if (!origins[app.id] && !asking.asked)
+            Qt.callLater(() => asking.ask(app.id));
+        return origins[app.id] ?? null;
+    }
+
+    Process {
+        id: asking
+        property string asked: ""
+        function ask(id: string): void {
+            if (asked)
+                return;
+            asked = id;
+            command = [`${Paths.scripts}/app-package.sh`, "about", id];
+            running = true;
+        }
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const [kind, name, version, size, from, page] = text.replace(/\n$/, "").split("\t");
+                const more = Object.assign({}, root.origins);
+                more[asking.asked] = { kind: kind ?? "", name: name ?? "", version, size, from, page: page ?? "" };
+                asking.asked = "";
+                root.origins = more;
+            }
+        }
+    }
+
+    function describeOrigin(o): string {
+        if (!o)
+            return "Looking where it comes from…";
+        const rest = [o.name, o.version].filter(t => t).join(" ");
+        return ({
+            package: `Package ${rest}, ${o.size}, from ${o.from}`,
+            flatpak: `Flatpak ${rest}${o.size ? `, ${o.size}` : ""}`,
+            web: "A web page as an app",
+            appimage: `${Paths.shortenHome(o.name)}${o.size ? `, ${o.size}` : ""}`,
+            own: "Only the entry in the launcher. No package has it"
+        })[o.kind] ?? "";
+    }
+
+    /** Makes an app of an AppImage. */
+    function addAppImage(file: string): void {
+        Indicator.say("hourglass_top", "One moment…");
+        adder.command = [`${Paths.scripts}/app-package.sh`, "add", file];
+        adder.running = true;
+    }
+
+    Process {
+        id: adder
+        stderr: StdioCollector { id: whyNot }
+        onExited: code => Indicator.say(code === 0 ? "check" : "error", code === 0 ? "It is in the launcher now" : whyNot.text.trim().replace(/^EE /, ""))
+    }
+
     // ----- what you can do with an app -----
 
     /** Entries for a menu, which also work as results of the launcher. */
     function menuFor(app): var {
-        const { pinned, hidden, fast } = Config.apps;
+        const { pinned, hidden, fast } = Config.apps, from = origin(app);
         const flip = (list, on) => on ? [...list, app.id] : list.filter(a => a !== app.id);
         return [
             ...app.actions.map(a => ({ name: a.name, app: a.icon || app.icon, run: () => launch(app, a) })),
@@ -108,7 +166,9 @@ Singleton {
             { name: pinned.includes(app.id) ? "Remove from the favorites" : "Add to the favorites", desc: "First in the launcher, and in the dock", symbol: pinned.includes(app.id) ? "keep_off" : "keep", line: true, stay: true,
                 run: () => Config.apps.pinned = flip(pinned, !pinned.includes(app.id)) },
             { name: "Do not show it any more", desc: "The settings of the launcher bring it back", symbol: "visibility_off", stay: true, run: () => Config.apps.hidden = flip(hidden, true) },
-            { name: "Copy the command", desc: app.command.join(" "), symbol: "content_copy", run: () => copy(app.command.join(" ")) }
+            { name: "Copy the command", desc: app.command.join(" "), symbol: "content_copy", run: () => copy(app.command.join(" ")) },
+            ...(from?.kind === "package" && from.page ? [{ name: "Its web page", desc: from.page, symbol: "language", run: () => openWith(from.page) }] : []),
+            { name: "Remove it from this laptop", desc: describeOrigin(from), symbol: "delete", line: true, later: true, run: () => terminal([`${Paths.scripts}/app-package.sh`, "remove", app.id], true) }
         ];
     }
 
@@ -154,6 +214,7 @@ Singleton {
 
         Process {
             property string text
+            property bool thenPaste: false
             running: true
             command: ["wl-copy", "--type", "text/plain"]
             stdinEnabled: true
@@ -161,14 +222,17 @@ Singleton {
                 write(text);        // not as an argument: everyone can read those
                 stdinEnabled = false;
             }
-            onExited: destroy()
+            onExited: {
+                if (thenPaste)
+                    root.paste();
+                destroy();
+            }
         }
     }
 
-    /** Copies text and pastes it into the window that you were using. */
+    /** Copies text, and when that is done, pastes it into the window that you were using. */
     function insert(text: string): void {
-        copy(text);
-        paste();
+        copier.createObject(root, { text, thenPaste: true });
     }
 
     /** Pastes what is in the clipboard, as if you had pressed the keys for it. */

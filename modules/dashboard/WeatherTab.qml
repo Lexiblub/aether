@@ -52,6 +52,12 @@ ColumnLayout {
                 text: `${Weather.description}, feels like ${Math.round(Weather.feels)}°`
                 color: Theme.overSurfaceVariant
             }
+            StyledText {
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: Weather.rainSoon
+                color: Theme.primary
+            }
         }
         ColumnLayout {
             spacing: 2
@@ -87,6 +93,66 @@ ColumnLayout {
                 visible: Weather.days.length > 0
                 icon: "wb_twilight"
                 text: Weather.days.length ? `${Qt.formatTime(new Date(Weather.days[0].sunrise), "HH:mm")} – ${Qt.formatTime(new Date(Weather.days[0].sunset), "HH:mm")}` : ""
+            }
+        }
+    }
+
+    // ----- the air -----
+    Flow {
+        Layout.fillWidth: true
+        visible: Weather.loaded && Weather.air !== null
+        spacing: Appearance.padding.small
+
+        component Pill: StyledRect {
+            property alias icon: pillIcon.text
+            property alias text: pillText.text
+            property int level: 0       // 0 fine, 1 so-so, 2 bad
+            property string hint
+
+            implicitWidth: pillRow.implicitWidth + Appearance.padding.normal * 2
+            implicitHeight: 28
+            radius: Appearance.rounding.full
+            color: level > 1 ? Theme.alpha(Theme.error, 0.18) : level > 0 ? Theme.secondaryContainer : Theme.surfaceContainer
+
+            RowLayout {
+                id: pillRow
+                anchors.centerIn: parent
+                spacing: 6
+                MaterialIcon {
+                    id: pillIcon
+                    font.pixelSize: Appearance.font.normal
+                    color: Theme.overSurfaceVariant
+                }
+                StyledText {
+                    id: pillText
+                    font.pixelSize: Appearance.font.small
+                }
+            }
+            Hint { text: parent.hint }
+        }
+
+        Pill {
+            icon: "airwave"
+            text: `Air: ${Weather.airText.toLowerCase()}`
+            level: Math.max(0, Weather.airLevel - 1)
+            hint: `Index ${Weather.air?.index ?? 0} on the ${Weather.air?.europe ? "European" : "US"} scale, fine dust ${Math.round(Weather.air?.dust ?? 0)} µg/m³`
+        }
+        Pill {
+            visible: Weather.isDay
+            icon: "wb_sunny"
+            text: `UV ${Weather.air?.uv ?? 0}, ${Weather.uvText}`
+            level: (Weather.air?.uv ?? 0) >= 6 ? 2 : (Weather.air?.uv ?? 0) >= 3 ? 1 : 0
+            hint: (Weather.air?.uv ?? 0) >= 3 ? "Sunscreen is a good idea" : "No sunscreen needed"
+        }
+        Repeater {
+            model: Weather.air?.pollen ?? []
+
+            Pill {
+                required property var modelData
+                icon: "grass"
+                text: `${modelData.name[0].toUpperCase()}${modelData.name.slice(1)}: ${["", "a little", "medium", "a lot"][modelData.level]}`
+                level: modelData.level - 1
+                hint: "Pollen in the air"
             }
         }
     }
