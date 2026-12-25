@@ -13,7 +13,12 @@ Singleton {
     /** Sends a request, such as "j/clients". done(answer) gets the text that comes back. */
     function request(command: string, done): void {
         if (available)
-            conversation.createObject(root, { command, done: done ?? null });
+            ask(Hyprland.requestSocketPath, command, done);
+    }
+
+    /** The same for a program that belongs to Hyprland, such as hyprsunset. */
+    function ask(path: string, command: string, done): void {
+        conversation.createObject(root, { path, command, done: done ?? null });
     }
 
     /** Like request(), for the ones that answer in JSON: "clients", "binds", "monitors all"... */
@@ -78,7 +83,6 @@ Singleton {
             property string command
             property var done
 
-            path: Hyprland.requestSocketPath
             connected: true
             onConnectedChanged: {
                 if (connected) {

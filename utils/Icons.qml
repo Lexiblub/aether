@@ -42,6 +42,14 @@ Singleton {
             "input-gaming": "sports_esports", "input-tablet": "stylus", phone: "smartphone", computer: "computer", "camera-photo": "photo_camera", printer: "print" })[kind] ?? "bluetooth";
     }
 
+    /** For a file, by the end of its name. */
+    function file(ending: string): string {
+        const kinds = { image: "png jpg jpeg gif webp svg bmp avif heic", movie: "mp4 mkv webm mov avi", music_note: "mp3 flac ogg wav m4a opus", picture_as_pdf: "pdf", folder_zip: "zip tar gz xz zst 7z rar",
+            description: "txt md doc docx odt rtf", table_chart: "csv xls xlsx ods", slideshow: "ppt pptx odp", code: "py js ts c cpp h rs go lua sh qml html css json yaml toml java", terminal: "appimage run" };
+        const e = ending.toLowerCase();
+        return Object.keys(kinds).find(k => kinds[k].split(" ").includes(e)) ?? "draft";
+    }
+
     function rotation(orientation: string, auto: bool): string {
         if (auto) return "screen_rotation";
         return ["left-up", "right-up"].includes(orientation) ? "screen_lock_portrait" : "screen_lock_landscape";

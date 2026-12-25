@@ -178,6 +178,8 @@ Singleton {
         return Config.notifs.rules.find(r => r.app === appOf(n) || r.app && r.app === n.desktopEntry) ?? {};
     }
 
+    property bool flashing: false
+
     // ----- receive them -----
 
     NotificationServer {
@@ -216,6 +218,8 @@ Singleton {
             if (!critical && (root.quiet || rule.show === "quiet"))
                 return;
             root.popups = [...root.popups, n].slice(-Config.notifs.maxVisible);
+            if (Config.notifs.flash)
+                root.flashing = true;
             if (Config.notifs.sound && rule.sound !== false && !n.hints["suppress-sound"])
                 Quickshell.execDetached([`${Paths.scripts}/sound.sh`, Config.notifs.sound === "default" ? "message" : Config.notifs.sound]);
         }

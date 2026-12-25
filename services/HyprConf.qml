@@ -202,6 +202,7 @@ Singleton {
         id: file
         path: `${Paths.config}/hyprland.json`
         printErrors: false
+        blockWrites: true       // an option that changes while it is being written would be lost
         // Before anyone changes a value, or the others would be lost
         Component.onCompleted: waitForJob()
         adapter: JsonAdapter {
@@ -222,7 +223,7 @@ Singleton {
     FileView {
         id: script
         path: `${Paths.config}/hyprland.lua`
-        blockLoading: false
+        blockWrites: true       // Hyprland reads it right after that
         printErrors: false
     }
 }

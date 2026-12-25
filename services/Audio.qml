@@ -90,6 +90,11 @@ Singleton {
     function increment(): void { setVolume(volume + Config.sound.step / 100); }
     function decrement(): void { setVolume(volume - Config.sound.step / 100); }
 
+    /** The same on both ears. WirePlumber remembers it. */
+    function setMono(on: bool): void {
+        Quickshell.execDetached(["wpctl", "settings", "--save", "node.features.audio.mono", `${on}`]);
+    }
+
     function toggleMute(): void {
         if (sink?.ready && sink?.audio) {
             sink.audio.muted = !sink.audio.muted;

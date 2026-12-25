@@ -3,6 +3,7 @@ singleton Icons 1.0 Icons.qml
 Fuzzy 1.0 Fuzzy.js
 singleton KeyNames 1.0 KeyNames.qml
 StateFile 1.0 StateFile.qml
+OptionsFile 1.0 OptionsFile.qml
 When 1.0 When.js
 SafeFile 1.0 SafeFile.qml
 Qr 1.0 Qr.js

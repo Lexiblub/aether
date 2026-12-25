@@ -26,6 +26,12 @@ Scope {
     signal closed()
 
     function open(at: Item, list): void {
+        if (item) {
+            // A window that is already open cannot move to another place. This one goes first
+            item = null;
+            Qt.callLater(() => root.open(at, list));
+            return;
+        }
         levels = [];
         entries = list;
         item = at;

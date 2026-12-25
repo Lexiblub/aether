@@ -31,6 +31,8 @@ Singleton {
         { id: "chargeLimit", name: "Stop charging early", when: () => Battery.canLimit, icon: () => "battery_change", sub: () => Battery.limited ? `At ${Battery.limitAt}%` : "Off", on: () => Battery.limited, run: () => Battery.setLimit(!Battery.limited) },
         { id: "autoRotate", name: "Auto-rotate", when: () => ScreenRotation.available, icon: () => Icons.rotation(ScreenRotation.orientation, ScreenRotation.auto), sub: () => ScreenRotation.auto ? "On" : "Locked",
             on: () => ScreenRotation.auto, run: () => ScreenRotation.toggleAuto() },
+        { id: "nightLight", name: "Night light", icon: () => "nightlight", sub: () => NightLight.on ? `${NightLight.kelvin} K` : NightLight.when === "off" ? "Off" : NightLight.when === "sun" ? "After sunset" : "Later", on: () => NightLight.on, run: () => NightLight.toggle() },
+        { id: "darkMode", name: "Dark colors", icon: () => Theme.isDark ? "dark_mode" : "light_mode", sub: () => Config.appearance.dayNight !== "off" ? "By the time of day" : Theme.isDark ? "On" : "Off", on: () => Theme.isDark, run: () => Schemes.toggleDark() },
         { id: "gameMode", name: "Game mode", icon: () => "sports_esports", sub: () => Modes.game ? "Everything for speed" : "Off", on: () => Modes.game, run: () => Modes.game = !Modes.game },
         { id: "focusMode", name: "Focus mode", icon: () => "center_focus_strong", sub: () => Modes.focus ? "Only this window" : "Off", on: () => Modes.focus, run: () => Modes.focus = !Modes.focus },
         { id: "mic", name: "Microphone", when: () => Audio.source !== null, icon: () => Audio.micMuted ? "mic_off" : "mic", sub: () => Audio.micMuted ? "Off" : "On", on: () => !Audio.micMuted, run: () => Audio.toggleMicMute(), page: "sound" },

@@ -1,6 +1,8 @@
 {
   "name": "catppuccin-latte",
+  "label": "Catppuccin Latte",
   "flavor": "light",
+  "pair": "catppuccin-mocha",
   "primary": "#8839ef",
   "onPrimary": "#ffffff",
   "primaryContainer": "#e5d6fb",
@@ -15,11 +17,12 @@
   "onError": "#ffffff",
   "surface": "#eff1f5",
   "onSurface": "#4c4f69",
-  "onSurfaceVariant": "#6c6f85",
+  "onSurfaceVariant": "#5c5f77",
   "surfaceContainerLow": "#e6e9ef",
   "surfaceContainer": "#dce0e8",
   "surfaceContainerHigh": "#ccd0da",
   "surfaceContainerHighest": "#bcc0cc",
   "outline": "#8c8fa1",
-  "outlineVariant": "#bcc0cc"
+  "outlineVariant": "#bcc0cc",
+  "terminal": ["#5c5f77", "#d20f39", "#40a02b", "#df8e1d", "#1e66f5", "#ea76cb", "#179299", "#acb0be", "#6c6f85", "#d20f39", "#40a02b", "#df8e1d", "#1e66f5", "#ea76cb", "#179299", "#bcc0cc"]
 }

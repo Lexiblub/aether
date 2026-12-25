@@ -134,8 +134,14 @@ Singleton {
         { id: "wipeClipboard", group: "Capture", name: "Wipe clipboard", desc: "Forget everything you copied", symbol: "delete_sweep", run: () => ClipboardSvc.wipe() },
 
         // ----- looks -----
+        { id: "wallpaper", group: "Looks", name: "Wallpaper and colors", desc: "Choose a picture or a theme", symbol: "wallpaper", words: "background theme scheme", run: arg => Visibilities.toggle("wallpaper", arg) },
+        { id: "darkMode", group: "Looks", name: "Light or dark", desc: "Switch between the two", symbol: "dark_mode", words: "theme night day", run: () => Schemes.toggleDark() },
+        { id: "nightLight", group: "Looks", name: "Night light", desc: "Warmer colors for the evening", symbol: "nightlight", words: "blue light redshift gammastep hyprsunset", run: () => NightLight.toggle() },
+        { id: "widgets", group: "Looks", name: "Widgets on the desktop", desc: "Add some, move them, take them away", symbol: "widgets", words: "clock conky", run: () => Widgets.arranging = !Widgets.arranging },
+        { id: "invert", group: "Looks", name: "Invert the colors", desc: "Of the whole screen", symbol: "invert_colors", words: "accessibility negative", run: () => Config.filters.invert = !Config.filters.invert },
+        { id: "grayscale", group: "Looks", name: "Only gray", desc: "The screen without colors", symbol: "filter_b_and_w", words: "accessibility monochrome black white", run: () => Config.filters.gray = Config.filters.gray > 0 ? 0 : 1 },
         { id: "randomWallpaper", group: "Looks", name: "Random wallpaper", desc: "Another picture from your folder", symbol: "wallpaper", run: () => WallpaperSvc.random() },
-        { id: "dynamicColors", group: "Looks", name: "Colors from the wallpaper", desc: "Make a color scheme that fits it", symbol: "palette", run: () => WallpaperSvc.setScheme("dynamic") },
+        { id: "dynamicColors", group: "Looks", name: "Colors from the wallpaper", desc: "Make a color scheme that fits it", symbol: "palette", run: () => Schemes.set("dynamic") },
 
         // ----- notifications -----
         { id: "dnd", group: "Notifications", name: "Do not disturb", desc: "Hold back notification popups", symbol: "notifications_off", locked: true, run: () => Notifs.toggleDnd() },

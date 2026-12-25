@@ -1,6 +1,8 @@
 {
   "name": "catppuccin-mocha",
+  "label": "Catppuccin Mocha",
   "flavor": "dark",
+  "pair": "catppuccin-latte",
   "primary": "#cba6f7",
   "onPrimary": "#1e1e2e",
   "primaryContainer": "#45396b",
@@ -21,5 +23,6 @@
   "surfaceContainerHigh": "#313244",
   "surfaceContainerHighest": "#45475a",
   "outline": "#7f849c",
-  "outlineVariant": "#45475a"
+  "outlineVariant": "#45475a",
+  "terminal": ["#45475a", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#bac2de", "#585b70", "#f38ba8", "#a6e3a1", "#f9e2af", "#89b4fa", "#f5c2e7", "#94e2d5", "#a6adc8"]
 }

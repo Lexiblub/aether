@@ -33,11 +33,8 @@ Singleton {
         memory.used = {};
     }
 
-    FileView {
+    OptionsFile {
         path: `${Paths.state}/usage.json`
-        printErrors: false
-        onAdapterUpdated: writeAdapter()
-        Component.onCompleted: waitForJob()     // before anyone changes a value
 
         adapter: JsonAdapter {
             id: memory

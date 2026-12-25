@@ -14,9 +14,11 @@ Singleton {
 
     // One with a "group" starts a new part of the list
     readonly property list<var> pages: [
-        { group: "Look", id: "appearance", icon: "palette", label: "Appearance", file: "AppearancePage.qml" },
+        { group: "Look", id: "appearance", icon: "palette", label: "Appearance", words: "theme colors scheme dark light night light blue light day corners", file: "AppearancePage.qml" },
+        { id: "wallpaper", icon: "wallpaper", label: "Wallpaper", words: "background picture slideshow video bing wallhaven widgets desktop icons", file: "WallpaperPage.qml" },
         { id: "style", icon: "blur_on", label: "Window style", words: "gaps border blur glass animations shadow rounding opacity", file: "WindowStylePage.qml" },
         { id: "fonts", icon: "match_case", label: "Fonts, pointer and icons", words: "cursor theme size text scaling", file: "FontsPage.qml" },
+        { id: "access", icon: "accessibility_new", label: "Accessibility", words: "color blind invert gray contrast zoom magnifier mono large pointer motion", file: "AccessibilityPage.qml" },
         { group: "Desktop", id: "bar", icon: "space_dashboard", label: "Bar", file: "BarPage.qml" },
         { id: "windows", icon: "select_window_2", label: "Windows and dock", words: "overview switcher corners scratchpad rules", file: "WindowsPage.qml" },
         { id: "launcher", icon: "search", label: "Launcher", words: "snippets commands terminal currency", file: "LauncherPage.qml" },

@@ -69,7 +69,7 @@ Scope {
     IpcHandler {
         target: "scheme"
         function set(name: string): void {
-            WallpaperSvc.setScheme(name);
+            Schemes.set(name);
         }
         function get(): string {
             return Theme.scheme.name;

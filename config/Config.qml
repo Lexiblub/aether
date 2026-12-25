@@ -37,6 +37,9 @@ Singleton {
     property alias session: sessionJson
     property alias security: securityJson
     property alias input: inputJson
+    property alias desktop: desktopJson
+    property alias nightLight: nightLightJson
+    property alias filters: filtersJson
     property alias network: networkJson
     property alias drives: drivesJson
     property alias capture: captureJson
@@ -44,9 +47,9 @@ Singleton {
     property alias keyboardLight: keyboardLightJson
     property alias rotation: rotationJson
 
+    /** At once instead of a moment later. */
     function save(): void {
-        if (!view.broken)
-            view.writeAdapter();
+        view.save();
     }
 
     Timer {
@@ -56,33 +59,26 @@ Singleton {
             "A typing mistake in config.json", "Changes in the settings are not saved until it is repaired. Run aether doctor to see the line."])
     }
 
-    FileView {
+    OptionsFile {
         id: view
 
         path: `${Paths.config}/config.json`
         watchChanges: true
-        onFileChanged: reload()
-        Component.onCompleted: waitForJob()     // so that nothing starts with the defaults
 
         // With a typing mistake in the file nothing gets saved, or the rest of it would be lost
-        property bool broken: false
         onLoaded: {
             try {
                 JSON.parse(text());
-                broken = false;
+                hold = false;
             } catch (e) {
-                broken = true;
+                hold = true;
             }
         }
-        onBrokenChanged: complain.running = broken
-        onAdapterUpdated: {
-            if (!broken)
-                writeAdapter();
-        }
+        onHoldChanged: complain.running = hold
         onLoadFailed: err => {
             // First run without installer: create the file from defaults.
             if (err === FileViewError.FileNotFound)
-                writeAdapter();
+                save();
         }
 
         adapter: JsonAdapter {
@@ -90,6 +86,14 @@ Singleton {
                 id: appearanceJson
                 property string scheme: "catppuccin-mocha" // preset name or "dynamic"
                 property bool darkMode: true
+                property string dayNight: "off"           // light by day and dark at night: off | sun | times
+                property string dayFrom: "07:00"          // for "times"
+                property string nightFrom: "20:00"
+                property string partner: ""               // the theme for the other half of the day, "" = the one that belongs to it
+                property string style: "tonal-spot"       // how matugen makes colors, see Schemes.styles
+                property real contrast: 0                 // -1 to 1
+                property string color: "#8b7cf6"          // for the scheme "color"
+                property int screenCorners: 0             // round corners of the screen, in pixels
                 property real rounding: 1.0               // global radius multiplier
                 property real spacing: 1.0                // global gap multiplier
                 property real fontScale: 1.0
@@ -195,6 +199,7 @@ Singleton {
                 property bool group: true                 // by app, in the control center
                 property int past: 30                     // remembered after they are gone, until you log out. 0 = none
                 property string sound: ""                 // "" = silent, "default" or a sound file
+                property bool flash: false                // the edge of the screen lights up, too
                 property bool quietHours: false
                 property string quietFrom: "22:00"
                 property string quietTo: "07:00"
@@ -262,6 +267,34 @@ Singleton {
             property JsonObject wallpaper: JsonObject {
                 id: wallpaperJson
                 property string directory: "~/Pictures/Wallpapers"
+                property string fit: "crop"               // crop | fit | stretch | center | tile
+                property string change: "grow"            // grow | fade | wipe | slide | none
+                property int every: 0                     // minutes until the next one, 0 = never
+                property bool random: true                // or one after the other
+                property string night: ""                 // another picture at night
+                property bool videoOnBattery: false
+                property bool online: false               // look for pictures on Wallhaven and Bing
+                property bool daily: false                // Bing's picture of the day, every day
+            }
+
+            property JsonObject desktop: JsonObject {
+                id: desktopJson
+                property bool icons: false                // the files of ~/Desktop
+                property list<var> widgets: []            // { type, x, y, size, card, style, screen }, see services/Widgets.qml
+            }
+
+            property JsonObject nightLight: JsonObject {
+                id: nightLightJson
+                property string when: "off"               // off | always | sun | times (from appearance.nightFrom to dayFrom)
+                property int temperature: 4200            // Kelvin, 6500 = as it is
+            }
+
+            property JsonObject filters: JsonObject {
+                id: filtersJson
+                property real gray: 0                     // 0 to 1
+                property bool invert: false
+                property string blind: ""                 // protan | deutan | tritan
+                property real soft: 0                     // makes white less bright, 0 to 1
             }
 
             property JsonObject weather: JsonObject {

@@ -33,6 +33,11 @@ singleton Players 1.0 Players.qml
 singleton Notifs 1.0 Notifs.qml
 singleton Tiles 1.0 Tiles.qml
 singleton WallpaperSvc 1.0 WallpaperSvc.qml
+singleton Schemes 1.0 Schemes.qml
+singleton Daytime 1.0 Daytime.qml
+singleton NightLight 1.0 NightLight.qml
+singleton Filters 1.0 Filters.qml
+singleton Widgets 1.0 Widgets.qml
 singleton Weather 1.0 Weather.qml
 singleton ClipboardSvc 1.0 ClipboardSvc.qml
 singleton Ai 1.0 Ai.qml

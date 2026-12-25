@@ -2,6 +2,14 @@
   "appearance": {
     "scheme": "catppuccin-mocha",
     "darkMode": true,
+    "dayNight": "off",
+    "dayFrom": "07:00",
+    "nightFrom": "20:00",
+    "partner": "",
+    "style": "tonal-spot",
+    "contrast": 0,
+    "color": "#8b7cf6",
+    "screenCorners": 0,
     "rounding": 1.0,
     "spacing": 1.0,
     "fontScale": 1.0,
@@ -87,6 +95,7 @@
     "group": true,
     "past": 30,
     "sound": "",
+    "flash": false,
     "quietHours": false,
     "quietFrom": "22:00",
     "quietTo": "07:00",
@@ -135,7 +144,29 @@
     "timeout": 1500
   },
   "wallpaper": {
-    "directory": "~/Pictures/Wallpapers"
+    "directory": "~/Pictures/Wallpapers",
+    "fit": "crop",
+    "change": "grow",
+    "every": 0,
+    "random": true,
+    "night": "",
+    "videoOnBattery": false,
+    "online": false,
+    "daily": false
+  },
+  "desktop": {
+    "icons": false,
+    "widgets": []
+  },
+  "nightLight": {
+    "when": "off",
+    "temperature": 4200
+  },
+  "filters": {
+    "gray": 0,
+    "invert": false,
+    "blind": "",
+    "soft": 0
   },
   "weather": {
     "enabled": false,

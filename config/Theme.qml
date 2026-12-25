@@ -68,7 +68,9 @@ Singleton {
         adapter: JsonAdapter {
             id: schemeAdapter
             property string name: ""
+            property string label: ""
             property string flavor: "dark"
+            property string pair: ""                // the light or dark one that belongs to it
             property string primary
             property string onPrimary
             property string primaryContainer

@@ -23,6 +23,28 @@ local function shell(action)
     return function() hl.dispatch(hl.dsp.global("aether:" .. action)) end
 end
 
+-- What your own config uses. This file is read before it, so it sees all of them.
+local yours = {}
+local hl_gesture = hl.gesture
+function hl.gesture(gesture)
+    if type(gesture) == "table" then yours[#yours + 1] = gesture end
+    return hl_gesture(gesture)
+end
+
+local parts = { swipe = { "left", "right", "up", "down" }, horizontal = { "left", "right" }, vertical = { "up", "down" } }
+
+local function taken(gesture)
+    for _, other in ipairs(yours) do
+        if other.fingers == gesture.fingers and (other.mods or "") == "" then
+            for _, a in ipairs(parts[other.direction] or { other.direction }) do
+                for _, b in ipairs(parts[gesture.direction] or { gesture.direction }) do
+                    if a == b then return true end
+                end
+            end
+        end
+    end
+end
+
 local function gestures()
     if off("gestures") then return end
     for _, gesture in ipairs({
@@ -32,7 +54,7 @@ local function gestures()
         { fingers = 4, direction = "up", action = shell("launcher") },
         { fingers = 4, direction = "down", action = shell("showDesktop") },
     }) do
-        pcall(hl.gesture, gesture)      -- fails if yours does something with these fingers
+        if not taken(gesture) then hl_gesture(gesture) end
     end
 end
 

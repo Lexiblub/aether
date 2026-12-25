@@ -87,11 +87,8 @@ Singleton {
         }
     }
 
-    FileView {
+    OptionsFile {
         path: `${Paths.state}/clipboard.json`
-        printErrors: false
-        onAdapterUpdated: writeAdapter()
-        Component.onCompleted: waitForJob()     // before anyone changes a value
 
         adapter: JsonAdapter {
             id: memory

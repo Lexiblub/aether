@@ -18,6 +18,7 @@ import qs.modules.assistant
 import qs.modules.capture
 import qs.modules.controlcenter
 import qs.modules.dashboard
+import qs.modules.desktop
 import qs.modules.dock
 import qs.modules.edges
 import qs.modules.keys
@@ -29,12 +30,15 @@ import qs.modules.settings
 import qs.modules.switcher
 import qs.modules.system
 import qs.modules.tasks
+import qs.modules.wallpaper
 
 ShellRoot {
     Background {}
     Bar {}
     Dock {}
     HotCorners {}
+    ScreenCorners {}
+    Flash {}
     LockScreen {}
     Shortcuts {}
     IpcHandlers {}
@@ -82,9 +86,22 @@ ShellRoot {
     PanelLoader { name: "overview"; file: "overview/Overview.qml" }
     PanelLoader { name: "keys"; file: "keys/Keys.qml"; remember: 5 }
     LazyLoader {
+        active: Config.desktop.widgets.length > 0
+        DesktopWidgets {}
+    }
+    LazyLoader {
+        active: Widgets.arranging
+        WidgetEditor {}
+    }
+    LazyLoader {
+        active: Config.desktop.icons
+        DesktopIcons {}
+    }
+    LazyLoader {
         active: Screens.trial !== null
         KeepDialog {}
     }
+    PanelLoader { name: "wallpaper"; file: "wallpaper/WallpaperPanel.qml"; remember: 10 }
     PanelLoader { name: "screens"; file: "system/ScreensPanel.qml"; remember: 5 }
     PanelLoader { name: "updates"; file: "system/UpdatesPanel.qml"; remember: 5 }
     PanelLoader { name: "tasks"; file: "tasks/TaskWindow.qml"; remember: 0 }
@@ -95,6 +112,9 @@ ShellRoot {
         Config.security.passwordDialog ? Auth : null,
         Config.appearance.apps.length || Config.appearance.templates.length ? AppThemes : null,
         Config.apps.restore ? Restore : null,
+        Config.appearance.dayNight !== "off" ? Schemes : null,
+        Config.nightLight.when !== "off" ? NightLight : null,
+        Config.filters.gray > 0 || Config.filters.invert || Config.filters.blind || Config.filters.soft > 0 ? Filters : null,
         Config.drives.watch ? Drives : null,
         Config.agenda.remind > 0 ? Agenda : null,
         Config.time.breakEvery > 0 ? Breaks : null,
