@@ -14,10 +14,26 @@ import qs.services
 Scope {
     id: root
 
+    // A shell that ended while the screen was locked leaves it locked. Hyprland only lets this one
+    // take over with an option, and refuses it otherwise. hypr/aether-startup.lua sets that, but
+    // what counts now may be something else, such as half of an update. The other two bring the
+    // screen back, as nobody here knows that it is off.
+    property bool mayLock: !Visibilities.locked || !Hypr.available
+    Component.onCompleted: {
+        if (!mayLock)
+            Hypr.run("hl.config({ misc = { allow_session_lock_restore = true, key_press_enables_dpms = true, mouse_move_enables_dpms = true } })", () => mayLock = true);
+    }
+    Timer {
+        // Without an answer it is better to try than to stay without a way to unlock
+        running: !root.mayLock
+        interval: 5000
+        onTriggered: root.mayLock = true
+    }
+
     WlSessionLock {
         id: lock
 
-        locked: Visibilities.locked
+        locked: Visibilities.locked && root.mayLock
 
         WlSessionLockSurface {
             LockSurface {

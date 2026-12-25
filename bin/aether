@@ -5,6 +5,7 @@ set -euo pipefail
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/aether"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/aether"
 HYPR_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
+KEEPER="${XDG_RUNTIME_DIR:-/tmp}/aether-keeper"       # who starts the shell again after a crash
 
 # The shell is where this script is, or where a package puts it
 SHELL_DIR="$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")"
@@ -38,6 +39,7 @@ folders() (
 # itself after a crash, but not when the system kills it to free up memory.
 supervise() {
     local started code icons
+    echo "$BASHPID" > "$KEEPER"
     icons="$(jq -r '.appearance.iconTheme // empty' "$CONF_DIR/config.json" 2>/dev/null || true)"
     [[ -z "$icons" ]] || export QS_ICON_THEME="$icons"
     while :; do
@@ -70,6 +72,11 @@ ensure_running() {
 quit() {
     # It may already be on its way out, then it does not answer any more
     while running; do qs "${INSTANCE[@]}" kill >/dev/null 2>&1 || true; sleep 0.2; done
+    # One that is still starting does not answer yet. supervise() ends together with it
+    local keeper
+    keeper="$(cat "$KEEPER" 2>/dev/null || true)"
+    [[ "$keeper" =~ ^[0-9]+$ ]] && grep -qs aether "/proc/$keeper/cmdline" && pkill -P "$keeper" || true
+    rm -f "$KEEPER"
 }
 
 usage() {
@@ -440,6 +447,8 @@ update() {
     [[ "$r" =~ ^[Yy] ]] || { echo ":: Aborted."; return; }
     git -C "$SHELL_DIR" pull --ff-only origin main
     echo ":: Updated."
+    # It may have read its files while half of them were new
+    hyprctl reload >/dev/null 2>&1 || true
     git -C "$SHELL_DIR" diff --quiet "$before" HEAD -- install.sh ||
         echo ":: The installer changed. Run it again to get new packages and settings: $SHELL_DIR/install.sh"
     echo ":: To use the new version: aether restart"

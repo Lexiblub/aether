@@ -9,13 +9,16 @@ export SYSTEMD_BUS_TIMEOUT=180      # time enough to type a password
 set -euo pipefail
 
 # Only what you start yourself listens there: KDE Connect for the phone (1714 to 1764), files that
-# you share with a QR code (47110 to 47119, see plugins/share), and the hotspot, whose guests need
-# an address, names and a way out. NetworkManager gives them addresses that start with 10.42
+# you share with a QR code (47110 to 47119, see plugins/share), SSH if it runs, and the hotspot, whose
+# guests need an address, names and a way out. NetworkManager gives them addresses that start with 10.42
 # shellcheck disable=SC2016     # the shell of root fills these in
 let_in_ufw='
     ufw allow 1714:1764/tcp comment "Phone (KDE Connect)"
     ufw allow 1714:1764/udp comment "Phone (KDE Connect)"
     ufw allow 47110:47119/tcp comment "Files that Aether shares"
+    if systemctl --quiet is-active sshd.service; then
+        for port in $(sshd -T 2>/dev/null | sed -n "s/^port //Ip"); do ufw allow "$port/tcp" comment "Log in from elsewhere (SSH)"; done
+    fi
     ufw route allow from 10.42.0.0/16 comment "Hotspot"
     for card in /sys/class/net/*/wireless; do
         [ -d "$card" ] || continue
@@ -23,8 +26,12 @@ let_in_ufw='
         ufw allow in on "${card##*/}" to any port 67 proto udp comment "Hotspot"
         ufw allow in on "${card##*/}" from 10.42.0.0/16 to any port 53 comment "Hotspot"
     done'
-# It knows the hotspot already
+# It knows the hotspot already, and lets in SSH at port 22
+# shellcheck disable=SC2016
 let_in_firewalld='
+    if systemctl --quiet is-active sshd.service; then
+        for port in $(sshd -T 2>/dev/null | sed -n "s/^port //Ip"); do firewall-cmd --permanent --add-port="$port/tcp"; done
+    fi
     firewall-cmd --permanent --add-port=1714-1764/tcp --add-port=1714-1764/udp --add-port=47110-47119/tcp
     firewall-cmd --reload'
 

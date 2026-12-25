@@ -98,7 +98,8 @@ Singleton {
         if (!active)
             return;
         const { before, does } = file.value;
-        for (const part of parts)
+        // Backwards, as focus mode also changes do not disturb
+        for (const part of [...parts].reverse())
             if (before?.[part.id] !== undefined && part.now() === does[part.id])
                 part.set(before[part.id]);
         const name = active, symbol = current?.symbol || "tune";

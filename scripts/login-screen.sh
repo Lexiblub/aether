@@ -45,8 +45,12 @@ sync_look() {
 option() { hyprctl getoption "$1" -j | jq -r '.str | if . == "[[EMPTY]]" then "" else . end'; }
 
 install_it() {
-    local auto="${1:-}" before="" start
-    command -v greetd >/dev/null || { say "This needs greetd: sudo pacman -S greetd"; exit 1; }
+    local auto="${1:-}" before="" start answer
+    if ! command -v greetd >/dev/null; then
+        read -r -p ":: This needs the package greetd. Install it? [Y/n] " answer
+        [[ $answer =~ ^[Nn] ]] || sudo pacman -S --needed --noconfirm greetd || true
+        command -v greetd >/dev/null || { say "Nothing was changed."; exit 1; }
+    fi
     getent passwd greeter >/dev/null || { say "greetd is there, but not its user 'greeter'"; exit 1; }
     # A link with this name says which login screen starts
     [[ ! -L $manager ]] || before="$(basename "$(readlink -f "$manager")")"
@@ -69,6 +73,8 @@ install_it() {
     sudo install -d -m 755 "$place"
     sudo install -d -m 755 -o "$(id -un)" -g "$(id -gn)" "$place/look"
     sudo install -d -m 700 -o greeter -g "$(id -gn greeter)" "$place/memory"
+    # Offers you at the first start, and whoever was here last from then on
+    sudo test -e "$place/memory/last" || printf 'last\t%s\t\n' "$(id -un)" | sudo install -m 600 -o greeter -g "$(id -gn greeter)" /dev/stdin "$place/memory/last"
     [[ -z $before || $before == greetd.service ]] || echo "$before" | sudo tee "$place/before" >/dev/null
 
     [[ ! -f $settings || -f $settings.before-aether ]] || sudo cp "$settings" "$settings.before-aether"

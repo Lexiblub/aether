@@ -131,10 +131,18 @@ Panel {
                                 Layout.fillHeight: true
 
                                 ScreencopyView {
+                                    id: view
                                     anchors.centerIn: parent
                                     visible: choice.modelData.kind === "screen"
                                     constraintSize: Qt.size(parent.width, parent.height)
                                     captureSource: visible && panel.visible ? choice.modelData.screen : null
+                                }
+                                MaterialIcon {
+                                    anchors.centerIn: parent
+                                    visible: view.visible && !view.hasContent
+                                    text: "desktop_windows"
+                                    font.pixelSize: 48
+                                    color: name.color
                                 }
                                 WindowPicture {
                                     anchors.fill: parent

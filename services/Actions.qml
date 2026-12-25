@@ -134,6 +134,7 @@ Singleton {
         // ----- session -----
         { id: "lock", group: "Session", name: "Lock", desc: "Lock the screen", symbol: "lock", locked: true, run: () => Visibilities.locked = true },
         { id: "screenOff", group: "Session", name: "Turn the screen off", desc: "Until you touch the laptop. Everything goes on", symbol: "desktop_access_disabled", words: "dark monitor display dpms black", locked: true, run: () => Idle.darken() },
+        { id: "keepAwake", group: "Session", name: "Keep awake", desc: "No lock, no dark screen and no sleep until you switch it off", symbol: "coffee", words: "caffeine idle inhibit", run: () => { Idle.keepAwake = !Idle.keepAwake; Indicator.say("coffee", Idle.keepAwake ? "Stays awake" : "May sleep again"); } },
         { id: "suspend", group: "Session", name: "Sleep", desc: "Until you open the lid or press a key", symbol: "dark_mode", words: "suspend standby", locked: true, run: () => Session.suspend() },
         { id: "hibernate", group: "Session", name: "Hibernate", desc: "Turns the laptop off, and later everything is as before", symbol: "mode_standby", words: "suspend to disk", run: () => Visibilities.open("session", "hibernate") },
         { id: "logout", group: "Session", name: "Log out", symbol: "logout", words: "sign out exit", run: () => Visibilities.open("session", "logout") },
