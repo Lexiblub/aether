@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # All settings in one file, to keep them or to take them to another laptop. Passwords and keys
-# are not in it: they are in the keyring. Neither are your notes and the to-do list, which are
-# files in your own folders.
+# are not in it: they are in the keyring. Neither are your notes, which are files in a folder of
+# yours, nor speech models, which are large.
 #   backup.sh save [file]     prints the name of the file
 #   backup.sh show <file>     what is in it: a few lines for people. Fails if it is not such a file
 #   backup.sh load <file>     only while Aether does not run. Prints where the old ones are now
@@ -14,6 +14,7 @@ data="${XDG_DATA_HOME:-$HOME/.local/share}/aether-data"
 kept="$state-before"
 # What the shell remembers, without what only belongs to this laptop or this moment
 memory=(scheme.json wallpaper wallpapers.json colors.json timers.json usage.json)
+yours=(calendar.ics todo.md)
 
 work="$(mktemp -d)"
 trap 'rm -rf -- "${work:?}"' EXIT
@@ -52,7 +53,7 @@ case "${1:-}" in
         # What links point to comes with it: they would point to nowhere on another laptop
         cp -rL -- "$config" "$work/config"
         for name in "${memory[@]}"; do [[ ! -f $state/$name ]] || cp -L -- "$state/$name" "$work/state/"; done
-        [[ ! -f $data/calendar.ics ]] || cp -L -- "$data/calendar.ics" "$work/data/"
+        for name in "${yours[@]}"; do [[ ! -f $data/$name ]] || cp -L -- "$data/$name" "$work/data/"; done
         tar --exclude='config/plugins/*/.git' --exclude=config/hyprland.lua -czf "$file" -C "$work" config state data
         echo "$file" ;;
     show)
@@ -69,10 +70,11 @@ case "${1:-}" in
         mkdir -p "$(dirname "$config")" "$state" "$data"
         cp -r -- "$work/config" "$config"
         cp -r -- "$work/state/." "$state/"
-        if [[ -f $work/data/calendar.ics ]]; then
-            [[ ! -f $data/calendar.ics ]] || cp -- "$data/calendar.ics" "$data/calendar.before.ics"
-            cp -- "$work/data/calendar.ics" "$data/"
-        fi ;;
+        for name in "${yours[@]}"; do
+            [[ -f $work/data/$name ]] || continue
+            [[ ! -f $data/$name ]] || cp -- "$data/$name" "$data/${name%.*}.before.${name##*.}"
+            cp -- "$work/data/$name" "$data/"
+        done ;;
     reset)
         aside ;;
     *) sed -n '2,8s/^# \?//p' "$0"; exit 1 ;;

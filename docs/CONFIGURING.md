@@ -15,10 +15,17 @@ its search field to find an option. This page is for those who like files.
 The shell reads `config.json` again as soon as you save it. It needs no restart, and the
 file may contain only the options that you want to be different.
 
+Your calendar, your to-do list, the pictures of web apps and the speech model for dictation are
+in `~/.local/share/aether-data`. What Aether remembers, such as the wallpaper, is in
+`~/.local/state/aether`.
+
 ```sh
-aether backup             # everything of the table above in one file
+aether backup             # your settings, calendar and to-do list in one file
 aether restore <file>     # and back again, also on another laptop
 ```
+
+Some options need a program that is not there after the installation. `aether extras` shows
+them all, and installs the ones that you choose.
 
 ## Looks
 

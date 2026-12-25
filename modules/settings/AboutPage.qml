@@ -80,7 +80,9 @@ ColumnLayout {
 
         LinkRow { icon: "code"; label: "Source & issues"; url: "https://github.com/Lexiblub/aether" }
         LinkRow { icon: "shield"; label: "Security policy / report a vulnerability"; url: "https://github.com/Lexiblub/aether/security/advisories/new" }
-        LinkRow { icon: "menu_book"; label: "Configuration reference"; url: "https://github.com/Lexiblub/aether/blob/main/docs/CONFIGURING.md" }
+        LinkRow { icon: "keyboard"; label: "Keys and gestures"; url: "https://github.com/Lexiblub/aether/blob/main/docs/KEYBINDS.md" }
+        LinkRow { icon: "menu_book"; label: "Every option of config.json"; url: "https://github.com/Lexiblub/aether/blob/main/docs/CONFIGURING.md" }
+        LinkRow { icon: "extension"; label: "Make an extension or a bar button"; url: "https://github.com/Lexiblub/aether/blob/main/docs/EXTENDING.md" }
     }
 
     SettingsGroup {
@@ -91,7 +93,7 @@ ColumnLayout {
             wrapMode: Text.Wrap
             font.pixelSize: Appearance.font.small
             color: Theme.overSurfaceVariant
-            text: "Built on Quickshell by outfoxxed. Inspired by Caelestia (caelestia-dots) and Ambxst (Axenide). Dynamic colors by matugen. Thank you to all of them — Aether exists because their work is excellent."
+            text: "Built on Quickshell by outfoxxed. Inspired by Caelestia (caelestia-dots), Ambxst (Axenide), DankMaterialShell, dots-hyprland, Noctalia, HyprPanel, HyDE, Omarchy, pyprland and Vicinae. Dynamic colors by matugen. Thank you to all of them — Aether exists because their work is excellent."
         }
     }
 }
