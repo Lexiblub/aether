@@ -4,23 +4,30 @@ import Quickshell.Io
 import QtQuick
 import qs.utils
 
-/** Which panels are open. Single source of truth for every drawer/overlay. */
+/** Which panels and windows of the shell are open. Single source of truth for all of them. */
 Singleton {
     id: root
 
-    property bool launcher: false
-    property string launcherMode: ""    // "" apps | ":" emoji | ";" clipboard | ">" actions
-    property bool controlcenter: false
-    property bool session: false
-    property bool assistant: false
-    property bool capture: false
-    property bool settings: false
+    property string current: ""     // the open panel. Only one at a time, "" = none
+    property string arg: ""         // what it was opened with, such as ":" for the launcher's emoji
+
+    // These are normal windows. They stay open while you do something else.
+    readonly property list<string> windowNames: ["settings", "tasks", "welcome"]
+    property list<string> windows: []
+    property string settingsPage: ""
+
+    readonly property bool launcher: current === "launcher"
+    readonly property bool controlcenter: current === "controlcenter"
 
     // Remembered outside of the shell. If the shell crashes or reloads while
     // locked, the compositor keeps the session locked, and the new shell has to
     // show the lock screen again or there would be no way to unlock it.
     property bool locked: lockFile.text() === "locked"
-    onLockedChanged: lockFile.setText(locked ? "locked" : "")
+    onLockedChanged: {
+        lockFile.setText(locked ? "locked" : "");
+        if (locked)
+            closeAllPanels();
+    }
 
     Binding {
         // Reloading the shell, when its files change, would lose the lock screen
@@ -37,37 +44,41 @@ Singleton {
         printErrors: false
     }
 
-    function open(name: string, arg: string): void {
-        setPanel(name, true, arg);
+    function isOpen(name: string): bool {
+        return current === name || windows.includes(name);
+    }
+
+    function open(name: string, what: string): void {
+        if (locked)
+            return;
+        if (windowNames.includes(name)) {
+            if (name === "settings" && what)
+                settingsPage = what;
+            if (!windows.includes(name))
+                windows = [...windows, name];
+            closeAllPanels();
+        } else {
+            arg = what || "";
+            current = name;
+        }
     }
 
     function close(name: string): void {
-        setPanel(name, false, "");
+        if (current === name)
+            closeAllPanels();
+        else if (windows.includes(name))
+            windows = windows.filter(w => w !== name);
     }
 
-    function toggle(name: string, arg: string): void {
-        const cur = name === "launcher" ? launcher : root[name];
-        setPanel(name, !cur, arg);
+    function toggle(name: string, what: string): void {
+        if (isOpen(name))
+            close(name);
+        else
+            open(name, what);
     }
 
     function closeAllPanels(): void {
-        launcher = controlcenter = session = assistant = capture = false;
-    }
-
-    function setPanel(name: string, value: bool, arg: string): void {
-        if (value && name !== "settings")
-            closeAllPanels(); // exclusive: one overlay at a time
-
-        switch (name) {
-        case "launcher":
-            launcherMode = value ? (arg || "") : "";
-            launcher = value;
-            break;
-        case "controlcenter": controlcenter = value; break;
-        case "session": session = value; break;
-        case "assistant": assistant = value; break;
-        case "capture": capture = value; break;
-        case "settings": settings = value; break;
-        }
+        current = "";
+        arg = "";
     }
 }

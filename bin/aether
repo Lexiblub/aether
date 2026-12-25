@@ -73,6 +73,8 @@ Usage:
   aether                          start the shell in this terminal
   aether daemon                   start it in the background
   aether restart | quit | log     restart or stop it, or show its messages
+  aether actions                  everything Aether can do on demand
+  aether do <action> [argument]   do one of these things
   aether toggle <panel>           launcher|controlcenter|session|assistant|capture|settings
   aether lock                     lock the session (PAM)
   aether wallpaper <path> | -r    set wallpaper (+ dynamic colors); -r = random
@@ -87,6 +89,7 @@ Usage:
   aether settings                 open the settings app
   aether emoji | clip             open launcher in emoji / clipboard mode
   aether dnd                      toggle do-not-disturb
+  aether menu [-p <question>]     let someone choose one of the lines on standard input
   aether keys                     which key does what, and what your config changed
   aether doctor                   check dependencies, permissions and hardware
   aether update                   update to the latest version (shows changelog first)
@@ -106,7 +109,7 @@ list_keys() {
 
 keys() {
     if [[ "${1:-}" == --names ]]; then
-        sed -n 's/^ *name: "\(.*\)"$/\1/p' "$SHELL_DIR/modules/shortcuts/Shortcuts.qml"
+        sed -n 's/^ *{ id: "\([^"]*\)".*/\1/p' "$SHELL_DIR/services/Actions.qml"
         return
     fi
     local list what wanted actual
@@ -119,6 +122,36 @@ keys() {
         else printf '  %-32s %s   (your config uses %s and CTRL + %s)\n' - "$what" "$wanted" "$wanted"
         fi
     done <<<"$list"
+}
+
+# ---------------------------------------------------------------- actions --
+actions() {
+    local id name desc
+    ipc "do" list | while IFS=$'\t' read -r id name desc; do printf '  %-20s %s%s\n' "$id" "$name" "${desc:+  -  $desc}"; done
+}
+
+do_action() {
+    case "$(ipc "do" run "$1" "${2:-}")" in
+        ok)      ;;
+        locked)  echo "EE The screen is locked." >&2; exit 1 ;;
+        *)       echo "EE There is no action '$1'. 'aether actions' lists them." >&2; exit 1 ;;
+    esac
+}
+
+# A menu for your own scripts. Fails if nothing was chosen.
+#   choice="$(printf '%s\n' Work Home | aether menu -p 'Which profile?')" || exit
+menu() {
+    local question="" choice
+    [[ "${1:-}" == -p ]] && question="${2:-}"
+    MENU="$(mktemp -d "${XDG_RUNTIME_DIR:?}/aether-menu.XXXXXX")"
+    trap 'rm -rf "$MENU"' EXIT
+    cat > "$MENU/items"
+    printf '%s' "$question" > "$MENU/prompt"
+    mkfifo "$MENU/answer"
+    [[ "$(ipc launcher open "menu:$MENU")" == ok ]] || { echo "EE The screen is locked." >&2; exit 1; }
+    choice="$(cat "$MENU/answer")"
+    [[ -n "$choice" ]] || exit 1
+    printf '%s\n' "$choice"
 }
 
 # ----------------------------------------------------------------- doctor --
@@ -271,6 +304,9 @@ case "$cmd" in
     restart)       quit; start; echo ":: restarted" ;;
     quit)          quit ;;
     log)           shift; running || true; exec qs "${INSTANCE[@]}" log "$@" ;;
+    actions)       ensure_running; actions ;;
+    do)            ensure_running; do_action "${2:?which action? See 'aether actions'}" "${3:-}" ;;
+    menu)          ensure_running >&2; shift; menu "$@" ;;
     toggle)        ensure_running; ipc drawers toggle "${2:?panel name required}" ;;
     lock)          ensure_running; ipc lock lock ;;
     wallpaper)
@@ -297,8 +333,8 @@ case "$cmd" in
             *)                                 usage | grep "aether rotate"; exit 1 ;;
         esac ;;
     settings)      ensure_running; ipc drawers open settings ;;
-    emoji)         ensure_running; ipc launcher open ":" ;;
-    clip)          ensure_running; ipc launcher open ";" ;;
+    emoji)         ensure_running; ipc launcher open ":" >/dev/null ;;
+    clip)          ensure_running; ipc launcher open ";" >/dev/null ;;
     dnd)           ensure_running; ipc notifs toggleDnd ;;
     keys)          keys "${2:-}" ;;
     doctor)        doctor ;;

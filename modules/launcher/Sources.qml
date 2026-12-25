@@ -1,0 +1,422 @@
+import Quickshell
+import Quickshell.Io
+import QtQuick
+import qs.config
+import qs.services
+import qs.utils
+import "../../utils/Calc.js" as Calc
+import "../../utils/Fuzzy.js" as Fuzzy
+
+/**
+ * Where the launcher's results come from.
+ *
+ * A result has a name and run(), and may have:
+ *   desc    a second line
+ *   app, symbol, glyph, picture, image, swatch     what to show in front of it: an icon
+ *           name, a Material symbol, a character, a file, an old copy or a color
+ *   key     its name in Usage, to put what you use often first
+ *   more()  what else can be done with it: a list of results
+ *   stay    do not close the launcher
+ *   later   run it when the launcher is gone
+ *   big     show it larger
+ *   score   how well it fits
+ */
+Scope {
+    id: root
+
+    required property string query
+    property bool active: false
+
+    readonly property list<var> modes: [
+        { key: "", symbol: "search", name: "Everything", hint: "Search apps, settings, windows, or type a sum" },
+        { key: "/", symbol: "folder", name: "Files", hint: "Find a file or a folder" },
+        { key: ";", symbol: "content_paste", name: "Clipboard", hint: "Search what you copied" },
+        { key: ":", symbol: "mood", name: "Emoji", hint: "Search emoji, symbols and text faces" },
+        { key: "=", symbol: "calculate", name: "Calculator", hint: "2 + 2,  5 km in miles,  15% of 80,  days until 24 dec" },
+        { key: ">", symbol: "bolt", name: "Actions", hint: "Everything Aether can do" },
+        { key: "#", symbol: "select_window", name: "Windows", hint: "Go to an open window" },
+        { key: "?", symbol: "travel_explore", name: "Web", hint: "Search the web, or for example:  yt cats" },
+        { key: "$", symbol: "terminal", name: "Command", hint: "Run a command" },
+        { key: ",", symbol: "text_snippet", name: "Snippets", hint: "Insert a text you saved" },
+        { key: "+", symbol: "package_2", name: "Software", hint: "Find programs to install" },
+        { key: "@", symbol: "dns", name: "SSH", hint: "Connect to another computer" }
+    ]
+    readonly property var mode: modes.find(m => m.key && query.startsWith(m.key) && !isColor(query)) ?? modes[0]
+    readonly property string needle: query.slice(mode.key.length).trim()
+
+    // Only for as long as the launcher is open
+    onActiveChanged: {
+        if (!active)
+            return;
+        Windows.refresh();
+        ClipboardSvc.refresh();
+        commands.running = true;
+    }
+
+    readonly property list<var> results: {
+        if (!active)
+            return [];
+        switch (mode.key) {
+        case "/": return findFiles();
+        case ";": return findCopied();
+        case ":": return findSymbols();
+        case "=": return calculate(needle, true);
+        case ">": return ranked(Actions.usable(), a => [a.name, a.words, a.desc], actionResult, 0);
+        case "#": return ranked(Windows.clients, w => [w.title, w.app], windowResult, 0);
+        case "?": return searchWeb(needle);
+        case "$": return runCommand();
+        case ",": return ranked(Config.launcher.snippets, s => [s.name, s.text], snippetResult, 0);
+        case "+": return findPackages();
+        case "@": return ranked(hosts.list, h => [h], hostResult, 0);
+        }
+        return needle ? findAnything() : favorites();
+    }
+
+    function ranked(items, keysOf, toResult, atLeast: real): list<var> {
+        if (!needle)
+            return items.map(i => toResult(i));
+        return Fuzzy.rank(needle, items, keysOf).filter(r => r.score >= atLeast)
+            .map(r => Object.assign(toResult(r.item), { score: r.score }));
+    }
+
+    // ----- everything -----
+
+    readonly property list<var> apps: DesktopEntries.applications.values.filter(a => !a.noDisplay)
+
+    function often(result): real {
+        return Math.min(250, Usage.score(result.key ?? "") * 40);
+    }
+
+    function favorites(): list<var> {
+        const pins = Config.apps.pinned;
+        const place = a => pins.includes(a.id) ? pins.indexOf(a.id) - 1000 : -Usage.score(`app:${a.id}`);
+        return [...apps].sort((a, b) => (place(a) - place(b)) || a.name.localeCompare(b.name)).map(appResult);
+    }
+
+    function findAnything(): list<var> {
+        const found = ranked(apps, a => [a.name, a.genericName, a.keywords.join(" "), a.comment, a.command[0]], appResult, 0);
+        // Everything else has to fit well, or it would only be in the way
+        if (needle.length > 1) {
+            const others = [
+                ...ranked(Windows.clients, w => [w.title, w.app], windowResult, 500).map(r => Object.assign(r, { score: r.score - 40 })),
+                ...ranked(ownCommands, c => [c.name, c.words], commandResult, 400),
+                ...ranked(Config.launcher.snippets, s => [s.name], snippetResult, 600).map(r => Object.assign(r, { score: r.score - 80 }))
+            ];
+            if (Config.launcher.showActions)
+                others.push(...ranked(Actions.usable(), a => [a.name, a.words, a.desc], actionResult, 480).map(r => Object.assign(r, { score: r.score - 60 })));
+            if (needle.length > 2) {
+                for (const a of apps) {
+                    for (const r of Fuzzy.rank(needle, a.actions, x => [x.name]).filter(r => r.score > 600))
+                        others.push(Object.assign(appResult(a), { name: r.item.name, desc: a.name, run: () => Apps.launch(a, r.item), score: r.score - 100 }));
+                }
+                others.push(...SettingsIndex.search(needle).slice(0, 4));
+            }
+            found.push(...others);
+        }
+        found.sort((a, b) => (b.score + often(b)) - (a.score + often(a)));
+
+        const last = [];
+        if (/^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(needle))
+            last.push({ name: `Open ${needle}`, desc: "Website", symbol: "language", run: () => Apps.openWith(/^https?:/i.test(needle) ? needle : `https://${needle}`) });
+        last.push(...searchWeb(needle).slice(0, 1));
+        if (Config.ai.enabled)
+            last.push({ name: `Ask the assistant: ${needle}`, symbol: "smart_toy", run: () => Visibilities.open("assistant", needle), later: true });
+        return [...calculate(needle, false), ...colors(), ...found.slice(0, 40), ...last];
+    }
+
+    function appResult(app): var {
+        return {
+            key: `app:${app.id}`, name: app.name, desc: app.comment || app.genericName, app: app.icon || "application-x-executable",
+            run: () => Apps.launch(app),
+            more: () => {
+                const pins = Config.apps.pinned;
+                const pinned = pins.includes(app.id);
+                return [
+                    ...app.actions.map(x => ({ name: x.name, app: x.icon || app.icon, run: () => Apps.launch(app, x) })),
+                    { name: pinned ? "Remove from the favorites" : "Add to the favorites", desc: "First in the launcher, and in the dock", symbol: pinned ? "keep_off" : "keep", stay: true,
+                        run: () => Config.apps.pinned = pinned ? pins.filter(p => p !== app.id) : [...pins, app.id] },
+                    { name: "Copy the command", desc: app.command.join(" "), symbol: "content_copy", run: () => Apps.copy(app.command.join(" ")) }
+                ];
+            }
+        };
+    }
+
+    function actionResult(action): var {
+        return { key: `action:${action.id}`, name: action.name, desc: action.desc, symbol: action.symbol, later: true, run: () => Actions.run(action.id, "") };
+    }
+
+    function windowResult(w): var {
+        return {
+            name: w.title || w.app, desc: w.minimized ? "Put away" : `Window on workspace ${w.workspace.replace("special:", "")}`, app: Windows.icon(w.app), later: true,
+            run: () => Windows.focus(w.address),
+            more: () => [
+                { name: "Bring it here", symbol: "move_item", later: true, run: () => { Windows.act(w.address, "move", { workspace: Windows.here() }); Windows.focus(w.address); } },
+                { name: "Put it away", symbol: "minimize", later: true, run: () => Windows.minimize(w.address) },
+                { name: "Close it", symbol: "close", later: true, run: () => Windows.close(w.address) },
+                { name: "Force it to quit", desc: "What is not saved gets lost", symbol: "dangerous", later: true, run: () => Windows.kill(w.address) }
+            ]
+        };
+    }
+
+    // ----- sums -----
+
+    function calculate(text: string, always: bool): list<var> {
+        const a = Calc.answer(text, Rates.rates, new Date());
+        if (!a)
+            return always && text ? [{ name: "Keep typing…", symbol: "calculate", stay: true, run: () => {} }] : [];
+        if (a.needs === "money")
+            return Config.launcher.currency ? [{ name: "Fetching the exchange rates…", symbol: "currency_exchange", stay: true, run: () => Rates.refresh() }]
+                : always || /\b(in|to)\b/.test(text) ? [{ name: "Turn on currencies", desc: "Asks frankfurter.dev for the exchange rates of the European Central Bank, once a day", symbol: "currency_exchange", stay: true,
+                    run: () => Config.launcher.currency = true }] : [];
+        const shown = a.date ? Qt.formatDate(a.date, "dddd, d MMMM yyyy") : a.text;
+        return [{
+            name: shown, desc: a.date && a.text ? `${a.text}  ·  Enter copies it` : `${a.how}  ·  Enter copies it`, symbol: a.date ? "event" : "calculate", big: true,
+            run: () => Apps.copy(a.value ?? shown),
+            more: () => [
+                { name: "Insert it", symbol: "keyboard", run: () => Apps.insert(a.value ?? shown) },
+                { name: "Copy the whole sum", symbol: "content_copy", run: () => Apps.copy(`${a.how} = ${shown}`) }
+            ]
+        }];
+    }
+
+    function isColor(text: string): bool {
+        return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text);
+    }
+
+    function colors(): list<var> {
+        if (!isColor(query))
+            return [];
+        const c = Qt.color(query);
+        const n = v => Math.round(v * 255);
+        const forms = [c.toString(), `rgb(${n(c.r)}, ${n(c.g)}, ${n(c.b)})`,
+            `hsl(${Math.round(Math.max(0, c.hslHue) * 360)}, ${Math.round(c.hslSaturation * 100)}%, ${Math.round(c.hslLightness * 100)}%)`];
+        return forms.map(f => ({ name: f, desc: "Color  ·  Enter copies it", swatch: query, run: () => Apps.copy(f) }));
+    }
+
+    // ----- web -----
+
+    readonly property var engines: ({
+        g: ["Google", "https://www.google.com/search?q="], ddg: ["DuckDuckGo", "https://duckduckgo.com/?q="],
+        yt: ["YouTube", "https://www.youtube.com/results?search_query="], w: ["Wikipedia", "https://en.wikipedia.org/w/index.php?search="],
+        aw: ["ArchWiki", "https://wiki.archlinux.org/index.php?search="], aur: ["AUR", "https://aur.archlinux.org/packages?K="],
+        gh: ["GitHub", "https://github.com/search?q="], r: ["Reddit", "https://www.reddit.com/search/?q="],
+        maps: ["OpenStreetMap", "https://www.openstreetmap.org/search?query="], tr: ["DeepL", "https://www.deepl.com/translator#auto/en/"],
+        img: ["Pictures", "https://duckduckgo.com/?iax=images&ia=images&q="], so: ["Stack Overflow", "https://stackoverflow.com/search?q="]
+    })
+
+    /** Only opens the browser. Aether itself does not ask the web anything. */
+    function searchWeb(text: string): list<var> {
+        const result = (name, address, what) => ({ name: what ? `${name}: ${what}` : name, desc: "Opens in the browser", symbol: "travel_explore", run: () => Apps.openWith(address + encodeURIComponent(what)) });
+        const words = text.match(/^!?(\S+)\s+(.+)$/);
+        const chosen = words ? engines[words[1].toLowerCase()] : null;
+        if (chosen)
+            return [result(chosen[0], chosen[1], words[2])];
+        const own = result("Search the web", Config.launcher.searchUrl, text);
+        if (mode.key !== "?")
+            return text ? [own] : [];
+        return [...(text ? [own] : []), ...Object.keys(engines).map(k => Object.assign(result(engines[k][0], engines[k][1], text), {
+            desc: `Type  ${k}  and what you look for`, stay: !text, run: text ? () => Apps.openWith(engines[k][1] + encodeURIComponent(text)) : () => root.suggest(`?${k} `)
+        }))];
+    }
+
+    signal suggest(string text)
+
+    // ----- commands -----
+
+    function runCommand(): list<var> {
+        if (!needle)
+            return ownCommands.map(commandResult);
+        return [
+            { name: needle, desc: "Run in a terminal", symbol: "terminal", run: () => Apps.terminal(["bash", "-c", needle], true) },
+            { name: needle, desc: "Run without a window", symbol: "play_arrow", run: () => Quickshell.execDetached({ command: ["bash", "-c", needle], workingDirectory: Paths.home }) }
+        ];
+    }
+
+    // Scripts of your own in ~/.config/aether/commands. Lines such as "# name: Back up"
+    // at the top say how they are shown.
+    property list<var> ownCommands: []
+
+    function commandResult(c): var {
+        return { key: `command:${c.path}`, name: c.name, desc: c.desc || "Your own command", symbol: c.icon || "code", later: true,
+            run: () => c.terminal ? Apps.terminal([c.path], true) : Quickshell.execDetached({ command: [c.path], workingDirectory: Paths.home }) };
+    }
+
+    Process {
+        id: commands
+        command: ["sh", "-c", 'cd "$1" 2>/dev/null || exit 0; for f in *; do [ -f "$f" ] && [ -x "$f" ] || continue; printf "=%s\\n" "$f"; head -n 12 "$f" | sed -n "s/^# *\\(name\\|desc\\|icon\\|words\\|terminal\\): */\\1:/p"; done',
+            "sh", `${Paths.config}/commands`]
+        stdout: StdioCollector {
+            onStreamFinished: root.ownCommands = text.split(/^=/m).slice(1).map(block => {
+                const [file, ...lines] = block.trim().split("\n");
+                const said = Object.fromEntries(lines.map(l => [l.slice(0, l.indexOf(":")), l.slice(l.indexOf(":") + 1).trim()]));
+                return { path: `${Paths.config}/commands/${file}`, name: said.name || file.replace(/\.\w+$/, "").replace(/[-_]/g, " "),
+                    desc: said.desc ?? "", icon: said.icon ?? "", words: said.words ?? "", terminal: /^(yes|true)$/i.test(said.terminal ?? "") };
+            })
+        }
+    }
+
+    // ----- text to insert -----
+
+    function snippetResult(s): var {
+        const fill = () => s.text.replace(/\{date\}/g, Qt.formatDate(new Date(), Qt.DefaultLocaleShortDate)).replace(/\{time\}/g, Qt.formatTime(new Date(), "HH:mm"));
+        return { key: `snippet:${s.name}`, name: s.name, desc: s.text.replace(/\s+/g, " "), symbol: "text_snippet", run: () => Apps.insert(fill()),
+            more: () => [{ name: "Only copy it", symbol: "content_copy", run: () => Apps.copy(fill()) }] };
+    }
+
+    function findCopied(): list<var> {
+        return ranked(ClipboardSvc.entries, e => [e.preview], e => ({
+            name: e.isImage ? "Picture" : e.preview, desc: e.isImage ? e.preview.replace(/^\[\[ binary data |\]\]$/g, "") : "", symbol: e.pinned ? "keep" : e.isImage ? "image" : "notes",
+            image: e.isImage ? e.id : 0,
+            run: () => ClipboardSvc.copy(e, true),
+            more: () => [
+                { name: "Only copy it", symbol: "content_copy", run: () => ClipboardSvc.copy(e, false) },
+                ...(e.isImage || e.pinned ? [] : [{ name: "Keep it at the top", desc: "Even after wiping the history", symbol: "keep", stay: true, run: () => ClipboardSvc.pin(e) }]),
+                { name: e.pinned ? "Do not keep it any more" : "Forget it", symbol: "delete", stay: true, run: () => ClipboardSvc.remove(e) }
+            ]
+        }), 0).slice(0, 100);
+    }
+
+    // The list is large, so it is only in memory while someone looks at it
+    LazyLoader {
+        id: symbols
+        active: root.active && root.mode.key === ":"
+
+        FileView {
+            readonly property list<var> list: text().split("\n").filter(l => l).map(l => l.split("\t"))
+            path: `${Paths.data}/data/symbols.tsv`
+            blockLoading: true
+        }
+    }
+
+    function findSymbols(): list<var> {
+        const all = symbols.item?.list ?? [];
+        const toResult = ([glyph, name]) => ({ key: `symbol:${glyph}`, name, glyph, run: () => { Usage.count(`symbol:${glyph}`); Apps.insert(glyph); },
+            more: () => [{ name: "Only copy it", symbol: "content_copy", run: () => Apps.copy(glyph) }] });
+        if (needle)
+            return Fuzzy.rank(needle, all, s => [s[1], s[2]]).map(r => Object.assign(toResult(r.item), { score: r.score }))
+                .sort((a, b) => (b.score + often(b)) - (a.score + often(a))).slice(0, 60);
+        const used = all.filter(s => Usage.score(`symbol:${s[0]}`) > 0).sort((a, b) => Usage.score(`symbol:${b[0]}`) - Usage.score(`symbol:${a[0]}`));
+        return [...used.slice(0, 24), ...all.slice(0, 200)].map(toResult);
+    }
+
+    // ----- files -----
+
+    property list<string> files: []
+
+    onNeedleChanged: {
+        if (mode.key === "/" || mode.key === "+")
+            pause.restart();
+    }
+
+    Timer {
+        id: pause
+        interval: 160       // until you stop typing for a moment
+        onTriggered: {
+            if (root.mode.key === "/") {
+                fileSearch.running = false;
+                fileSearch.running = true;
+            } else if (root.mode.key === "+") {
+                packageSearch.running = false;
+                packageSearch.running = root.needle.length > 1;
+            }
+        }
+    }
+
+    Connections {
+        target: root
+        function onModeChanged(): void {
+            root.files = [];
+            root.packages = [];
+            pause.restart();
+        }
+    }
+
+    Process {
+        id: fileSearch
+        command: [`${Paths.scripts}/find-files.sh`, root.needle]
+        stdout: StdioCollector {
+            onStreamFinished: root.files = text.split("\n").filter(l => l)
+        }
+    }
+
+    function findFiles(): list<var> {
+        const words = needle.slice(needle.lastIndexOf("/") + 1);
+        const name = path => path.replace(/\/$/, "").split("/").pop();
+        const list = words ? Fuzzy.rank(words, files, f => [name(f)]).map(r => r.item) : files;
+        return list.slice(0, 80).map(path => {
+            const isFolder = path.endsWith("/");
+            const picture = /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(path);
+            const folder = path.replace(/[^\/]+\/?$/, "");
+            return {
+                name: name(path), desc: Paths.shortenHome(folder), symbol: picture ? undefined : isFolder ? "folder" : fileSymbol(path), picture: picture ? path : undefined,
+                run: () => Apps.openWith(path),
+                more: () => [
+                    { name: "Open its folder", symbol: "folder_open", run: () => Apps.openWith(folder) },
+                    { name: "Open a terminal there", symbol: "terminal", run: () => Apps.terminal(["bash", "-c", 'cd "$1" && exec "$SHELL"', "bash", isFolder ? path : folder], false) },
+                    { name: "Copy its path", symbol: "content_copy", run: () => Apps.copy(path) },
+                    { name: "Copy the file", desc: "To paste it in a file manager or a chat", symbol: "file_copy", run: () => Quickshell.execDetached(["sh", "-c", 'printf "file://%s" "$1" | wl-copy --type text/uri-list', "sh", encodeURI(path)]) }
+                ]
+            };
+        });
+    }
+
+    function fileSymbol(path: string): string {
+        const kind = path.split(".").pop().toLowerCase();
+        const kinds = { picture_as_pdf: "pdf", movie: "mp4 mkv webm mov avi", music_note: "mp3 flac ogg opus wav m4a", folder_zip: "zip tar gz xz zst 7z rar",
+            code: "c h cpp rs go py js ts qml lua sh html css json toml yaml yml java kt nix", table: "ods xlsx xls csv", article: "txt md odt docx doc rtf", slideshow: "odp pptx ppt" };
+        return Object.keys(kinds).find(k => kinds[k].split(" ").includes(kind)) ?? "draft";
+    }
+
+    // ----- software -----
+
+    property list<var> packages: []
+
+    Process {
+        id: packageSearch
+        environment: ({ LC_ALL: "C.UTF-8" })
+        command: ["pacman", "-Ss", "--color", "never", "--", ...root.needle.split(/\s+/)]
+        stdout: StdioCollector {
+            // "extra/foot 1.25.0-1 (group) [installed]" and then the description on a line of its own
+            onStreamFinished: {
+                const lines = text.split("\n");
+                const list = [];
+                for (let i = 0; i + 1 < lines.length; i += 2) {
+                    const m = lines[i].match(/^(\S+?)\/(\S+) (\S+)(.*)$/);
+                    if (m)
+                        list.push({ repo: m[1], name: m[2], version: m[3], installed: m[4].includes("[installed"), desc: lines[i + 1].trim() });
+                }
+                root.packages = list;
+            }
+        }
+    }
+
+    function findPackages(): list<var> {
+        if (needle.length < 2)
+            return [];
+        const found = Fuzzy.rank(needle, packages, p => [p.name, p.desc]).slice(0, 60).map(({ item: p }) => ({
+            name: `${p.name}${p.installed ? "  ✓" : ""}`, desc: p.desc, symbol: p.installed ? "deployed_code" : "download",
+            run: () => Apps.terminal(p.installed ? ["pacman", "-Qi", p.name] : ["sudo", "pacman", "-S", "--needed", p.name], true),
+            more: () => [
+                p.installed ? { name: "Remove it", desc: "And what only it needed", symbol: "delete", run: () => Apps.terminal(["sudo", "pacman", "-Rs", p.name], true) }
+                    : { name: "Install it", desc: `${p.version} from ${p.repo}`, symbol: "download", run: () => Apps.terminal(["sudo", "pacman", "-S", "--needed", p.name], true) },
+                { name: "Look at it on the web", symbol: "language", run: () => Apps.openWith(`https://archlinux.org/packages/?name=${encodeURIComponent(p.name)}`) }
+            ]
+        }));
+        found.push({ name: `Search the AUR for ${needle}`, desc: "Packages by other people, in the browser", symbol: "travel_explore",
+            run: () => Apps.openWith(`https://aur.archlinux.org/packages?K=${encodeURIComponent(needle)}`) });
+        return found;
+    }
+
+    // ----- other computers -----
+
+    FileView {
+        id: hosts
+        readonly property list<string> list: loaded ? [...text().matchAll(/^\s*Host\s+(.+)$/gim)].flatMap(m => m[1].trim().split(/\s+/)).filter(h => !/[*?!]/.test(h)) : []
+        path: root.mode.key === "@" ? `${Paths.home}/.ssh/config` : ""
+        printErrors: false
+    }
+
+    function hostResult(host): var {
+        return { key: `ssh:${host}`, name: host, desc: "Connect in a terminal", symbol: "dns", run: () => { Usage.count(`ssh:${host}`); Apps.terminal(["ssh", host], false); } };
+    }
+}

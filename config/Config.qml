@@ -15,6 +15,7 @@ Singleton {
     property alias appearance: appearanceJson
     property alias bar: barJson
     property alias launcher: launcherJson
+    property alias apps: appsJson
     property alias notifs: notifsJson
     property alias osd: osdJson
     property alias wallpaper: wallpaperJson
@@ -80,6 +81,17 @@ Singleton {
                 property int maxResults: 8
                 property bool showActions: true
                 property real width: 560
+                property bool showModes: true             // the row of modes below the search field
+                property bool insert: true                // paste emoji, snippets and old copies at once
+                property bool currency: false             // privacy: opt-in network call, once a day
+                property string searchUrl: "https://duckduckgo.com/?q="
+                property list<var> snippets: []           // { name, text }
+            }
+
+            property JsonObject apps: JsonObject {
+                id: appsJson
+                property list<string> pinned: []          // first in the launcher, and in the dock
+                property string terminal: ""              // "" = the first one found
             }
 
             property JsonObject notifs: JsonObject {

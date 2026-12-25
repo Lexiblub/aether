@@ -27,7 +27,16 @@
   "launcher": {
     "maxResults": 8,
     "showActions": true,
-    "width": 560
+    "width": 560,
+    "showModes": true,
+    "insert": true,
+    "currency": false,
+    "searchUrl": "https://duckduckgo.com/?q=",
+    "snippets": []
+  },
+  "apps": {
+    "pinned": [],
+    "terminal": ""
   },
   "notifs": {
     "popupTimeout": 5000,

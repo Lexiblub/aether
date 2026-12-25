@@ -9,33 +9,6 @@ ColumnLayout {
     spacing: Appearance.padding.large
 
     SettingsGroup {
-        title: "LAUNCHER"
-
-        OptionSlider {
-            label: "Max results"
-            value: Config.launcher.maxResults
-            from: 4; to: 16; stepSize: 1
-            fmt: v => `${Math.round(v)}`
-            onMoved: v => Config.launcher.maxResults = Math.round(v)
-        }
-
-        OptionSlider {
-            label: "Width"
-            value: Config.launcher.width
-            from: 420; to: 800; stepSize: 20
-            fmt: v => `${Math.round(v)}px`
-            onMoved: v => Config.launcher.width = Math.round(v)
-        }
-
-        OptionToggle {
-            label: "Find actions too"
-            desc: "Lock, screenshot and so on, without typing > first"
-            checked: Config.launcher.showActions
-            onToggled: v => Config.launcher.showActions = v
-        }
-    }
-
-    SettingsGroup {
         title: "NOTIFICATIONS"
 
         OptionSlider {
@@ -117,31 +90,15 @@ ColumnLayout {
             onMoved: v => Config.clipboard.maxItems = Math.round(v)
         }
 
-        StyledText {
-            Layout.fillWidth: true
-            wrapMode: Text.Wrap
-            font.pixelSize: Appearance.font.small
-            color: Theme.overSurfaceVariant
+        Note {
             text: "Entries flagged by password managers (x-kde-passwordManagerHint) are never stored — filtering happens in the watcher before anything reaches the history database."
         }
 
-        StyledRect {
-            implicitWidth: wipeText.implicitWidth + Appearance.padding.larger * 2
-            implicitHeight: 36
-            radius: Appearance.rounding.full
-            color: Theme.alpha(Theme.error, 0.15)
-
-            StyledText {
-                id: wipeText
-                anchors.centerIn: parent
-                text: "Wipe clipboard history"
-                color: Theme.error
-                font.pixelSize: Appearance.font.small
-            }
-            StateLayer {
-                layerColor: Theme.error
-                onClicked: ClipboardSvc.wipe()
-            }
+        TextButton {
+            text: "Wipe clipboard history"
+            icon: "delete_sweep"
+            kind: "danger"
+            onClicked: ClipboardSvc.wipe()
         }
     }
 }

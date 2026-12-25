@@ -18,6 +18,17 @@ Scope {
     }
 
     IpcHandler {
+        target: "do"
+
+        function run(id: string, arg: string): string {
+            return Actions.run(id, arg) ? "ok" : Actions.find(id) ? "locked" : "unknown";
+        }
+        function list(): string {
+            return Actions.usable().map(a => [a.id, a.name, a.desc ?? ""].join("\t")).join("\n");
+        }
+    }
+
+    IpcHandler {
         target: "drawers"
         function toggle(name: string): void {
             Visibilities.toggle(name, "");
@@ -32,8 +43,9 @@ Scope {
 
     IpcHandler {
         target: "launcher"
-        function open(mode: string): void {
+        function open(mode: string): string {
             Visibilities.open("launcher", mode);
+            return Visibilities.launcher ? "ok" : "locked";
         }
     }
 

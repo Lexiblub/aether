@@ -34,21 +34,23 @@ function score(needle, haystack) {
     return s - h.length * 0.5;
 }
 
-// items: array, key: function(item) -> array of strings to match against
-function filter(needle, items, keysOf, limit) {
-    if (!needle)
-        return items.slice(0, limit);
-    const scored = [];
+// The items that match, best first, each with its score: [{ item, score }].
+// keysOf(item) lists the texts to look in. The first one counts most.
+function rank(needle, items, keysOf) {
+    const found = [];
     for (const item of items) {
-        let best = -1;
+        let best = -1, less = 0;
         for (const k of keysOf(item)) {
-            if (!k) continue;
-            const sc = score(needle, k);
+            const sc = k ? score(needle, k) - less : -1;
             if (sc > best) best = sc;
+            less = 100;
         }
         if (best >= 0)
-            scored.push({ item, best });
+            found.push({ item, score: best });
     }
-    scored.sort((a, b) => b.best - a.best);
-    return scored.slice(0, limit).map(e => e.item);
+    return found.sort((a, b) => b.score - a.score);
+}
+
+function filter(needle, items, keysOf, limit) {
+    return needle ? rank(needle, items, keysOf).slice(0, limit).map(e => e.item) : items.slice(0, limit);
 }

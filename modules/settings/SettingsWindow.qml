@@ -1,140 +1,198 @@
 import Quickshell
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.widgets
 
-LazyLoader {
-    active: Visibilities.settings
+FloatingWindow {
+    id: win
 
-    FloatingWindow {
-        id: win
+    title: "Aether Settings"
+    implicitWidth: 1100
+    implicitHeight: 720
+    color: Theme.surface
+    visible: true
+    onVisibleChanged: {
+        if (!visible)
+            Visibilities.close("settings");
+    }
 
-        title: "Aether Settings"
-        implicitWidth: 1100
-        implicitHeight: 720
-        color: Theme.surface
-        visible: true
-        onVisibleChanged: {
-            if (!visible)
-                Visibilities.settings = false;
-        }
+    readonly property list<var> pages: SettingsIndex.pages.filter(p => !p.when || p.when())
+    // "power" or "power/Lock the screen": a page, and an option on it
+    readonly property list<string> wanted: Visibilities.settingsPage.split("/")
+    readonly property var page: pages.find(p => p.id === wanted[0]) ?? pages[0]
+    readonly property list<var> found: search.text ? SettingsIndex.search(search.text) : []
 
-        property int page: 0
-        readonly property list<var> pages: [
-            { icon: "palette", label: "Appearance" },
-            { icon: "space_dashboard", label: "Bar" },
-            { icon: "tune", label: "Modules" },
-            { icon: "battery_android_bolt", label: "Power" },
-            { icon: "smart_toy", label: "AI" },
-            { icon: "partly_cloudy_day", label: "Weather" },
-            { icon: "shield", label: "Security" },
-            { icon: "info", label: "About" }
-        ]
+    onWantedChanged: Qt.callLater(showOption)
 
-        RowLayout {
-            anchors.fill: parent
-            spacing: 0
+    /** Scrolls to the option that was asked for, and makes it stand out for a moment. */
+    function showOption(): void {
+        const label = wanted.slice(1).join("/");
+        area.contentY = 0;
+        if (!label || !pageLoader.item)
+            return;
+        const look = item => {
+            if (item.label === label && item.visible)
+                return item;
+            for (const child of item.children) {
+                const hit = look(child);
+                if (hit)
+                    return hit;
+            }
+            return null;
+        };
+        const option = look(pageLoader.item);
+        if (!option)
+            return;
+        const y = option.mapToItem(area.contentItem, 0, 0).y;
+        area.contentY = Math.max(0, Math.min(area.contentHeight - area.height, y - area.height / 3));
+        mark.y = y - Appearance.padding.small;
+        mark.height = option.height + Appearance.padding.small * 2;
+        flash.restart();
+    }
 
-            // ----- nav sidebar -----
-            Rectangle {
-                Layout.fillHeight: true
-                implicitWidth: 240
-                color: Theme.surfaceContainerLow
+    Shortcut {
+        sequences: [StandardKey.Find]
+        onActivated: search.forceActiveFocus()
+    }
+    Shortcut {
+        sequence: "Escape"
+        onActivated: search.text ? search.clear() : Visibilities.close("settings")
+    }
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: Appearance.padding.large
-                    spacing: Appearance.padding.small
+    RowLayout {
+        anchors.fill: parent
+        spacing: 0
 
-                    RowLayout {
-                        Layout.bottomMargin: Appearance.padding.large
-                        spacing: Appearance.padding.normal
+        // ----- nav sidebar -----
+        Rectangle {
+            Layout.fillHeight: true
+            implicitWidth: 250
+            color: Theme.surfaceContainerLow
 
-                        MaterialIcon {
-                            text: "asterisk"
-                            color: Theme.primary
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: Appearance.padding.large
+                anchors.bottomMargin: 0
+                spacing: Appearance.padding.normal
+
+                StyledTextField {
+                    id: search
+                    Layout.fillWidth: true
+                    placeholderText: "Search settings"
+                    onAccepted: win.found[0]?.run()
+                }
+
+                ListView {
+                    id: nav
+
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    spacing: 2
+                    bottomMargin: Appearance.padding.large
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: search.text ? win.found : win.pages
+                    ScrollBar.vertical: ScrollBar {}
+
+                    delegate: StyledRect {
+                        id: navItem
+
+                        required property var modelData
+                        readonly property bool active: !search.text && win.page.id === modelData.id
+
+                        width: nav.width
+                        height: search.text ? 52 : 40
+                        radius: Appearance.rounding.full
+                        color: active ? Theme.primaryContainer : "transparent"
+
+                        StateLayer {
+                            onClicked: search.text ? navItem.modelData.run() : Visibilities.settingsPage = navItem.modelData.id
                         }
-                        StyledText {
-                            text: "Aether"
-                            font.pixelSize: Appearance.font.larger
-                            font.weight: 700
-                        }
-                    }
 
-                    Repeater {
-                        model: win.pages
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: Appearance.padding.large
+                            anchors.rightMargin: Appearance.padding.normal
+                            spacing: Appearance.padding.normal
 
-                        StyledRect {
-                            id: navItem
-
-                            required property var modelData
-                            required property int index
-                            readonly property bool active: win.page === index
-
-                            Layout.fillWidth: true
-                            implicitHeight: 44
-                            radius: Appearance.rounding.full
-                            color: active ? Theme.primaryContainer : "transparent"
-
-                            StateLayer {
-                                onClicked: win.page = navItem.index
+                            MaterialIcon {
+                                text: navItem.modelData.icon ?? navItem.modelData.symbol
+                                fill: navItem.active ? 1 : 0
+                                font.pixelSize: Appearance.font.large
+                                color: navItem.active ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
                             }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 0
 
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: Appearance.padding.large
-                                spacing: Appearance.padding.normal
-
-                                MaterialIcon {
-                                    text: navItem.modelData.icon
-                                    fill: navItem.active ? 1 : 0
-                                    font.pixelSize: Appearance.font.large
-                                    color: navItem.active ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
-                                }
                                 StyledText {
                                     Layout.fillWidth: true
-                                    text: navItem.modelData.label
+                                    text: navItem.modelData.label ?? navItem.modelData.name
                                     font.weight: navItem.active ? 600 : 400
                                     color: navItem.active ? Theme.overPrimaryContainer : Theme.overSurface
                                 }
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    visible: !!search.text
+                                    text: navItem.modelData.page?.label ?? ""
+                                    font.pixelSize: Appearance.font.small
+                                    color: Theme.overSurfaceVariant
+                                }
                             }
                         }
                     }
+                }
+            }
+        }
 
-                    Item { Layout.fillHeight: true }
+        // ----- page area -----
+        Flickable {
+            id: area
 
-                    StyledText {
-                        text: "Changes apply instantly"
-                        font.pixelSize: Appearance.font.small
-                        color: Theme.outline
-                    }
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentHeight: pageLoader.y + (pageLoader.item?.implicitHeight ?? 0) + Appearance.padding.larger
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            ScrollBar.vertical: ScrollBar {}
+
+            StyledText {
+                id: title
+                x: Appearance.padding.larger
+                y: Appearance.padding.larger
+                text: win.page.label
+                font.pixelSize: Appearance.font.huge * 0.8
+                font.weight: 700
+            }
+
+            Rectangle {
+                id: mark
+                x: Appearance.padding.large
+                width: parent.width - Appearance.padding.large * 2
+                radius: Appearance.rounding.normal
+                color: Theme.primaryContainer
+                opacity: 0
+
+                SequentialAnimation {
+                    id: flash
+                    NumberAnimation { target: mark; property: "opacity"; to: 1; duration: Appearance.anim.normal }
+                    PauseAnimation { duration: 1200 }
+                    NumberAnimation { target: mark; property: "opacity"; to: 0; duration: Appearance.anim.slow }
                 }
             }
 
-            // ----- page area -----
-            Flickable {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                contentHeight: pageLoader.implicitHeight + Appearance.padding.larger * 2
-                clip: true
-
-                ColumnLayout {
-                    id: pageLoader
-                    x: Appearance.padding.larger
-                    y: Appearance.padding.larger
-                    width: parent.width - Appearance.padding.larger * 2
-
-                    AppearancePage { visible: win.page === 0 }
-                    BarPage { visible: win.page === 1 }
-                    ModulesPage { visible: win.page === 2 }
-                    PowerPage { visible: win.page === 3 }
-                    AiPage { visible: win.page === 4 }
-                    WeatherPage { visible: win.page === 5 }
-                    SecurityPage { visible: win.page === 6 }
-                    AboutPage { visible: win.page === 7 }
-                }
+            // Only the page you look at is loaded
+            Loader {
+                id: pageLoader
+                x: Appearance.padding.larger
+                y: title.y + title.height + Appearance.padding.large
+                z: -1
+                width: Math.min(area.width - Appearance.padding.larger * 2, 760)
+                source: win.page.file
+                onLoaded: Qt.callLater(win.showOption)
             }
         }
     }

@@ -45,7 +45,8 @@ Singleton {
             else if (line)
                 out[out.length - 1].push(fields(line));
         }
-        return out;
+        // Qt puts leftovers, not undefined, into [a, b, c] = list if the list is too short
+        return [...out, [], [], []];
     }
 
     function refresh(): void {

@@ -3,9 +3,14 @@
 -- Blur what is behind the panels, but not behind their rounded corners
 hl.layer_rule({
     name = "aether-glass",
-    match = { namespace = "^aether-(bar|launcher|controlcenter|osd|notifications|assistant|capture)$" },
+    match = { namespace = "^aether-.+$" },
     blur = true,
     ignore_alpha = 0.3,
+})
+hl.layer_rule({
+    name = "aether-no-glass",
+    match = { namespace = "^aether-(wallpaper|desktop|edge|corners|region|pin|draw)$" },
+    blur = false,
 })
 
 -- Panels slide in from the edge they are attached to

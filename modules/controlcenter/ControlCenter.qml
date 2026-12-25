@@ -14,7 +14,7 @@ PanelWindow {
 
     property string expanded: ""   // "" | "wifi" | "bluetooth"
 
-    visible: Visibilities.controlcenter
+    visible: Visibilities.current === "controlcenter"
     color: "transparent"
     WlrLayershell.namespace: "aether-controlcenter"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -29,10 +29,17 @@ PanelWindow {
     implicitWidth: 420
 
     onVisibleChanged: {
-        if (visible) {
-            expanded = "";
-            Network.refresh();
-        }
+        if (visible)
+            opened();
+    }
+    Component.onCompleted: {
+        if (visible)
+            opened();
+    }
+
+    function opened(): void {
+        expanded = "";
+        Network.refresh();
     }
 
     HyprlandFocusGrab {

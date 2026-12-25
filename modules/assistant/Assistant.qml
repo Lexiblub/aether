@@ -10,7 +10,7 @@ import qs.widgets
 PanelWindow {
     id: win
 
-    visible: Visibilities.assistant
+    visible: Visibilities.current === "assistant"
     color: "transparent"
     WlrLayershell.namespace: "aether-assistant"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -24,7 +24,20 @@ PanelWindow {
     margins.right: Appearance.padding.normal
     implicitWidth: 440
 
-    onVisibleChanged: if (visible) input.forceActiveFocus()
+    onVisibleChanged: {
+        if (visible)
+            opened();
+    }
+    Component.onCompleted: {
+        if (visible)
+            opened();
+    }
+
+    function opened(): void {
+        input.forceActiveFocus();
+        if (Visibilities.arg)
+            Ai.send(Visibilities.arg);  // a question from the launcher
+    }
 
     /**
      * Markdown as Text can handle it. HTML makes Text drop everything that follows, and

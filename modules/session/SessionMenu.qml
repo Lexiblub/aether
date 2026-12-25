@@ -13,7 +13,7 @@ PanelWindow {
     property string armed: ""   // action awaiting confirmation
     property int selected: -1   // chosen with the arrow keys
 
-    visible: Visibilities.session
+    visible: Visibilities.current === "session"
     color: "transparent"
     WlrLayershell.namespace: "aether-session"
     WlrLayershell.layer: WlrLayer.Overlay

@@ -11,7 +11,7 @@ import qs.widgets
 PanelWindow {
     id: win
 
-    visible: Visibilities.capture
+    visible: Visibilities.current === "capture"
     color: "transparent"
     WlrLayershell.namespace: "aether-capture"
     WlrLayershell.layer: WlrLayer.Overlay

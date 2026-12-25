@@ -1,0 +1,129 @@
+-- Aether: small helpers that run inside Hyprland. The shell calls them, for example
+--   hyprctl eval "require('aether-tools').zoom(0.5)"
+
+local M = {}
+
+---------------------------------------------------------------- options --------
+
+-- { ["general.gaps_in"] = 5 } the way hl.config wants it: { general = { gaps_in = 5 } }
+local function nested(options)
+    local out = {}
+    for path, value in pairs(options) do
+        local place = out
+        local parts = {}
+        for part in path:gmatch("[^.]+") do parts[#parts + 1] = part end
+        for i = 1, #parts - 1 do
+            place[parts[i]] = place[parts[i]] or {}
+            place = place[parts[i]]
+        end
+        place[parts[#parts]] = value
+    end
+    return out
+end
+
+function M.set(options)
+    hl.config(nested(options))
+end
+
+-- Some features change options for a while, such as game mode. This remembers what
+-- was there before, so that release() can put it back.
+local held = {}
+
+function M.override(name, options)
+    M.release(name)
+    held[name] = {}
+    for path in pairs(options) do held[name][path] = hl.get_config(path) end
+    M.set(options)
+end
+
+function M.release(name)
+    if held[name] then M.set(held[name]) end
+    held[name] = nil
+end
+
+--------------------------------------------------------------- magnifier -------
+
+function M.zoom(step)
+    local now = tonumber(hl.get_config("cursor.zoom_factor")) or 1
+    local to = math.max(1, math.min(10, now + step * now))
+    if step == 0 or to < 1.05 then to = 1 end
+    M.set({ ["cursor.zoom_factor"] = to })
+end
+
+----------------------------------------------------------------- windows -------
+
+local put_away = "special:minimized"
+
+-- Shows an empty workspace, and the second time what was there before
+local came_from
+function M.show_desktop()
+    local here = hl.get_active_workspace()
+    if here and here.windows == 0 and came_from then
+        hl.dispatch(hl.dsp.focus({ workspace = came_from }))
+        came_from = nil
+    elseif here and here.windows > 0 then
+        came_from = here.addressable_name or here.name
+        hl.dispatch(hl.dsp.focus({ workspace = "empty" }))
+    end
+end
+
+function M.minimize()
+    hl.dispatch(hl.dsp.window.move({ workspace = put_away, follow = false }))
+end
+
+-- A small window in the corner that stays on top, on every workspace
+function M.corner_window(address)
+    local window = hl.get_window(address and "address:" .. address or "activewindow")
+    if not window then return end
+    local target = "address:" .. window.address
+    if window.pinned then
+        hl.dispatch(hl.dsp.window.pin({ window = target }))
+        hl.dispatch(hl.dsp.window.float({ window = target, action = "disable" }))
+        return
+    end
+    local screen = window.monitor
+    local w, h = screen.width / screen.scale, screen.height / screen.scale
+    if screen.transform % 2 == 1 then w, h = h, w end
+    local width = math.floor(math.max(320, w * 0.28))
+    local height = math.floor(width * 9 / 16)
+    hl.dispatch(hl.dsp.window.float({ window = target, action = "enable" }))
+    hl.dispatch(hl.dsp.window.resize({ window = target, x = width, y = height }))
+    hl.dispatch(hl.dsp.window.move({ window = target, x = math.floor(screen.x + w - width - 24), y = math.floor(screen.y + h - height - 24) }))
+    hl.dispatch(hl.dsp.window.pin({ window = target }))
+end
+
+-- Floating windows that ended up outside of every screen, for example because one
+-- was unplugged
+function M.rescue()
+    for _, window in ipairs(hl.get_windows({ floating = true })) do
+        local x, y = window.at.x + window.size.x / 2, window.at.y + window.size.y / 2
+        if not hl.get_monitor_at(x, y) then
+            hl.dispatch(hl.dsp.window.center({ window = "address:" .. window.address }))
+        end
+    end
+end
+
+function M.close_all()
+    local here = hl.get_active_workspace()
+    for _, window in ipairs(here and hl.get_workspace_windows(here) or {}) do
+        hl.dispatch(hl.dsp.window.close({ window = "address:" .. window.address }))
+    end
+end
+
+------------------------------------------------------------- Alt + Tab ---------
+
+-- The switcher closes when you let go of Alt. If you are fast, that is before it
+-- could even open. So this looks at the key itself, but only while you switch.
+local watch
+function M.switch(back)
+    hl.dispatch(hl.dsp.global(back and "aether:switchBack" or "aether:switch"))
+    if watch then return end
+    watch = hl.timer(function()
+        if hl.is_key_down("Alt_L") or hl.is_key_down("Alt_R") then return end
+        watch:set_enabled(false)
+        watch = nil
+        hl.dispatch(hl.dsp.global("aether:switchDone"))
+    end, { timeout = 30, type = "repeat" })
+end
+
+return M
