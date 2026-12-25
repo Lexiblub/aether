@@ -16,8 +16,9 @@ Slider {
         radius: Appearance.rounding.full
         color: Theme.surfaceContainerHighest
 
+        // At least a circle: anything narrower would stick out of the round end.
         Rectangle {
-            width: root.visualPosition * parent.width
+            width: root.visualPosition > 0 ? Math.max(height, root.visualPosition * parent.width) : 0
             height: parent.height
             radius: parent.radius
             color: Theme.primary
@@ -34,7 +35,7 @@ Slider {
             anchors.leftMargin: Appearance.padding.normal
             anchors.verticalCenter: parent.verticalCenter
             font.pixelSize: Appearance.font.large
-            color: root.visualPosition > 0.12 ? Theme.overPrimary : Theme.overSurfaceVariant
+            color: root.visualPosition > 0 ? Theme.overPrimary : Theme.overSurfaceVariant
         }
     }
 
