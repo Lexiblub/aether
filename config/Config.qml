@@ -36,6 +36,9 @@ Singleton {
     property alias lock: lockJson
     property alias session: sessionJson
     property alias security: securityJson
+    property alias input: inputJson
+    property alias network: networkJson
+    property alias drives: drivesJson
     property alias capture: captureJson
     property alias power: powerJson
     property alias keyboardLight: keyboardLightJson
@@ -94,6 +97,11 @@ Singleton {
                 property real panelOpacity: 0.85
                 property string fontFamily: "Inter"
                 property string monoFontFamily: "JetBrainsMono Nerd Font"
+                property string iconTheme: ""             // "" = the one of the system
+                property string cursorTheme: ""
+                property int cursorSize: 24
+                property list<string> apps: []            // programs that get the colors, too: see services/AppThemes.qml
+                property list<var> templates: []          // { from, to, run }: your own files with {{primary}} and so on
             }
 
             property JsonObject bar: JsonObject {
@@ -107,7 +115,7 @@ Singleton {
                 // What is where, see services/BarModules.qml for all of them
                 property list<string> start: ["launcher", "workspaces"]
                 property list<string> center: ["window"]
-                property list<string> end: ["privacy", "recording", "timers", "updates", "media", "tray", "keyboard", "status", "clock", "power"]
+                property list<string> end: ["privacy", "recording", "timers", "updates", "drives", "media", "tray", "keyboard", "status", "clock", "power"]
                 property list<var> buttons: []            // your own: { name, icon, command, right, text, every }
                 property string workspaceStyle: "dots"    // dots | numbers | icons
                 property bool showDate: false
@@ -146,6 +154,8 @@ Singleton {
                 id: appsJson
                 property list<string> pinned: []          // first in the launcher, and in the dock
                 property string terminal: ""              // "" = the first one found
+                property bool restore: false              // open the windows from last time after the login
+                property bool autostart: false            // start the programs in ~/.config/autostart, as other desktops do
             }
 
             property JsonObject windows: JsonObject {
@@ -154,6 +164,7 @@ Singleton {
                 property bool overviewLive: false         // moving pictures in the overview. Costs battery
                 property real dropdownHeight: 0.5         // the terminal that drops down, part of the screen
                 property list<var> scratchpads: []        // { name, command }
+                property bool lidOff: true                // the laptop's own screen, when the lid closes and there is another one
             }
 
             property JsonObject dock: JsonObject {
@@ -295,6 +306,26 @@ Singleton {
                 // Visible notification on every capture. On by default; turning it
                 // off is an explicit, logged choice in the settings app.
                 property bool lockBeforeSuspend: true
+                property bool passwordDialog: true        // ask when a program needs more rights (polkit)
+            }
+
+            property JsonObject input: JsonObject {
+                id: inputJson
+                property bool gestures: true              // with three and four fingers on the touchpad
+            }
+
+            property JsonObject network: JsonObject {
+                id: networkJson
+                property bool portal: true                // say so when a network wants a login, as in hotels
+                property string hotspotName: ""           // "" = the name of this laptop
+            }
+
+            property JsonObject drives: JsonObject {
+                id: drivesJson
+                property bool watch: true                 // USB sticks, cards and disks
+                property bool tell: true                  // a notification for a new one
+                property bool automount: false            // make them readable at once
+                property int lowSpace: 5                  // GiB left on the disk when to warn, 0 = never
             }
 
             property JsonObject capture: JsonObject {

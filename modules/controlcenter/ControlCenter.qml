@@ -32,8 +32,7 @@ Panel {
 
     function opened(): void {
         editing = false;
-        expand(["wifi", "bluetooth", "sound", "dnd"].includes(Visibilities.arg) ? Visibilities.arg : "");
-        Network.refresh();
+        expand(["wifi", "bluetooth", "sound", "dnd", "drives", "vpn", "hotspot", "phone"].includes(Visibilities.arg) ? Visibilities.arg : "");
         flick.contentY = 0;
         if (Visibilities.arg === "notifications")
             scrollSoon.restart();
@@ -48,8 +47,6 @@ Panel {
 
     function expand(which: string): void {
         expanded = which;
-        if (which === "wifi")
-            Network.scan();
     }
 
     Flickable {
@@ -125,12 +122,16 @@ Panel {
                 Layout.fillWidth: true
                 visible: active
                 active: win.expanded !== ""
-                sourceComponent: ({ wifi: wifiList, bluetooth: bluetoothList, sound: soundList, dnd: dndList })[win.expanded] ?? null
+                sourceComponent: ({ wifi: wifiList, bluetooth: bluetoothList, sound: soundList, dnd: dndList, drives: driveList, vpn: vpnList, hotspot: hotspotCard, phone: phoneList })[win.expanded] ?? null
 
                 Component { id: wifiList; WifiList {} }
                 Component { id: bluetoothList; BluetoothList {} }
                 Component { id: soundList; SoundList {} }
                 Component { id: dndList; DndList {} }
+                Component { id: driveList; DriveList {} }
+                Component { id: vpnList; VpnList {} }
+                Component { id: hotspotCard; HotspotCard {} }
+                Component { id: phoneList; PhoneList {} }
             }
 
             Cards {

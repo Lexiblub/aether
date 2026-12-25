@@ -16,21 +16,26 @@ Singleton {
     id: root
 
     readonly property list<var> all: [
-        { id: "wifi", name: "Wi-Fi", icon: () => cable() ? "lan" : Icons.wifi(Network.strength, Network.connected), label: () => Network.ssid || (cable() ? "Ethernet" : "Wi-Fi"),
-            sub: () => Network.connected ? "Connected" : Network.wifiEnabled ? "On" : "Off", on: () => Network.wifiEnabled, run: () => Network.toggleWifi(), page: "wifi" },
+        { id: "wifi", name: "Wi-Fi", icon: () => cable() ? "lan" : Network.other ? "cell_tower" : Icons.wifi(Network.strength, Network.connected), label: () => Network.ssid || (cable() ? "Ethernet" : "Wi-Fi"),
+            sub: () => Network.portal ? "Wants a login" : Network.connected ? "Connected" : Network.wifiEnabled ? "On" : "Off", on: () => Network.wifiEnabled, run: () => Network.toggleWifi(), page: "wifi" },
         { id: "bluetooth", name: "Bluetooth", when: () => BluetoothSvc.available, icon: () => BluetoothSvc.connectedCount > 0 ? "bluetooth_connected" : "bluetooth",
             sub: () => !BluetoothSvc.powered ? "Off" : BluetoothSvc.connectedCount === 1 ? BluetoothSvc.devices.find(d => d.connected).name : BluetoothSvc.connectedCount ? `${BluetoothSvc.connectedCount} connected` : "On",
             on: () => BluetoothSvc.powered, run: () => BluetoothSvc.togglePower(), page: "bluetooth" },
         { id: "dnd", name: "Do not disturb", icon: () => Notifs.dnd ? "notifications_off" : "notifications", sub: () => Notifs.dndUntil ? `Until ${Qt.formatTime(new Date(Notifs.dndUntil), "hh:mm")}` : Notifs.dnd ? "On" : Notifs.quiet ? "On for now" : "Off",
             on: () => Notifs.dnd, run: () => Notifs.toggleDnd(), page: "dnd" },
         { id: "keepAwake", name: "Keep awake", icon: () => "coffee", sub: () => Idle.keepAwake ? "Until you turn it off" : "Off", on: () => Idle.keepAwake, run: () => Idle.keepAwake = !Idle.keepAwake },
+        { id: "vpn", name: "VPN", icon: () => Vpn.active ? "vpn_lock" : "vpn_key", sub: () => Vpn.names || "Off", on: () => Vpn.active, run: () => Vpn.list.length === 1 || Vpn.active ? Vpn.toggle(Vpn.list.find(v => v.on) ?? Vpn.list[0]) : Visibilities.open("controlcenter", "vpn"), page: "vpn" },
+        { id: "hotspot", name: "Hotspot", when: () => Hotspot.possible, icon: () => "wifi_tethering", sub: () => Hotspot.busy ? "One moment…" : Hotspot.on ? Hotspot.name : "Off", on: () => Hotspot.on, run: () => Hotspot.toggle(), page: "hotspot" },
+        { id: "airplane", name: "Airplane mode", icon: () => "travel", sub: () => Network.airplane ? "Everything off" : "Off", on: () => Network.airplane, run: () => Network.toggleAirplane() },
+        { id: "phone", name: "Phone", when: () => Phone.installed, icon: () => "smartphone", sub: () => { const p = Phone.list.find(p => p.here && p.paired); return p ? `${p.name}${p.battery >= 0 ? `, ${p.battery}%` : ""}` : "Not here"; }, on: () => Phone.list.some(p => p.here && p.paired), run: () => Visibilities.open("controlcenter", "phone"), page: "phone" },
+        { id: "chargeLimit", name: "Stop charging early", when: () => Battery.canLimit, icon: () => "battery_change", sub: () => Battery.limited ? `At ${Battery.limitAt}%` : "Off", on: () => Battery.limited, run: () => Battery.setLimit(!Battery.limited) },
         { id: "autoRotate", name: "Auto-rotate", when: () => ScreenRotation.available, icon: () => Icons.rotation(ScreenRotation.orientation, ScreenRotation.auto), sub: () => ScreenRotation.auto ? "On" : "Locked",
             on: () => ScreenRotation.auto, run: () => ScreenRotation.toggleAuto() },
         { id: "gameMode", name: "Game mode", icon: () => "sports_esports", sub: () => Modes.game ? "Everything for speed" : "Off", on: () => Modes.game, run: () => Modes.game = !Modes.game },
         { id: "focusMode", name: "Focus mode", icon: () => "center_focus_strong", sub: () => Modes.focus ? "Only this window" : "Off", on: () => Modes.focus, run: () => Modes.focus = !Modes.focus },
         { id: "mic", name: "Microphone", when: () => Audio.source !== null, icon: () => Audio.micMuted ? "mic_off" : "mic", sub: () => Audio.micMuted ? "Off" : "On", on: () => !Audio.micMuted, run: () => Audio.toggleMicMute(), page: "sound" },
         { id: "record", name: "Record the screen", icon: () => Recorder.active ? "stop_circle" : "screen_record", sub: () => Recorder.active ? Recorder.time : "Off", on: () => Recorder.active,
-            run: () => { if (Recorder.active) Recorder.stop(); else { Visibilities.close("controlcenter"); Recorder.start(); } } }
+            run: () => { if (Recorder.active) Recorder.stop(); else { Visibilities.close("controlcenter"); Recorder.start("", ""); } } }
     ]
 
     function cable(): bool {

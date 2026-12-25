@@ -45,6 +45,47 @@ Singleton {
         .map(d => `${Math.round(d.healthPercentage)}%`)
         .join(" · ")
 
+    // ----- charge only up to about 80 %, which keeps the battery healthy for longer -----
+
+    // UPower does it, and remembers it after a restart. Not every laptop can
+    property bool canLimit: false
+    property bool limited: false
+    property int limitAt: 80
+
+    /** Asks UPower once. Nothing to do on a computer without a battery. */
+    function lookForLimit(): void {
+        if (present && !limitFinder.running)
+            limitFinder.running = true;
+    }
+
+    function setLimit(on: bool): void {
+        limiter.command = ["sh", "-c", root.eachBattery(`busctl call org.freedesktop.UPower "$d" org.freedesktop.UPower.Device EnableChargeThreshold b ${on}`)];
+        limiter.running = true;
+        limited = on;
+    }
+
+    function eachBattery(what: string): string {
+        return `for d in $(busctl --json=short call org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower EnumerateDevices | grep -o '/[^"]*/battery_[^"]*'); do ${what}; done`;
+    }
+
+    Process {
+        id: limitFinder
+        command: ["sh", "-c", root.eachBattery(`for p in ChargeThresholdSupported ChargeThresholdEnabled ChargeEndThreshold; do echo "$p $(busctl get-property org.freedesktop.UPower "$d" org.freedesktop.UPower.Device $p 2>/dev/null)"; done`)]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.canLimit = /ChargeThresholdSupported b true/.test(text);
+                root.limited = /ChargeThresholdEnabled b true/.test(text);
+                const at = text.match(/ChargeEndThreshold u (\d+)/);
+                root.limitAt = at && parseInt(at[1]) > 0 && parseInt(at[1]) < 100 ? parseInt(at[1]) : 80;
+            }
+        }
+    }
+
+    Process {
+        id: limiter
+        onExited: root.lookForLimit()
+    }
+
     // ----- low battery warnings, one per level until the next charge -----
 
     readonly property int level: percent <= 5 ? 5 : percent <= 10 ? 10 : percent <= 20 ? 20 : 100

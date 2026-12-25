@@ -23,6 +23,7 @@ Singleton {
         { id: "privacy", name: "Privacy", icon: "privacy_tip", desc: "While something uses the microphone, the camera or your screen", file: "PrivacyDots.qml" },
         { id: "recording", name: "Recording", icon: "screen_record", desc: "While you record the screen. Click to stop", file: "RecordingButton.qml" },
         { id: "timers", name: "Timers", icon: "timer", desc: "While one is running", file: "TimerButton.qml" },
+        { id: "drives", name: "USB drives", icon: "hard_drive", desc: "While one is plugged in. Right-click to eject it", file: "DrivesButton.qml" },
         { id: "updates", name: "Updates", icon: "deployed_code_update", desc: "While there are some", file: "UpdatesButton.qml" },
         { id: "weather", name: "Weather", icon: "partly_cloudy_day", file: "WeatherButton.qml" },
         { id: "stats", name: "Processor and memory", icon: "memory", desc: "Measures all the time, so it costs a little battery", file: "StatsButton.qml" },

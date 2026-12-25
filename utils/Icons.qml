@@ -36,6 +36,12 @@ Singleton {
         return "brightness_high";
     }
 
+    /** For the kinds of devices that BlueZ knows. */
+    function bluetooth(kind: string): string {
+        return ({ "audio-headset": "headset_mic", "audio-headphones": "headphones", "audio-card": "speaker", "input-keyboard": "keyboard", "input-mouse": "mouse",
+            "input-gaming": "sports_esports", "input-tablet": "stylus", phone: "smartphone", computer: "computer", "camera-photo": "photo_camera", printer: "print" })[kind] ?? "bluetooth";
+    }
+
     function rotation(orientation: string, auto: bool): string {
         if (auto) return "screen_rotation";
         return ["left-up", "right-up"].includes(orientation) ? "screen_lock_portrait" : "screen_lock_landscape";

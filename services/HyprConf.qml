@@ -13,7 +13,7 @@ Singleton {
     id: root
 
     property alias options: store.options          // { "general.gaps_in": 5 }
-    property alias monitors: store.monitors        // { "<description>": { mode, scale, ... } }
+    property alias monitors: store.monitors        // { "desc:<description>": { mode, scale, ... } }
     property alias devices: store.devices          // { "<name>": { ... } }
     property alias rules: store.rules              // [{ app, title, ...effects }]
     property alias workspaces: store.workspaces    // { "<workspace>": { layout, monitor, name } }
@@ -149,7 +149,7 @@ Singleton {
         for (const line of AnimationStyles.lua(animations))
             lines.push(`try(${line})`);
         for (const name of Object.keys(monitors))
-            lines.push(`try(hl.monitor, ${lua(Object.assign({ output: `desc:${name}` }, monitors[name]))})`);
+            lines.push(`try(hl.monitor, ${lua(Object.assign({ output: name }, monitors[name]))})`);
         for (const name of Object.keys(devices))
             lines.push(`try(hl.device, ${lua(Object.assign({ name }, devices[name]))})`);
         for (const name of Object.keys(workspaces))

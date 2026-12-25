@@ -97,14 +97,37 @@ FloatingWindow {
                     model: search.text ? win.found : win.pages
                     ScrollBar.vertical: ScrollBar {}
 
-                    delegate: StyledRect {
-                        id: navItem
+                    delegate: Column {
+                        id: entry
 
                         required property var modelData
-                        readonly property bool active: !search.text && win.page.id === modelData.id
+                        required property int index
 
                         width: nav.width
-                        height: search.text ? 52 : 40
+
+                        StyledText {
+                            visible: !search.text && !!entry.modelData.group
+                            leftPadding: Appearance.padding.large
+                            topPadding: entry.index ? Appearance.padding.large : 0
+                            bottomPadding: Appearance.padding.small
+                            text: entry.modelData.group ?? ""
+                            font.pixelSize: Appearance.font.small
+                            font.weight: 600
+                            color: Theme.primary
+                        }
+                        NavItem {
+                            width: nav.width
+                            modelData: entry.modelData
+                        }
+                    }
+
+                    component NavItem: StyledRect {
+                        id: navItem
+
+                        property var modelData
+                        readonly property bool active: !search.text && win.page.id === modelData.id
+
+                        height: search.text ? 52 : 38
                         radius: Appearance.rounding.full
                         color: active ? Theme.primaryContainer : "transparent"
 

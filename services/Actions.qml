@@ -50,7 +50,7 @@ Singleton {
         { id: "launcher", group: "Panels", name: "Launcher", desc: "Find apps, files and everything else", symbol: "search", run: arg => Visibilities.toggle("launcher", arg) },
         { id: "clipboard", group: "Panels", name: "Clipboard history", desc: "Everything you copied", symbol: "content_paste", words: "paste copy", run: () => Visibilities.toggle("launcher", ";") },
         { id: "emoji", group: "Panels", name: "Emoji and symbols", desc: "Pick one to copy it", symbol: "mood", words: "smiley character", run: () => Visibilities.toggle("launcher", ":") },
-        { id: "controlcenter", group: "Panels", name: "Control center", desc: "Quick settings and notifications", symbol: "tune", run: () => Visibilities.toggle("controlcenter", "") },
+        { id: "controlcenter", group: "Panels", name: "Control center", desc: "Quick settings and notifications", symbol: "tune", run: arg => Visibilities.toggle("controlcenter", arg) },
         { id: "dashboard", group: "Panels", name: "Dashboard", desc: "Calendar, to-do, timers, notes and weather", symbol: "calendar_today", words: "calendar agenda appointments todo", run: arg => Visibilities.toggle("dashboard", arg) },
         { id: "timers", group: "Panels", name: "Timers and alarms", desc: "Also a stopwatch and pomodoro", symbol: "timer", words: "alarm clock stopwatch pomodoro reminder", run: () => Visibilities.toggle("dashboard", "timers") },
         { id: "timer", group: "Panels", name: "Start a timer", desc: "Or an alarm: aether do timer \"10m tea\"", symbol: "timer", hidden: true, run: arg => arg && Timers.start(arg) ? Indicator.say("timer", arg) : Visibilities.open("dashboard", "timers") },
@@ -66,6 +66,19 @@ Singleton {
         { id: "keys", group: "Panels", name: "All keys", desc: "What every key does", symbol: "keyboard", words: "shortcuts keybinds cheat sheet help", run: () => Visibilities.toggle("keys", "") },
 
         { id: "media", group: "Panels", name: "Music", desc: "The player, its volume and the words of the song", symbol: "music_note", words: "lyrics song player", run: () => Visibilities.toggle("media", "") },
+        { id: "tasks", group: "Panels", name: "Task manager", desc: "Which programs use the processor and the memory", symbol: "monitoring", words: "processes kill cpu ram memory system monitor top", run: () => Visibilities.toggle("tasks", "") },
+        { id: "updates", group: "Panels", name: "Updates", desc: "New versions of your packages, and Arch news", symbol: "deployed_code_update", words: "upgrade pacman packages aur flatpak", run: () => Visibilities.toggle("updates", "") },
+        { id: "systemInfo", group: "Panels", name: "About this laptop", desc: "Its parts, its health and its versions", symbol: "info", words: "system information hardware neofetch fastfetch", run: () => Visibilities.open("settings", "system") },
+        { id: "cleanUp", group: "Panels", name: "Free up space", desc: "Old packages, logs and trash. Asks before each step", symbol: "cleaning_services", words: "disk full cleanup orphans cache", run: () => Apps.terminal([`${Paths.scripts}/clean-up.sh`], false) },
+        { id: "checkUpdates", hidden: true, run: () => Updates.check() },
+        { id: "screens", group: "Panels", name: "Second screen", desc: "Laptop only, the same on both, side by side or second only", symbol: "screenshot_monitor", words: "projector monitor display mirror extend", run: () => Visibilities.toggle("screens", "") },
+        { id: "wifi", group: "Panels", name: "Wi-Fi networks", desc: "Connect to another one", symbol: "wifi", words: "wlan internet network", run: () => Visibilities.toggle("controlcenter", "wifi") },
+        { id: "bluetooth", group: "Panels", name: "Bluetooth devices", desc: "Connect or pair headphones, a mouse...", symbol: "bluetooth", words: "pair headset", when: () => BluetoothSvc.available, run: () => Visibilities.toggle("controlcenter", "bluetooth") },
+        { id: "vpn", group: "Panels", name: "VPN", desc: "Switch one on or off", symbol: "vpn_key", words: "wireguard openvpn tailscale", run: () => Visibilities.toggle("controlcenter", "vpn") },
+        { id: "hotspot", group: "Panels", name: "Hotspot", desc: "Share the internet of this laptop over Wi-Fi", symbol: "wifi_tethering", words: "tethering access point", when: () => Hotspot.possible, run: () => Visibilities.toggle("controlcenter", "hotspot") },
+        { id: "phone", group: "Panels", name: "Phone", desc: "Send files, ring it, see its battery", symbol: "smartphone", words: "kde connect android", when: () => Phone.installed, run: () => Visibilities.toggle("controlcenter", "phone") },
+        { id: "airplane", group: "Laptop", name: "Airplane mode", desc: "Wi-Fi, Bluetooth and mobile data off", symbol: "travel", words: "flight radio", run: () => Network.toggleAirplane() },
+        { id: "drives", group: "Panels", name: "USB drives", desc: "Open them, or make them safe to unplug", symbol: "hard_drive", words: "eject mount stick disk", run: () => Visibilities.toggle("controlcenter", "drives") },
         { id: "mixer", group: "Panels", name: "Volume of each app", desc: "And which speakers and microphone to use", symbol: "instant_mix", words: "mixer sound output input device", run: () => Visibilities.toggle("controlcenter", "sound") },
 
         // ----- windows -----
@@ -95,6 +108,12 @@ Singleton {
 
         // ----- session -----
         { id: "lock", group: "Session", name: "Lock", desc: "Lock the screen", symbol: "lock", locked: true, run: () => Visibilities.locked = true },
+        { id: "suspend", group: "Session", name: "Sleep", desc: "Until you open the lid or press a key", symbol: "dark_mode", words: "suspend standby", locked: true, run: () => Session.suspend() },
+        { id: "hibernate", group: "Session", name: "Hibernate", desc: "Turns the laptop off, and later everything is as before", symbol: "mode_standby", words: "suspend to disk", run: () => Visibilities.open("session", "hibernate") },
+        { id: "logout", group: "Session", name: "Log out", symbol: "logout", words: "sign out exit", run: () => Visibilities.open("session", "logout") },
+        { id: "reboot", group: "Session", name: "Restart", symbol: "restart_alt", words: "reboot", run: () => Visibilities.open("session", "reboot") },
+        { id: "restartShell", group: "Session", name: "Restart Aether", desc: "Only the shell. Your windows stay open", symbol: "refresh", words: "reload shell", run: () => Quickshell.execDetached([`${Paths.data}/bin/aether`, "restart"]) },
+        { id: "shutdown", group: "Session", name: "Shut down", desc: "Or later: aether do shutdown 30", symbol: "power_settings_new", words: "power off poweroff turn off", run: arg => parseInt(arg) > 0 ? Session.powerOffIn(parseInt(arg)) : Visibilities.open("session", "shutdown") },
 
         // ----- capture -----
         { id: "capture", group: "Capture", name: "Capture tools", desc: "Picture, text, QR code, color, pin or video of a part of the screen", symbol: "screenshot_frame", hidden: true, run: arg => Capture.begin(arg) },
@@ -139,6 +158,7 @@ Singleton {
         { id: "kbdLightUp", group: "Laptop", name: "Brighter keyboard light", symbol: "backlight_high", locked: true, when: () => KeyboardLight.available, run: () => KeyboardLight.increment() },
         { id: "kbdLightDown", group: "Laptop", name: "Darker keyboard light", symbol: "backlight_low", locked: true, when: () => KeyboardLight.available, run: () => KeyboardLight.decrement() },
         { id: "kbdLightToggle", group: "Laptop", name: "Keyboard light on or off", symbol: "backlight_high_off", locked: true, when: () => KeyboardLight.available, run: () => KeyboardLight.toggle() },
+        { id: "chargeLimit", group: "Laptop", name: "Stop charging early", desc: "At about 80 %, to keep the battery healthy", symbol: "battery_change", when: () => Battery.canLimit, run: () => Battery.setLimit(!Battery.limited) },
         { id: "autoRotate", group: "Laptop", name: "Automatic rotation on or off", symbol: "screen_rotation", locked: true, when: () => ScreenRotation.available, run: () => ScreenRotation.toggleAuto() }
     ]
 }

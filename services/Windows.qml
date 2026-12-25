@@ -117,13 +117,15 @@ Singleton {
 
     signal layoutChanged()
 
-    readonly property list<string> layouts: ["dwindle", "master", "scrolling", "monocle", "lua:grid", "lua:center"]
+    // "lua:" ones are in hypr/aether-layouts.lua
+    readonly property var layoutNames: ({ dwindle: "Halves", master: "One big, others beside it", scrolling: "A row that scrolls", monocle: "One at a time", "lua:grid": "Grid", "lua:center": "One in the middle" })
+    readonly property list<string> layouts: Object.keys(layoutNames)
 
     function nextLayout(): void {
         Hypr.json("activeworkspace", ws => {
             const next = layouts[(layouts.indexOf(ws.tiledLayout) + 1) % layouts.length];
             setLayout(ws.name, next);
-            Indicator.say("auto_awesome_mosaic", next.replace("lua:", ""));
+            Indicator.say("auto_awesome_mosaic", layoutNames[next]);
         });
     }
 

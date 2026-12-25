@@ -79,9 +79,9 @@ BarItem {
             rowSpacing: Appearance.padding.small
 
             Sign {
-                icon: Network.ethernet ? "lan" : Icons.wifi(Network.strength, Network.connected)
-                color: Network.connected ? Theme.overSurfaceVariant : Theme.error
-                hint: Network.ssid || (Network.ethernet ? "Ethernet" : "Not connected")
+                icon: Network.airplane ? "travel" : Network.ethernet ? "lan" : Network.other ? "cell_tower" : Icons.wifi(Network.strength, Network.connected)
+                color: Network.connected && !Network.portal || Network.airplane ? Theme.overSurfaceVariant : Theme.error
+                hint: Network.airplane ? "Airplane mode" : (Network.ssid || (Network.ethernet ? "Ethernet" : Network.other ? "Connected" : "Not connected")) + (Network.portal ? "\nwants you to log in" : "")
                 opens: "wifi"
             }
             Sign {

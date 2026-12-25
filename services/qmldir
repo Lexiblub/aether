@@ -44,3 +44,14 @@ singleton Indicator 1.0 Indicator.qml
 singleton Lyrics 1.0 Lyrics.qml
 singleton Privacy 1.0 Privacy.qml
 singleton Capture 1.0 Capture.qml
+singleton Auth 1.0 Auth.qml
+singleton Drives 1.0 Drives.qml
+singleton Procs 1.0 Procs.qml
+singleton Session 1.0 Session.qml
+singleton Vpn 1.0 Vpn.qml
+singleton Phone 1.0 Phone.qml
+singleton Screens 1.0 Screens.qml
+singleton AppThemes 1.0 AppThemes.qml
+singleton AppLook 1.0 AppLook.qml
+singleton Restore 1.0 Restore.qml
+singleton Hotspot 1.0 Hotspot.qml

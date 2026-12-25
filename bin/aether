@@ -33,7 +33,9 @@ folders() (umask 077; mkdir -p "$CONF_DIR/hypr" "$STATE_DIR")
 # screen was locked, nothing but a new shell could unlock it. Quickshell restarts
 # itself after a crash, but not when the system kills it to free up memory.
 supervise() {
-    local started code
+    local started code icons
+    icons="$(jq -r '.appearance.iconTheme // empty' "$CONF_DIR/config.json" 2>/dev/null || true)"
+    [[ -z "$icons" ]] || export QS_ICON_THEME="$icons"
     while :; do
         started=$SECONDS code=0
         qs -p "$SHELL_DIR" --no-duplicate || code=$?
@@ -301,6 +303,7 @@ cmd="${1:-}"
 case "$cmd" in
     "")            folders; exec qs -p "$SHELL_DIR" --no-duplicate ;;
     daemon)        if running; then echo ":: already running"; else start; echo ":: started"; fi ;;
+    autostart)     exec "$SHELL_DIR/scripts/autostart.sh" login ;;
     restart)       quit; start; echo ":: restarted" ;;
     quit)          quit ;;
     log)           shift; running || true; exec qs "${INSTANCE[@]}" log "$@" ;;

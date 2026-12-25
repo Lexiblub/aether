@@ -101,26 +101,29 @@ ColumnLayout {
     }
 
     SettingsGroup {
-        title: "FONTS"
+        id: others
+        title: "COLORS FOR OTHER APPS"
+        Component.onCompleted: AppThemes.look()
 
-        OptionSlider {
-            label: "Font scale"
-            value: Config.appearance.fontScale
-            from: 0.8; to: 1.4; stepSize: 0.05
-            fmt: v => `${Math.round(v * 100)}%`
-            onMoved: v => Config.appearance.fontScale = v
+        Note {
+            text: "They follow every theme and wallpaper. The colors go into files of their own, and the config of the app gets a line that loads them. A copy of how it was before is kept next to it."
         }
+        Repeater {
+            model: AppThemes.all.filter(a => AppThemes.found.includes(a.id) || AppThemes.has(a.id))
 
-        OptionText {
-            label: "Interface font"
-            value: Config.appearance.fontFamily
-            onEdited: v => Config.appearance.fontFamily = v
+            OptionToggle {
+                required property var modelData
+                label: modelData.name
+                desc: modelData.desc
+                checked: AppThemes.has(modelData.id)
+                onToggled: v => AppThemes.set(modelData.id, v)
+            }
         }
-
-        OptionText {
-            label: "Monospace font"
-            value: Config.appearance.monoFontFamily
-            onEdited: v => Config.appearance.monoFontFamily = v
+        OptionList {
+            label: "Your own templates"
+            items: Config.appearance.templates
+            fields: [{ key: "from", placeholder: "Template, with {{primary}} in it" }, { key: "to", placeholder: "Write it to" }, { key: "run", placeholder: "Then run", part: 0.7 }]
+            onEdited: list => Config.appearance.templates = list
         }
     }
 }

@@ -2,17 +2,9 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
-import qs.widgets
 
 ColumnLayout {
     spacing: Appearance.padding.large
-
-    component Note: StyledText {
-        Layout.fillWidth: true
-        wrapMode: Text.Wrap
-        font.pixelSize: Appearance.font.small
-        color: Theme.overSurfaceVariant
-    }
 
     SettingsGroup {
         title: "ON BATTERY"
@@ -35,6 +27,25 @@ ColumnLayout {
             desc: "At 20%, 10% and 5%"
             checked: Config.power.lowBatteryWarnings
             onToggled: v => Config.power.lowBatteryWarnings = v
+        }
+    }
+
+    SettingsGroup {
+        title: "BATTERY"
+        visible: Battery.present
+        Component.onCompleted: Battery.lookForLimit()
+
+        OptionToggle {
+            enabled: Battery.canLimit
+            label: "Stop charging early"
+            desc: Battery.canLimit ? `At about ${Battery.limitAt}%. The battery stays healthy for longer if the laptop is plugged in most of the time`
+                : "This laptop cannot do that, or its driver does not offer it"
+            checked: Battery.limited
+            onToggled: v => Battery.setLimit(v)
+        }
+        Note {
+            visible: text !== ""
+            text: Battery.health ? `The battery still holds ${Battery.health} of what it could when it was new.` : ""
         }
     }
 

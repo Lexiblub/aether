@@ -23,11 +23,10 @@ StyledRect {
             askFor = net.ssid;
     }
 
-    onVisibleChanged: {
-        if (!visible) {
-            askFor = "";
-            Network.failed = "";
-        }
+    Component.onCompleted: Network.look(true)
+    Component.onDestruction: {
+        Network.look(false);
+        Network.failed = "";
     }
 
     Connections {
@@ -35,7 +34,7 @@ StyledRect {
 
         // The saved password is wrong or outdated: ask for a new one
         function onFailedChanged(): void {
-            if (Network.failed && Network.error === "Wrong password")
+            if (Network.failed && Network.error.startsWith("Wrong password"))
                 root.askFor = Network.failed;
         }
     }
@@ -53,15 +52,77 @@ StyledRect {
         RowLayout {
             Layout.fillWidth: true
             StyledText {
-                text: Network.scanning ? "Scanning..." : "Networks"
+                Layout.fillWidth: true
+                text: "Networks nearby"
                 font.pixelSize: Appearance.font.small
                 color: Theme.overSurfaceVariant
             }
-            Item { Layout.fillWidth: true }
             IconButton {
-                icon: "refresh"
+                icon: "add"
                 iconSize: Appearance.font.large
-                onClicked: Network.scan()
+                active: hidden.visible
+                onClicked: hidden.visible = !hidden.visible
+                Hint {
+                    text: "A network that hides its name"
+                }
+            }
+            IconButton {
+                icon: "settings"
+                iconSize: Appearance.font.large
+                onClicked: Visibilities.open("settings", "network")
+                Hint {
+                    text: "Addresses, saved networks, VPN and hotspot"
+                }
+            }
+        }
+
+        // Wants a login on a web page, as in hotels
+        TextButton {
+            Layout.fillWidth: true
+            visible: Network.portal
+            kind: "filled"
+            icon: "captive_portal"
+            text: "Log in to this network"
+            onClicked: {
+                Visibilities.close("controlcenter");
+                Network.openPortal();
+            }
+        }
+
+        RowLayout {
+            id: hidden
+            Layout.fillWidth: true
+            visible: false
+            spacing: Appearance.padding.small
+            onVisibleChanged: {
+                if (visible)
+                    hiddenName.forceActiveFocus();
+            }
+
+            function submit(): void {
+                if (!hiddenName.text)
+                    return;
+                Network.connectHidden(hiddenName.text, hiddenPassword.text);
+                hiddenPassword.clear();
+                visible = false;
+            }
+
+            StyledTextField {
+                id: hiddenName
+                Layout.fillWidth: true
+                placeholderText: "Name"
+                onAccepted: hiddenPassword.forceActiveFocus()
+            }
+            StyledTextField {
+                id: hiddenPassword
+                Layout.fillWidth: true
+                echoMode: TextInput.Password
+                placeholderText: "Password"
+                onAccepted: hidden.submit()
+            }
+            IconButton {
+                icon: "arrow_forward"
+                onClicked: hidden.submit()
             }
         }
 
@@ -155,21 +216,64 @@ StyledRect {
                 }
 
                 // Company and university networks need more than a password
-                StyledText {
+                ColumnLayout {
+                    id: company
                     visible: root.askFor === netRow.modelData && (netRow.net.enterprise ?? false)
                     Layout.fillWidth: true
-                    Layout.leftMargin: Appearance.padding.normal
-                    wrapMode: Text.Wrap
-                    text: "This network needs a user name. Set it up once with nm-connection-editor; after that you can connect here."
-                    font.pixelSize: Appearance.font.small
-                    color: Theme.overSurfaceVariant
+                    spacing: Appearance.padding.small
+
+                    onVisibleChanged: {
+                        if (visible)
+                            user.forceActiveFocus();
+                    }
+
+                    function submit(): void {
+                        Network.connectCompany(netRow.modelData, user.text, secret.text, server.text);
+                        secret.clear();
+                        root.askFor = "";
+                    }
+
+                    StyledTextField {
+                        id: user
+                        Layout.fillWidth: true
+                        placeholderText: "User name, often with @ and the domain"
+                        onAccepted: secret.forceActiveFocus()
+                    }
+                    StyledTextField {
+                        id: secret
+                        Layout.fillWidth: true
+                        echoMode: TextInput.Password
+                        placeholderText: "Password"
+                        onAccepted: server.forceActiveFocus()
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        StyledTextField {
+                            id: server
+                            Layout.fillWidth: true
+                            placeholderText: "Name of its server, such as radius.example.edu"
+                            onAccepted: company.submit()
+                        }
+                        IconButton {
+                            icon: "arrow_forward"
+                            onClicked: company.submit()
+                        }
+                    }
+                    StyledText {
+                        Layout.fillWidth: true
+                        visible: server.text === ""
+                        wrapMode: Text.Wrap
+                        text: "Without the name of the server, anyone could pretend to be this network and get your password. The help pages of your company or university have it."
+                        font.pixelSize: Appearance.font.small
+                        color: Theme.overSurfaceVariant
+                    }
                 }
             }
         }
 
         StyledText {
-            visible: Network.networks.length === 0 && !Network.scanning
-            text: Network.wifiEnabled ? "No networks found" : "Wi-Fi is off"
+            visible: Network.networks.length === 0
+            text: Network.wifiEnabled ? "Looking for networks…" : "Wi-Fi is off"
             color: Theme.overSurfaceVariant
             font.pixelSize: Appearance.font.small
         }

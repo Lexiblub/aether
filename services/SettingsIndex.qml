@@ -12,20 +12,30 @@ import "../utils/Fuzzy.js" as Fuzzy
 Singleton {
     id: root
 
+    // One with a "group" starts a new part of the list
     readonly property list<var> pages: [
-        { id: "appearance", icon: "palette", label: "Appearance", file: "AppearancePage.qml" },
-        { id: "bar", icon: "space_dashboard", label: "Bar", file: "BarPage.qml" },
+        { group: "Look", id: "appearance", icon: "palette", label: "Appearance", file: "AppearancePage.qml" },
+        { id: "style", icon: "blur_on", label: "Window style", words: "gaps border blur glass animations shadow rounding opacity", file: "WindowStylePage.qml" },
+        { id: "fonts", icon: "match_case", label: "Fonts, pointer and icons", words: "cursor theme size text scaling", file: "FontsPage.qml" },
+        { group: "Desktop", id: "bar", icon: "space_dashboard", label: "Bar", file: "BarPage.qml" },
         { id: "windows", icon: "select_window_2", label: "Windows and dock", words: "overview switcher corners scratchpad rules", file: "WindowsPage.qml" },
-        { id: "notifications", icon: "notifications", label: "Notifications", words: "popups do not disturb quiet hours osd", file: "NotificationsPage.qml" },
-        { id: "sound", icon: "volume_up", label: "Sound", words: "volume speakers microphone mixer lyrics", file: "SoundPage.qml" },
         { id: "launcher", icon: "search", label: "Launcher", words: "snippets commands terminal currency", file: "LauncherPage.qml" },
+        { id: "notifications", icon: "notifications", label: "Notifications", words: "popups do not disturb quiet hours osd", file: "NotificationsPage.qml" },
         { id: "modules", icon: "tune", label: "Modules", file: "ModulesPage.qml" },
+        { group: "Laptop", id: "displays", icon: "monitor", label: "Displays", words: "screen monitor resolution scale rotation projector refresh rate hz", file: "DisplaysPage.qml" },
+        { id: "input", icon: "keyboard", label: "Keyboard, mouse and touchpad", words: "layout language caps lock tap natural scroll gestures devices", file: "InputPage.qml" },
+        { id: "shortcuts", icon: "keyboard_command_key", label: "Shortcuts", words: "keys keybinds bindings hotkeys", file: "ShortcutsPage.qml" },
+        { id: "network", icon: "lan", label: "Network", words: "wifi vpn wireguard hotspot dns ip address tailscale", file: "NetworkPage.qml" },
+        { id: "sound", icon: "volume_up", label: "Sound", words: "volume speakers microphone mixer lyrics", file: "SoundPage.qml" },
         { id: "power", icon: "battery_android_bolt", label: "Power", file: "PowerPage.qml" },
-        { id: "ai", icon: "smart_toy", label: "AI", file: "AiPage.qml" },
+        { group: "Apps", id: "apps", icon: "apps", label: "Apps", words: "default browser mail autostart startup login restore session terminal", file: "AppsPage.qml" },
         { id: "capture", icon: "photo_camera", label: "Screenshots and video", words: "capture record screenshot ocr text color picker gif", file: "CapturePage.qml" },
         { id: "time", icon: "calendar_today", label: "Time and calendar", words: "clock alarm timer pomodoro agenda todo notes world screen", file: "TimePage.qml" },
         { id: "weather", icon: "partly_cloudy_day", label: "Weather", file: "WeatherPage.qml" },
+        { id: "ai", icon: "smart_toy", label: "AI", file: "AiPage.qml" },
+        { group: "System", id: "system", icon: "laptop_chromebook", label: "System", words: "info about updates usb drives disk space password", file: "SystemPage.qml" },
         { id: "security", icon: "shield", label: "Security", file: "SecurityPage.qml" },
+        { id: "hyprland", icon: "data_object", label: "Everything in Hyprland", words: "advanced all options config", file: "HyprlandPage.qml" },
         { id: "about", icon: "info", label: "About", file: "AboutPage.qml" }
     ]
 

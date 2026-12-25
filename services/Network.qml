@@ -1,25 +1,221 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Networking
 import QtQuick
+import qs.config
 
+/**
+ * Wi-Fi and cable. Quickshell talks to NetworkManager directly, so this costs nothing while
+ * nothing changes. nmcli only runs for a moment, for things that Quickshell does not know:
+ * hidden and company networks, addresses, name servers.
+ */
 Singleton {
     id: root
 
-    property bool wifiEnabled: true
-    property bool ethernet: false
-    readonly property bool connected: ethernet || ssid.length > 0
-    property string ssid: ""
-    property int strength: 0
-    property string wifiDevice: ""
-    property list<var> networks: []   // { ssid, signal, secure, enterprise, saved, active }
-    property bool scanning: false
+    readonly property var devices: Networking.devices.values
+    readonly property var wifi: devices.find(d => d.type === DeviceType.Wifi) ?? null
+    readonly property bool wifiEnabled: Networking.wifiEnabled
+    readonly property bool ethernet: devices.some(d => d.type === DeviceType.Wired && d.connected)
+    readonly property var current: wifi?.networks.values.find(n => n.connected) ?? null
+    readonly property string ssid: current?.name ?? ""
+    readonly property int strength: Math.round((current?.signalStrength ?? 0) * 100)
+    // Something that Quickshell does not list, such as a mobile modem
+    readonly property bool other: !ethernet && !ssid && Networking.connectivity === NetworkConnectivity.Full
+    readonly property bool connected: ethernet || ssid !== "" || other
+
+    readonly property bool scanning: wifi?.scannerEnabled ?? false
+    readonly property list<var> networks: {     // { ssid, signal, secure, enterprise, saved, active }
+        const list = (wifi?.networks.values ?? []).filter(n => n.name).map(n => ({
+            ssid: n.name, active: n.connected, saved: n.known, signal: Math.round(n.signalStrength * 100),
+            secure: n.security !== WifiSecurityType.Open && n.security !== WifiSecurityType.Owe,
+            enterprise: [WifiSecurityType.WpaEap, WifiSecurityType.Wpa2Eap, WifiSecurityType.Wpa3SuiteB192].includes(n.security)
+        }));
+        // Signals change all the time. By bars and name, the list stays calm.
+        const bars = n => Math.floor(n.signal / 20);
+        return list.sort((a, b) => (b.active - a.active) || (b.saved - a.saved) || (bars(b) - bars(a)) || a.ssid.localeCompare(b.ssid));
+    }
 
     property string connecting: ""    // network that is being connected to
     property string failed: ""        // network that the last attempt failed for...
     property string error: ""         // ...and why
 
-    // nmcli translates its output ("yes" is "ja" in German), so ask for the original
+    function handle(name: string): var {
+        return wifi?.networks.values.find(n => n.name === name) ?? null;
+    }
+
+    function toggleWifi(): void {
+        Networking.wifiEnabled = !Networking.wifiEnabled;
+    }
+
+    /** Looks for networks nearby, as long as someone wants to see them. */
+    function look(on: bool): void {
+        lookers = Math.max(0, lookers + (on ? 1 : -1));
+        if (wifi)
+            wifi.scannerEnabled = lookers > 0;
+    }
+    property int lookers: 0
+    onWifiChanged: {
+        if (wifi && lookers > 0)
+            wifi.scannerEnabled = true;
+    }
+
+    function connect(name: string, password: string): void {
+        if (connecting || name === ssid)
+            return;
+        failed = error = "";
+        connecting = name;
+        const net = handle(name);
+        if (net) {
+            attempt(net, password);
+        } else {
+            // From a QR code, perhaps. Look for it first
+            searching.password = password;
+            searching.start();
+            look(true);
+        }
+    }
+
+    function attempt(net, password: string): void {
+        watcher.isNew = !net.known;
+        watcher.started = false;
+        watcher.target = net;
+        if (password)
+            net.connectWithPsk(password);
+        else
+            net.connect();
+    }
+
+    function finish(why: string): void {
+        const name = connecting;
+        const net = watcher.target;
+        watcher.target = null;
+        connecting = "";
+        if (!why)
+            return;
+        // NetworkManager saves a new network at once, wrong password included
+        if (net && watcher.isNew)
+            net.forget();
+        error = why;
+        failed = name;
+    }
+
+    function disconnect(): void {
+        current?.disconnect();
+    }
+
+    Connections {
+        id: watcher
+
+        property bool isNew: false
+        property bool started: false
+
+        target: null
+
+        function onConnectionFailed(reason): void {
+            root.finish(reason === ConnectionFailReason.NoSecrets ? "Wrong password"
+                : reason === ConnectionFailReason.WifiAuthTimeout ? "Wrong password, or no answer"
+                : reason === ConnectionFailReason.WifiNetworkLost ? "Out of range" : "Could not connect");
+        }
+        function onStateChanged(): void {
+            const state = target.state;
+            if (state === ConnectionState.Connecting)
+                started = true;
+            else if (state === ConnectionState.Connected)
+                root.finish("");
+            else if (state === ConnectionState.Disconnected && started)
+                givenUp.restart();
+        }
+    }
+
+    Timer {
+        // It stopped, and nobody said why
+        id: givenUp
+        interval: 500
+        onTriggered: {
+            if (root.connecting && watcher.target?.state === ConnectionState.Disconnected)
+                root.finish("Could not connect");
+        }
+    }
+
+    Timer {
+        // Quickshell always reports how it went. If it ever does not, do not wait forever
+        interval: 70000
+        running: watcher.target !== null
+        onTriggered: root.finish("No answer from the network")
+    }
+
+    Timer {
+        id: searching
+        property string password: ""
+        property int tries: 0
+        interval: 1000
+        repeat: true
+        onRunningChanged: tries = 0
+        onTriggered: {
+            const net = root.handle(root.connecting);
+            if (!net && ++tries < 15)
+                return;
+            stop();
+            root.look(false);
+            if (net) {
+                root.attempt(net, password);
+            } else {
+                root.finish("Out of range");
+                Quickshell.execDetached(["notify-send", "--app-name=Wi-Fi", "--icon=network-wireless", "--", `Could not find ${root.failed}`]);
+            }
+            password = "";
+        }
+    }
+
+    // ----- a network that wants you to log in on a web page -----
+
+    readonly property bool portal: Networking.connectivity === NetworkConnectivity.Portal
+    onPortalChanged: {
+        if (portal && Config.network.portal)
+            login.running = true;
+    }
+
+    /** Any page without encryption leads to the login page. This one is what Arch uses to check. */
+    function openPortal(): void {
+        Apps.openWith("http://ping.archlinux.org/");
+    }
+
+    Process {
+        id: login
+        command: ["notify-send", "--app-name=Wi-Fi", "--icon=network-wireless", "--action=default=Open", "--action=open=Open its page", "--",
+            `${root.ssid || "This network"} wants you to log in`, "There is no internet before that"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                if (text.trim())
+                    root.openPortal();
+            }
+        }
+    }
+
+    // ----- everything off, for the plane -----
+
+    property bool airplane: false
+    property bool hadBluetooth: false
+
+    function toggleAirplane(): void {
+        airplane = !airplane;
+        if (airplane)
+            hadBluetooth = BluetoothSvc.powered;
+        Networking.wifiEnabled = !airplane;
+        if (BluetoothSvc.adapter)
+            BluetoothSvc.adapter.enabled = !airplane && hadBluetooth;
+        Quickshell.execDetached(["nmcli", "radio", "wwan", airplane ? "off" : "on"]);
+    }
+
+    onWifiEnabledChanged: {
+        if (wifiEnabled)
+            airplane = false;
+    }
+
+    // ----- what only nmcli knows -----
+
+    // It translates its output ("yes" is "ja" in German), so ask for the original
     readonly property var untranslated: ({ LC_ALL: "C.UTF-8", LANGUAGE: "" })
 
     // nmcli -t puts a colon between fields, and a backslash before a colon inside one
@@ -49,191 +245,136 @@ Singleton {
         return [...out, [], [], []];
     }
 
-    function refresh(): void {
-        statusProc.running = true;
+    property var details: ({})        // { address, address6, gateway, dns, ownDns, mac, id } of the connection in use
+    property list<var> saved: []      // { id, name, auto }, the last used one first
+
+    /** Reads the details and the saved networks. Pages call it when they show them. */
+    function inspect(): void {
+        inspector.running = true;
     }
 
-    /** Lists the networks known already, then looks for new ones, which takes a few seconds. */
-    function scan(): void {
-        scanning = true;
-        listProc.rescan = false;
-        listProc.running = true;
+    /** Name servers for the connection in use, with spaces between them. "" = those of the network. */
+    function setDns(servers: string): void {
+        if (!details.id)
+            return;
+        const all = servers.trim().split(/[\s,]+/).filter(s => /^[0-9a-f.:]+$/i.test(s));
+        const four = all.filter(s => !s.includes(":")).join(" "), six = all.filter(s => s.includes(":")).join(" ");
+        change.command = ["sh", "-c", `nmcli connection modify uuid "$1" ipv4.dns "$2" ipv6.dns "$3" ipv4.ignore-auto-dns "$4" ipv6.ignore-auto-dns "$4" &&
+            nmcli connection up uuid "$1"`, "sh", details.id, four, six, all.length ? "yes" : "no"];
+        change.running = true;
     }
 
-    function toggleWifi(): void {
-        actionProc.command = ["nmcli", "radio", "wifi", wifiEnabled ? "off" : "on"];
-        actionProc.running = true;
+    function setAuto(profile, on: bool): void {
+        change.command = ["nmcli", "connection", "modify", "uuid", profile.id, "connection.autoconnect", on ? "yes" : "no"];
+        change.running = true;
     }
 
-    /** The password goes through stdin (nmcli --ask), never argv: any user can read argv. */
-    function connect(name: string, password: string): void {
-        if (connectProc.running)
+    function remove(profile): void {
+        change.command = ["nmcli", "connection", "delete", "uuid", profile.id];
+        change.running = true;
+    }
+
+    /** done(password) gets the password of a saved network, "" if it has none. */
+    function secret(id: string, done): void {
+        secretReader.done = done;
+        secretReader.command = ["nmcli", "-e", "no", "--show-secrets", "-g", "802-11-wireless-security.psk", "connection", "show", "uuid", id];
+        secretReader.running = true;
+    }
+
+    /** A network that does not send its name. */
+    function connectHidden(name: string, password: string): void {
+        if (connecting)
             return;
         connecting = name;
-        failed = "";
-        connectProc.command = ["nmcli", ...(password ? ["--ask"] : []), "--wait", "40", "device", "wifi", "connect", name];
-        connectProc.password = password;
-        connectProc.questions = 0;
-        connectProc.isNew = !networks.find(n => n.ssid === name)?.saved;
-        connectProc.running = true;
+        failed = error = "";
+        asker.password = password;
+        asker.command = ["nmcli", ...(password ? ["--ask"] : []), "--wait", "40", "device", "wifi", "connect", name, "hidden", "yes"];
+        asker.running = true;
     }
 
-    function disconnect(): void {
-        actionProc.command = ["nmcli", "device", "disconnect", wifiDevice];
-        actionProc.running = true;
-    }
-
-    /** NetworkManager saves a new network at once, wrong password included. This removes it again. */
-    function forget(name: string): void {
-        Quickshell.execDetached(["sh", "-c", `
-            nmcli -t -f UUID,TYPE,TIMESTAMP connection show | sed -n 's/:802-11-wireless:0$//p' |
-                while read -r id; do
-                    [ "$(nmcli -e no -g 802-11-wireless.ssid connection show "$id")" = "$1" ] &&
-                        nmcli connection delete uuid "$id"
-                done`, "sh", name]);
-    }
-
-    function explain(message: string): string {
-        if (/secrets were required|password|psk|key-mgmt/i.test(message))
-            return "Wrong password";
-        if (/no network with ssid/i.test(message))
-            return "Out of range";
-        if (/time[d-]* ?out/i.test(message))
-            return "No answer from the network";
-        return message.trim().split("\n").pop().replace(/^Error: /, "") || "Could not connect";
-    }
-
-    // Re-query on any NetworkManager event (debounced)
-    Process {
-        running: true
-        command: ["nmcli", "monitor"]
-        stdout: SplitParser {
-            onRead: debounce.restart()
-        }
-    }
-
-    Timer {
-        id: debounce
-        interval: 400
-        running: true
-        onTriggered: root.refresh()
-    }
-
-    // The card needs a moment to come on before it can look for networks
-    onWifiEnabledChanged: wifiEnabled ? switchedOn.restart() : networks = []
-
-    Timer {
-        id: switchedOn
-        interval: 3000
-        onTriggered: root.scan()
-    }
-
-    // NetworkManager sends no event when the signal gets stronger or weaker
-    Timer {
-        interval: 60000
-        running: root.ssid.length > 0 && !Visibilities.locked
-        repeat: true
-        onTriggered: root.refresh()
+    /** A company or university. 'server' is the name in its certificate, to be sure that it is really them. */
+    function connectCompany(name: string, user: string, password: string, server: string): void {
+        if (connecting)
+            return;
+        connecting = name;
+        failed = error = "";
+        asker.password = password;
+        asker.command = ["sh", "-c", `
+            nmcli connection delete id "$1" >/dev/null 2>&1
+            nmcli connection add type wifi con-name "$1" ssid "$1" wifi-sec.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 \\
+                802-1x.identity "$2" \${3:+802-1x.system-ca-certs yes 802-1x.domain-suffix-match "$3"} >/dev/null &&
+            nmcli --ask --wait 40 connection up id "$1" || { nmcli connection delete id "$1" >/dev/null 2>&1; exit 1; }`, "sh", name, user, server];
+        asker.running = true;
     }
 
     Process {
-        id: statusProc
+        id: inspector
         environment: root.untranslated
         command: ["sh", "-c", `
-            nmcli radio wifi; echo ---
-            nmcli -t -f ACTIVE,SIGNAL,SSID device wifi list --rescan no; echo ---
-            nmcli -t -f TYPE,STATE,DEVICE device status`]
+            nmcli -t -f UUID,TYPE,TIMESTAMP,AUTOCONNECT,NAME connection show; echo ---
+            id=$(nmcli -t -f UUID,TYPE,DEVICE connection show --active | grep -E ':(802-3-ethernet|802-11-wireless|gsm):' | head -1)
+            [ -n "$id" ] || exit 0
+            echo "$id"; echo ---
+            nmcli -e no -t -f GENERAL.HWADDR,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS,IP6.ADDRESS,IP6.DNS device show "\${id##*:}" | sed 's/:/\\t/' | sed 's/:/\\\\:/g; s/\\t/:/'; echo ---
+            nmcli -e no -t -f ipv4.dns,ipv6.dns connection show uuid "\${id%%:*}" | sed 's/:/\\t/' | sed 's/:/\\\\:/g; s/\\t/:/'`]
         stdout: StdioCollector {
             onStreamFinished: {
-                const [radio, wifi, devices] = root.sections(text);
-                const active = wifi?.find(f => f[0] === "yes");
-                root.wifiEnabled = radio[0]?.[0] === "enabled";
-                root.ssid = active?.[2] ?? "";
-                root.strength = parseInt(active?.[1]) || 0;
-                root.ethernet = devices?.some(f => f[0] === "ethernet" && f[1] === "connected") ?? false;
-                root.wifiDevice = devices?.find(f => f[0] === "wifi")?.[2] ?? "";
+                const [profiles, active, facts, own] = root.sections(text);
+                root.saved = profiles.filter(f => f[1] === "802-11-wireless" && f[4] !== Hotspot.profile)
+                    .sort((a, b) => parseInt(b[2]) - parseInt(a[2])).map(f => ({ id: f[0], name: f[4], auto: f[3] === "yes" }));
+                const all = key => facts.filter(f => f[0].startsWith(key)).map(f => f[1]).filter(v => v && v !== "--");
+                root.details = {
+                    id: active[0]?.[0] ?? "", mac: all("GENERAL.HWADDR")[0] ?? "", address: all("IP4.ADDRESS").join(", "), gateway: all("IP4.GATEWAY")[0] ?? "",
+                    address6: all("IP6.ADDRESS").filter(a => !a.startsWith("fe80"))[0] ?? "", dns: [...all("IP4.DNS"), ...all("IP6.DNS")].join(", "),
+                    ownDns: own.map(f => f[1]).filter(v => v && v !== "--").join(" ").replace(/,\s*/g, " ")
+                };
             }
         }
     }
 
     Process {
-        id: listProc
-        property bool rescan: false
+        id: change
         environment: root.untranslated
-        command: ["sh", "-c", `
-            nmcli -t -f ACTIVE,SIGNAL,SECURITY,SSID device wifi list --rescan ${rescan ? "yes" : "no"}; echo ---
-            nmcli -t -f UUID,TYPE connection show | sed -n 's/:802-11-wireless$//p' |
-                xargs -r nmcli -g 802-11-wireless.ssid connection show`]
+        onExited: root.inspect()
+    }
+
+    Process {
+        id: secretReader
+        property var done: null
+        environment: root.untranslated
         stdout: StdioCollector {
-            onStreamFinished: {
-                const [found, profiles] = root.sections(text);
-                const saved = (profiles ?? []).map(f => f[0]);
-                const nets = [];
-                for (const [active, signal, security, ssid] of found) {
-                    // One network can have many access points. nmcli lists the best one first.
-                    if (!ssid || nets.some(n => n.ssid === ssid))
-                        continue;
-                    nets.push({
-                        ssid,
-                        active: active === "yes",
-                        signal: parseInt(signal) || 0,
-                        secure: security.length > 0 && security !== "--",
-                        enterprise: security.includes("802.1X"),
-                        saved: saved.includes(ssid)
-                    });
-                }
-                // Signals change all the time. By bars and name, the list stays calm.
-                const bars = n => Math.floor(n.signal / 20);
-                nets.sort((a, b) => (b.active - a.active) || (b.saved - a.saved)
-                    || (bars(b) - bars(a)) || a.ssid.localeCompare(b.ssid));
-                root.networks = nets;
-            }
-        }
-        onExited: {
-            root.scanning = !rescan;
-            rescan = !rescan;
-            running = rescan;
+            onStreamFinished: secretReader.done(text.replace(/\n$/, ""))
         }
     }
 
     Process {
-        id: actionProc
-        onExited: root.refresh()
-    }
-
-    Process {
-        id: connectProc
+        // Passwords go through stdin (nmcli --ask), never argv: any user can read argv
+        id: asker
         property string password: ""
         property int questions: 0       // how often nmcli asked for the password
-        property bool isNew: false
         environment: root.untranslated
         stdinEnabled: true
         stdout: SplitParser {
             // The password was wrong if nmcli asks again. It would go on until its time is up.
             onRead: line => {
-                if (line.includes("are required to access") && ++connectProc.questions > 1)
-                    connectProc.running = false;
+                if (/are required to access|required to connect/.test(line) && ++asker.questions > 1)
+                    asker.running = false;
             }
         }
-        stderr: StdioCollector {
-            id: connectError
-        }
+        stderr: StdioCollector { id: problem }
         onStarted: {
+            questions = 0;
             // nmcli suggests the old password, as if you had typed it. Ctrl+U clears the line.
             if (password)
                 write(`\u0015${password}\n`);
             password = "";
         }
         onExited: code => {
-            if (code !== 0) {
-                root.error = questions > 1 ? "Wrong password" : root.explain(connectError.text);
-                root.failed = root.connecting;
-            }
-            if (questions > 1 && isNew)
-                root.forget(root.connecting);
-            root.connecting = "";
-            root.refresh();
-            root.scan();
+            const text = problem.text;
+            root.finish(code === 0 ? "" : questions > 1 || /secrets were required|password|psk|key-mgmt/i.test(text) ? "Wrong password"
+                : /no network with ssid/i.test(text) ? "Out of range"
+                : /time[d-]* ?out/i.test(text) ? "No answer from the network"
+                : text.trim().split("\n").pop().replace(/^Error: /, "") || "Could not connect");
         }
     }
 }

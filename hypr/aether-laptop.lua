@@ -1,0 +1,77 @@
+-- Aether: gestures on the touchpad, and what happens when the lid closes.
+--
+-- Three fingers sideways go to the next workspace, up to the overview, down puts the
+-- window away. Four fingers up open the launcher, down shows the desktop. A gesture in
+-- your own config counts more than these. The settings app switches them off.
+
+local folder = (os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/aether/"
+
+local function read(path)
+    local file = io.open(path)
+    if not file then return "" end
+    local text = file:read("a") or ""
+    file:close()
+    return text
+end
+
+-- Lua has no JSON, but these names are only once in there
+local function off(option)
+    return read(folder .. "config.json"):find('"' .. option .. '"%s*:%s*false') ~= nil
+end
+
+local function shell(action)
+    return function() hl.dispatch(hl.dsp.global("aether:" .. action)) end
+end
+
+local function gestures()
+    if off("gestures") then return end
+    for _, gesture in ipairs({
+        { fingers = 3, direction = "horizontal", action = "workspace" },
+        { fingers = 3, direction = "up", action = shell("overview") },
+        { fingers = 3, direction = "down", action = shell("minimize") },
+        { fingers = 4, direction = "up", action = shell("launcher") },
+        { fingers = 4, direction = "down", action = shell("showDesktop") },
+    }) do
+        pcall(hl.gesture, gesture)      -- fails if yours does something with these fingers
+    end
+end
+
+------------------------------------------------------------------ the lid ------
+
+local function lid_closed()
+    for _, name in ipairs({ "LID", "LID0", "LID1", "LIDD", "LIDB" }) do
+        if read("/proc/acpi/button/lid/" .. name .. "/state"):find("closed") then return true end
+    end
+    return false
+end
+
+-- With another screen, a closed laptop keeps running, and nobody sees its own screen.
+-- Without another one it goes to sleep, which systemd takes care of.
+local function lid(closed)
+    if off("lidOff") then return end
+    local own, others = nil, 0
+    for _, screen in ipairs(hl.get_monitors()) do
+        if screen.name:find("^eDP") or screen.name:find("^LVDS") or screen.name:find("^DSI") then own = screen else others = others + 1 end
+    end
+    if closed and own and others > 0 then
+        hl.monitor({ output = own.name, disabled = true })
+    elseif not closed and not own then
+        hl.exec_cmd("hyprctl reload")
+    end
+end
+
+hl.on("config.reloaded", function()
+    gestures()
+    for _, device in ipairs(hl.get_devices()) do
+        if device.type == "switch" and device.name:lower():find("lid") then
+            hl.bind("switch:on:" .. device.name, function() lid(true) end, { locked = true, description = "Laptop screen off if there is another one" })
+            hl.bind("switch:off:" .. device.name, function() lid(false) end, { locked = true, description = "Laptop screen on" })
+        end
+    end
+    if lid_closed() then lid(true) end
+end)
+
+-- The other screen was unplugged while the lid is closed
+hl.on("monitor.removed", function()
+    if #hl.get_monitors() == 0 then hl.exec_cmd("hyprctl reload") end
+end)

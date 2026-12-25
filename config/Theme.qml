@@ -57,10 +57,13 @@ Singleton {
 
     property alias scheme: schemeAdapter
 
+    signal changed()
+
     FileView {
         path: Paths.schemeFile
         watchChanges: true
         onFileChanged: reload()
+        onLoaded: root.changed()
 
         adapter: JsonAdapter {
             id: schemeAdapter
@@ -87,6 +90,7 @@ Singleton {
             property string surfaceContainerHighest
             property string outline
             property string outlineVariant
+            property list<string> terminal: []      // the 16 colors of a terminal, if the theme has its own
         }
     }
 }

@@ -27,6 +27,8 @@ import qs.modules.overview
 import qs.modules.session
 import qs.modules.settings
 import qs.modules.switcher
+import qs.modules.system
+import qs.modules.tasks
 
 ShellRoot {
     Background {}
@@ -66,6 +68,10 @@ ShellRoot {
         active: Recorder.active && Recorder.region !== ""
         RecordFrame {}
     }
+    LazyLoader {
+        active: Config.security.passwordDialog && Auth.active
+        PasswordDialog {}
+    }
     PanelLoader { name: "launcher"; file: "launcher/Launcher.qml" }
     PanelLoader { name: "controlcenter"; file: "controlcenter/ControlCenter.qml" }
     PanelLoader { name: "dashboard"; file: "dashboard/Dashboard.qml" }
@@ -75,10 +81,21 @@ ShellRoot {
     PanelLoader { name: "assistant"; file: "assistant/Assistant.qml" }
     PanelLoader { name: "overview"; file: "overview/Overview.qml" }
     PanelLoader { name: "keys"; file: "keys/Keys.qml"; remember: 5 }
+    LazyLoader {
+        active: Screens.trial !== null
+        KeepDialog {}
+    }
+    PanelLoader { name: "screens"; file: "system/ScreensPanel.qml"; remember: 5 }
+    PanelLoader { name: "updates"; file: "system/UpdatesPanel.qml"; remember: 5 }
+    PanelLoader { name: "tasks"; file: "tasks/TaskWindow.qml"; remember: 0 }
     PanelLoader { name: "settings"; file: "settings/SettingsWindow.qml"; remember: 0 }
 
     // These work in the background. Nothing on screen would start them.
     property var background: [Power, Idle, KeyboardLight, ScreenRotation,
+        Config.security.passwordDialog ? Auth : null,
+        Config.appearance.apps.length || Config.appearance.templates.length ? AppThemes : null,
+        Config.apps.restore ? Restore : null,
+        Config.drives.watch ? Drives : null,
         Config.agenda.remind > 0 ? Agenda : null,
         Config.time.breakEvery > 0 ? Breaks : null,
         Config.time.screenTime ? ScreenTime : null]

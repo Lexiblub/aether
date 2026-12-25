@@ -8,7 +8,12 @@
     "animationSpeed": 1.0,
     "panelOpacity": 0.85,
     "fontFamily": "Inter",
-    "monoFontFamily": "JetBrainsMono Nerd Font"
+    "monoFontFamily": "JetBrainsMono Nerd Font",
+    "iconTheme": "",
+    "cursorTheme": "",
+    "cursorSize": 24,
+    "apps": [],
+    "templates": []
   },
   "bar": {
     "position": "left",
@@ -19,7 +24,7 @@
     "screens": [],
     "start": ["launcher", "workspaces"],
     "center": ["window"],
-    "end": ["privacy", "recording", "timers", "updates", "media", "tray", "keyboard", "status", "clock", "power"],
+    "end": ["privacy", "recording", "timers", "updates", "drives", "media", "tray", "keyboard", "status", "clock", "power"],
     "buttons": [],
     "workspaceStyle": "dots",
     "showDate": false,
@@ -49,13 +54,16 @@
   },
   "apps": {
     "pinned": [],
-    "terminal": ""
+    "terminal": "",
+    "restore": false,
+    "autostart": false
   },
   "windows": {
     "switcherPictures": true,
     "overviewLive": false,
     "dropdownHeight": 0.5,
-    "scratchpads": []
+    "scratchpads": [],
+    "lidOff": true
   },
   "dock": {
     "enabled": false,
@@ -157,7 +165,21 @@
     "logoutCommand": ""
   },
   "security": {
-    "lockBeforeSuspend": true
+    "lockBeforeSuspend": true,
+    "passwordDialog": true
+  },
+  "input": {
+    "gestures": true
+  },
+  "network": {
+    "portal": true,
+    "hotspotName": ""
+  },
+  "drives": {
+    "watch": true,
+    "tell": true,
+    "automount": false,
+    "lowSpace": 5
   },
   "capture": {
     "folder": "~/Pictures/Screenshots",

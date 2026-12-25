@@ -4,6 +4,7 @@ local aether = require("aether-keys").cli
 
 hl.on("hyprland.start", function()
     hl.exec_cmd(aether .. " daemon")
+    hl.exec_cmd(aether .. " autostart")     -- what you chose in Settings -> Apps
 end)
 
 hl.config({
