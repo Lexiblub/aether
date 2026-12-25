@@ -36,9 +36,14 @@ The `Super` key alone opens the launcher if you switch that on in Settings → L
 | Keys | |
 |---|---|
 | `Alt + Tab`, `Alt + Shift + Tab` | next and previous window. Hold `Alt` and look at them |
+| `` Alt + ` `` (above `Tab`) | the next window of the same app |
+| `Super + Y` | jump to a window: each one shows a letter. With `Shift`, the letter swaps their places |
+| `Super + U` | steer the pointer with the keys, see below |
+| `Super + Z` | open the app again that you closed last |
 | `Super + Tab` | all workspaces at once |
 | `Super + X` | what to do with this window: float, pin, move, its app always like this… |
 | `Super + H`, `Super + Shift + H` | put the window away, bring the last one back |
+| `Super + Shift + P` | swap what the two screens show |
 | `Super + Shift + D` | show the desktop, and go back |
 | `Super + S`, `Super + Alt + S` | scratchpad, move the window there |
 | `` Super + ` `` (left of the `1`) | drop-down terminal |
@@ -53,6 +58,23 @@ Opening apps, closing windows and going to a workspace with a number is up to yo
 config. The starter config of the installer has them: `Super + Q` for a terminal,
 `Super + W` closes the window, `Super + 1` to `0` for the workspaces, and `Super` with the
 mouse moves and resizes windows.
+
+### Without a touchpad or a mouse
+
+`Super + U` lays your keyboard over the screen: the upper left of the screen is `1`, the lower
+right is `/`. Press the key where you want to go, and the next one goes to the same place
+within that part. Two keys get you to a button, three to a single line of text.
+
+| Keys | |
+|---|---|
+| letters and digits | go there |
+| arrows | a little further, with `Shift` very little, with `Ctrl` more |
+| `Enter`, `Shift + Enter`, `Ctrl + Enter` | click, right-click, middle click |
+| `Tab` | double-click |
+| `Space` | hold the button. Go somewhere, and `Space` again lets it go, to select text for example |
+| `Backspace` | one step back |
+| `Super + U` again | the next screen |
+| `Esc` | stop |
 
 ## Capture
 

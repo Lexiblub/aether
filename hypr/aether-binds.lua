@@ -39,6 +39,10 @@ end
 
 -- Windows and workspaces
 panel("SUPER + Tab",       "overview",     "All workspaces at once")
+panel("SUPER + Y",         "jump",         "Jump to a window by its letter")
+panel("SUPER + U",         "pointerKeys",  "Steer the pointer with the keys")
+panel("SUPER + Z",         "reopen",       "Open the last closed app again")
+panel("SUPER + SHIFT + P", "swapScreens",  "Swap what the screens show")
 panel("SUPER + X",         "windowMenu",   "What to do with this window")
 panel("SUPER + H",         "minimize",     "Put the window away")
 panel("SUPER + SHIFT + H", "restore",      "Bring the last window back")
@@ -52,6 +56,8 @@ panel("SUPER + SHIFT + F", "focusMode",    "Focus mode")
 
 direct("ALT + Tab",         "Next window",     function() tools.switch(false) end, { repeating = true })
 direct("ALT + SHIFT + Tab", "Previous window", function() tools.switch(true) end,  { repeating = true })
+
+direct("ALT + code:49",     "Next window of the same app", tools.next_of_app)
 
 direct("SUPER + equal", "Magnify the screen",      function() tools.zoom(0.35) end,  { repeating = true })
 direct("SUPER + minus", "Magnify the screen less", function() tools.zoom(-0.26) end, { repeating = true })

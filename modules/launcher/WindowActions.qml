@@ -55,6 +55,7 @@ Scope {
             { name: "Put it away", symbol: "minimize", desc: "Super + Shift + H brings it back", later: true, run: () => Windows.minimize(w.address) },
             ...(w.floating ? [act("Center it", "center_focus_strong", "center", {}), act(w.pinned ? "Only on this workspace" : "Show it on every workspace", "keep", "pin", {})] : []),
             { name: "Group with the next one", symbol: "tab", desc: "Like tabs. The same again takes the group apart", later: true, run: () => Hypr.dispatch("hl.dsp.group.toggle()") },
+            ...(w.pid !== Quickshell.processId ? [{ name: "Pause the program, or let it go on", symbol: "pause_circle", desc: "While it is paused it uses no processor time", later: true, run: () => Windows.pause(w) }] : []),
             { name: "Close it", symbol: "close", later: true, run: () => Windows.close(w.address) },
             { name: "Force it to quit", symbol: "dangerous", desc: "What is not saved gets lost", later: true, run: () => Windows.kill(w.address) },
 

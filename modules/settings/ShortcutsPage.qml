@@ -11,8 +11,12 @@ ColumnLayout {
     spacing: Appearance.padding.large
 
     property var binds: []        // all that Hyprland has right now
+    property var others: []       // what other programs offer: { name: "obs:record", description }
 
-    Component.onCompleted: look()
+    Component.onCompleted: {
+        look();
+        Hypr.json("globalshortcuts", list => others = list.filter(s => !s.name.startsWith("aether:")));
+    }
 
     function look(): void {
         Hypr.json("binds", list => binds = list.filter(b => !b.submap));
@@ -59,6 +63,7 @@ ColumnLayout {
 
                 Layout.fillWidth: true
                 spacing: 2
+                visible: !row.bind.other        // those have a list of their own
 
                 RowLayout {
                     Layout.fillWidth: true
@@ -112,6 +117,50 @@ ColumnLayout {
 
     ContextMenu {
         id: menu
+    }
+
+    SettingsGroup {
+        title: "KEYS FOR OTHER PROGRAMS"
+        visible: page.others.length > 0
+
+        Note {
+            text: "These programs told Hyprland what they can do on a key press, also while their window is somewhere else."
+        }
+        Repeater {
+            model: page.others
+
+            RowLayout {
+                id: offer
+                required property var modelData
+                readonly property var bind: [...HyprConf.binds].find(b => b.other === modelData.name) ?? null
+
+                function set(keys: string): void {
+                    const rest = [...HyprConf.binds].filter(b => b.other !== modelData.name);
+                    page.change(keys ? [...rest, { keys, other: modelData.name, desc: `${modelData.name.split(":")[0]}: ${modelData.description || modelData.name.split(":").slice(1).join(":")}` }] : rest);
+                }
+
+                Layout.fillWidth: true
+                spacing: Appearance.padding.normal
+
+                AppIcon {
+                    name: Windows.icon(offer.modelData.name.split(":")[0])
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    text: offer.modelData.description || offer.modelData.name.split(":").slice(1).join(":")
+                }
+                KeyField {
+                    keys: offer.bind?.keys ?? ""
+                    onChosen: k => offer.set(k)
+                }
+                IconButton {
+                    icon: "close"
+                    opacity: offer.bind ? 1 : 0
+                    enabled: offer.bind !== null
+                    onClicked: offer.set("")
+                }
+            }
+        }
     }
 
     SettingsGroup {

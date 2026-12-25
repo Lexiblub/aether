@@ -55,7 +55,9 @@ singleton HyprConf 1.0 HyprConf.qml
 singleton AnimationStyles 1.0 AnimationStyles.qml
 singleton Modes 1.0 Modes.qml
 singleton OwnModes 1.0 OwnModes.qml
+singleton Arrangements 1.0 Arrangements.qml
 singleton Switcher 1.0 Switcher.qml
+singleton Hints 1.0 Hints.qml
 singleton Indicator 1.0 Indicator.qml
 singleton LoginLook 1.0 LoginLook.qml
 singleton Lyrics 1.0 Lyrics.qml

@@ -32,7 +32,7 @@
     "screens": [],
     "start": ["launcher", "workspaces"],
     "center": ["window"],
-    "end": ["privacy", "recording", "timers", "updates", "drives", "media", "tray", "touch", "keyboard", "status", "clock", "power"],
+    "end": ["submap", "privacy", "recording", "timers", "updates", "drives", "media", "tray", "touch", "keyboard", "status", "clock", "power"],
     "buttons": [],
     "workspaceStyle": "dots",
     "showDate": false,
@@ -74,7 +74,10 @@
     "overviewLive": false,
     "dropdownHeight": 0.5,
     "scratchpads": [],
-    "lidOff": true
+    "lidOff": true,
+    "ownWorkspaces": false,
+    "smartGaps": false,
+    "arrangements": []
   },
   "dock": {
     "enabled": false,
@@ -151,7 +154,8 @@
   },
   "osd": {
     "timeout": 1500,
-    "capsLock": true
+    "capsLock": true,
+    "workspace": false
   },
   "wallpaper": {
     "directory": "~/Pictures/Wallpapers",

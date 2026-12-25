@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
+import qs.config
 import qs.utils
 
 /** Remembers which apps are open, and on which workspace, and opens them again after the next login. */
@@ -29,9 +30,15 @@ Singleton {
     }
 
     function save(): void {
+        describe(list => memory.setText(JSON.stringify(list, null, 1)));
+    }
+
+    /** done([{ app, command, folder, workspace, floating, ... }]): how to open what is open now. */
+    function describe(done): void {
         Hypr.json("clients", list => {
-            const windows = list.filter(w => w.mapped && w.class && w.pid > 0 && !`${w.workspace.name}`.startsWith("special:aether"));
+            const windows = list.filter(w => w.mapped && w.class && w.pid > 0 && w.pid !== Quickshell.processId && !`${w.workspace.name}`.startsWith("special:aether"));
             reader.windows = windows;
+            reader.done = done;
             reader.command = [`${Paths.scripts}/session-apps.sh`, ...new Set(windows.map(w => `${w.pid}`))];
             reader.running = true;
         });
@@ -40,6 +47,7 @@ Singleton {
     Process {
         id: reader
         property var windows: []
+        property var done
         stdout: StdioCollector {
             onStreamFinished: {
                 const started = {};
@@ -47,7 +55,7 @@ Singleton {
                     if (line)
                         started[JSON.parse(line).pid] = JSON.parse(line);
                 const seen = new Set();
-                memory.setText(JSON.stringify(reader.windows.map(w => {
+                reader.done(reader.windows.map(w => {
                     const from = started[w.pid];
                     // One process with several windows: an app that has to start only once
                     if (!from || seen.has(w.pid) || root.once.test(w.class) && seen.has(w.class))
@@ -56,8 +64,8 @@ Singleton {
                     seen.add(w.class);
                     const app = Apps.find(w.initialClass || w.class);
                     const terminal = /kitty|foot|alacritty|ghostty|wezterm|konsole|terminal/i.test(w.class);
-                    return { command: app && !terminal && app.command.length ? [...app.command] : from.command, folder: from.folder, workspace: w.workspace.name, floating: w.floating, fullscreen: w.fullscreen > 0, at: w.at, size: w.size };
-                }).filter(w => w), null, 1));
+                    return { app: w.class, command: app && !terminal && app.command.length ? [...app.command] : from.command, folder: from.folder, workspace: w.workspace.name, floating: w.floating, fullscreen: w.fullscreen > 0, at: w.at, size: w.size };
+                }).filter(w => w));
             }
         }
     }
@@ -82,7 +90,8 @@ Singleton {
     }
 
     Component.onCompleted: {
-        if (!Hypr.available)
+        // Arrangements uses this service, too
+        if (!Hypr.available || !Config.apps.restore)
             return;
         if (!mark.text()) {
             mark.setText("done\n");

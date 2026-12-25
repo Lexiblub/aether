@@ -101,6 +101,11 @@ hl.on("config.reloaded", function()
     if lid_closed() then lid(true) end
 end)
 
+-- Also after a reload: maybe you switched it on just now
+local function settle() hl.timer(require("aether-tools").settle_workspaces, { timeout = 400, type = "oneshot" }) end
+hl.on("monitor.added", settle)
+settle()
+
 -- The other screen was unplugged while the lid is closed
 hl.on("monitor.removed", function()
     if #hl.get_monitors() == 0 then hl.exec_cmd("hyprctl reload") end

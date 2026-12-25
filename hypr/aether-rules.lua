@@ -32,6 +32,14 @@ hl.layer_rule({
     animation = "popin 90%",
 })
 
+-- A window that is alone gets the whole screen, if you switched that on (Settings, Windows)
+if require("aether-tools").setting("smartGaps") == "true" then
+    for i, place in ipairs({ "w[tv1]s[false]", "f[1]s[false]" }) do
+        hl.workspace_rule({ workspace = place, gaps_out = 0, gaps_in = 0 })
+        hl.window_rule({ name = "aether-alone-" .. i, match = { float = false, workspace = place }, border_size = 0, rounding = 0 })
+    end
+end
+
 -- The settings app is a normal window: float it, and make it fit small screens
 hl.window_rule({
     name = "aether-settings",

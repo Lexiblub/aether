@@ -17,6 +17,7 @@ Singleton {
         { id: "workspaces", name: "Workspaces", icon: "more_vert", file: "Workspaces.qml", flag: "showWorkspaces" },
         { id: "window", name: "Current window", icon: "web_asset", desc: "Right-click for its menu", file: "ActiveWindow.qml", flag: "showActiveWindow" },
         { id: "taskbar", name: "Open windows", icon: "view_column", desc: "An icon for each window of this workspace", file: "Taskbar.qml" },
+        { id: "submap", name: "Set of keys", icon: "keyboard_command_key", desc: "Its name, while your keys do something else (a submap). Click to leave it", file: "SubmapButton.qml" },
         { id: "layout", name: "Window layout", icon: "auto_awesome_mosaic", desc: "How this workspace arranges its windows. Click for the next one", file: "LayoutButton.qml" },
         { id: "media", name: "Music", icon: "music_note", desc: "While something plays", file: "MediaButton.qml", flag: "showMedia" },
         { id: "tray", name: "Tray icons", icon: "apps", desc: "Of apps that run in the background", file: "Tray.qml", flag: "showTray" },

@@ -29,6 +29,10 @@ Settings → Shortcuts, and in your own `~/.config/hypr/hyprland.lua`:
 hl.bind("SUPER + F12", hl.dsp.global("aether:darkMode"))
 ```
 
+What you make yourself has a name there, too: `aether do "mode:Work"` starts or ends your
+[mode](CONFIGURING.md#modes) *Work*, and `aether do "arrangement:Work"` opens the apps that
+you saved under that name.
+
 ## Commands in the launcher
 
 Every script in `~/.config/aether/commands/` that you may run (`chmod +x`) shows up in the
@@ -122,6 +126,7 @@ any name.
 | `timer` | the name of the timer or alarm |
 | `tablet`, `laptop` | |
 | `gameOn`, `gameOff` | |
+| `mode` | the name of your mode that starts, or nothing when it ends |
 
 You can make up events of your own and call them from a script:
 `aether event backupDone "$folder"`.

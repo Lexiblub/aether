@@ -124,7 +124,7 @@ Singleton {
                 // What is where, see services/BarModules.qml for all of them
                 property list<string> start: ["launcher", "workspaces"]
                 property list<string> center: ["window"]
-                property list<string> end: ["privacy", "recording", "timers", "updates", "drives", "media", "tray", "touch", "keyboard", "status", "clock", "power"]
+                property list<string> end: ["submap", "privacy", "recording", "timers", "updates", "drives", "media", "tray", "touch", "keyboard", "status", "clock", "power"]
                 property list<var> buttons: []            // your own: { name, icon, command, right, text, every }
                 property string workspaceStyle: "dots"    // dots | numbers | icons
                 property bool showDate: false
@@ -177,6 +177,9 @@ Singleton {
                 property real dropdownHeight: 0.5         // the terminal that drops down, part of the screen
                 property list<var> scratchpads: []        // { name, command }
                 property bool lidOff: true                // the laptop's own screen, when the lid closes and there is another one
+                property bool ownWorkspaces: false        // each screen has workspaces 1 to 10 of its own
+                property bool smartGaps: false            // no gaps, border and round corners around a window that is alone
+                property list<var> arrangements: []       // { name, windows }: apps that open together, each in its place
             }
 
             property JsonObject dock: JsonObject {
@@ -277,6 +280,7 @@ Singleton {
                 id: osdJson
                 property int timeout: 1500
                 property bool capsLock: true              // says so when Caps Lock goes on or off
+                property bool workspace: false            // the number of the workspace when you change it
             }
 
             property JsonObject wallpaper: JsonObject {

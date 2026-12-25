@@ -24,7 +24,8 @@ PanelWindow {
         const last = Math.max(Config.bar.workspaceCount, Hyprland.focusedWorkspace?.id ?? 1, ...used);
         const list = [];
         for (let i = 1; i <= last + (used.includes(last) ? 1 : 0); i++)
-            list.push({ id: i, name: `${i}`, target: `${i}` });
+            if (!Config.windows.ownWorkspaces || i % 10 > 0 && i % 10 <= Config.bar.workspaceCount && i < Windows.monitors.length * 10 || used.includes(i) || used.includes(i - 1))
+                list.push({ id: i, name: `${Windows.numberOf(i)}`, target: `${i}`, screen: Config.windows.ownWorkspaces ? Math.floor((i - 1) / 10) + 1 : 0 });
         const named = new Set(Windows.clients.filter(c => c.workspaceId < 0 && !c.workspace.startsWith("special:")).map(c => c.workspace));
         for (const name of named)
             list.push({ id: 0, name, target: `name:${name}` });
@@ -160,7 +161,7 @@ PanelWindow {
 
                 required property var modelData
                 required property int index
-                readonly property bool here: Hyprland.focusedWorkspace?.name === modelData.name
+                readonly property bool here: modelData.id ? Hyprland.focusedWorkspace?.id === modelData.id : Hyprland.focusedWorkspace?.name === modelData.name
 
                 x: win.cellX(index)
                 y: win.cellY(index)
@@ -176,6 +177,15 @@ PanelWindow {
                     font.pixelSize: Math.max(16, cell.height * 0.3)
                     font.weight: 700
                     color: Theme.alpha(cell.here ? Theme.primary : Theme.overSurfaceVariant, 0.35)
+                }
+                StyledText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: Appearance.padding.small
+                    visible: cell.modelData.screen > 0 && Windows.monitors.length > 1
+                    text: `Screen ${cell.modelData.screen}`
+                    font.pixelSize: Appearance.font.small
+                    color: Theme.alpha(Theme.overSurfaceVariant, 0.6)
                 }
 
                 DropArea {

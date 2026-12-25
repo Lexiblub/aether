@@ -167,6 +167,7 @@ The pieces for `start`, `center` and `end`:
 | `window` | the title of the current window. Right-click for its menu |
 | `taskbar` | an icon for each window of this workspace |
 | `layout` | how this workspace arranges its windows. Click for the next way |
+| `submap` | the name of a set of keys (a submap of Hyprland) while it is in use. Click to leave it |
 | `media` | what plays |
 | `tray` | icons of apps that run in the background |
 | `privacy` | while something uses the microphone, the camera or your screen |
@@ -229,6 +230,9 @@ Apps are written as in their desktop files, for example `"org.mozilla.firefox"`.
 | `windows.dropdownHeight` | `0.5` | of the terminal that drops down, a part of the screen |
 | `windows.scratchpads` | `[]` | apps that hide until you call them: `{ "name": "music", "command": "spotify" }`. Call it with `aether do scratchpad music` |
 | `windows.lidOff` | `true` | the laptop's own screen goes off when the lid closes and there is another one |
+| `windows.ownWorkspaces` | `false` | each screen has workspaces 1 to 10 of its own. The laptop's own screen is the first one. `Super + 1` to `0` go there, with Shift they take the window along. For other keys: `hl.bind("ALT + 1", function() require("aether-tools").go(1) end)`, or `take(1)` for the window |
+| `windows.smartGaps` | `false` | no gaps, border and round corners around a window that is alone |
+| `windows.arrangements` | `[]` | apps that open together, each in its place. Save them in Settings → Windows, or with `aether do saveArrangement Work`. Open them with `aether do arrangements Work` |
 | `dock.enabled` | `false` | |
 | `dock.position` | `"bottom"` | `bottom`, `left`, `right` or `top` |
 | `dock.hide` | `"windows"` | `never`, `windows` (when there are some) or `always` |
@@ -255,6 +259,7 @@ Apps are written as in their desktop files, for example `"org.mozilla.firefox"`.
 | `notifs.rules` | `[]` | for single apps: `{ "app": "Spotify", "show": "quiet" }`, or `"never"`, and `"sound": false` |
 | `osd.timeout` | `1500` | milliseconds, for the display of volume and brightness |
 | `osd.capsLock` | `true` | says so when Caps Lock goes on or off |
+| `osd.workspace` | `false` | the number of the workspace, when you change it |
 
 ## Sound, music and time
 
@@ -423,7 +428,8 @@ them; `modes.list` is what it saves:
 
 `does` can have `quiet`, `awake`, `dark`, `night`, `gray`, `focus`, `bar` (hide it), `dock`,
 `microphone`, `wifi` and `bluetooth` (all `true` or `false`), `volume` and `brightness` (percent),
-`power` (`"power-saver"`, `"balanced"` or `"performance"`), and commands for its `start` and `end`.
+`power` (`"power-saver"`, `"balanced"` or `"performance"`), `arrangement` (the name of one in
+`windows.arrangements` that opens), and commands for its `start` and `end`.
 
 `when` starts it by itself, if all of this is true: `from` and `to`, `days` (`0` = Sunday), `wifi`
 (the name of a network), `screens` (another one is connected), `plugged` (`"in"` or `"out"`), `app`

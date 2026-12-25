@@ -23,6 +23,7 @@ import qs.modules.dashboard
 import qs.modules.desktop
 import qs.modules.dock
 import qs.modules.edges
+import qs.modules.hints
 import qs.modules.keys
 import qs.modules.keyboard
 import qs.modules.launcher
@@ -53,6 +54,8 @@ ShellRoot {
     LazyPart { file: "notifications/NotificationPopups.qml"; active: Notifs.popups.length > 0 && !Visibilities.controlcenter }      // it lists them, too
     LazyPart { file: "osd/Osd.qml"; active: Indicator.visible }
     LazyPart { file: "switcher/SwitcherPanel.qml"; active: Switcher.shown }
+    LazyPart { file: "hints/WindowLetters.qml"; active: Hints.mode === "windows" }
+    LazyPart { file: "hints/PointerKeys.qml"; active: Hints.mode === "pointer" }
     LazyPart { file: "keyboard/KeyboardWindow.qml"; active: ScreenKeyboard.open }
     LazyPart { file: "capture/Editor.qml"; active: Capture.editing !== "" }
     LazyPart { file: "capture/Pins.qml"; active: Capture.pins.length > 0 }

@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.config
 import qs.utils
 
 /**
@@ -17,7 +18,7 @@ Singleton {
     property alias devices: store.devices          // { "<name>": { ... } }
     property alias rules: store.rules              // [{ app, title, ...effects }]
     property alias workspaces: store.workspaces    // { "<workspace>": { layout, monitor, name } }
-    property alias binds: store.binds              // [{ keys, action, command, desc }]
+    property alias binds: store.binds              // [{ keys, action or command or other ("obs:record", a shortcut of another program), desc }]
     property alias unbinds: store.unbinds          // ["SUPER + C"]
     property alias autostart: store.autostart      // [{ command, on }]
     property alias environment: store.environment  // { NAME: "value" }
@@ -166,10 +167,17 @@ Singleton {
         for (const name of Object.keys(workspaces))
             lines.push(`try(hl.workspace_rule, ${lua(Object.assign({ workspace: name }, workspaces[name]))})`);
         rules.forEach((rule, i) => lines.push(`try(hl.window_rule, ${lua(windowRule(rule, i))})`));
+        // By place and not by character: on a French keyboard, 1 needs Shift
+        for (let n = 1; n <= 10 && Config.windows.ownWorkspaces; n++) {
+            for (const [mods, what] of [["SUPER + ", "go"], ["SUPER + SHIFT + ", "take"]]) {
+                lines.push(`try(hl.unbind, "${mods}${n % 10}")`, `try(hl.unbind, "${mods}code:${n + 9}")`);
+                lines.push(`try(hl.bind, "${mods}code:${n + 9}", function() require("aether-tools").${what}(${n}) end, { description = "${what === "go" ? "Go" : "Take the window"} to workspace ${n} of this screen" })`);
+            }
+        }
         for (const keys of unbinds)
             lines.push(`try(hl.unbind, ${lua(keys)})`);
         for (const bind of binds)
-            if (bind.keys && (bind.action || bind.command))
+            if (bind.keys && (bind.action || bind.command || bind.other))
                 lines.push(`try(hl.bind, ${lua(bind.keys)}, ${bindTarget(bind)}, ${lua({ description: bind.desc || Actions.find(bind.action)?.name || bind.command })})`);
         return `${lines.join("\n")}\n`;
     }
@@ -187,7 +195,7 @@ Singleton {
     }
 
     function bindTarget(bind): string {
-        return bind.action ? `hl.dsp.global(${Hypr.lua(`aether:${bind.action}`)})` : `hl.dsp.exec_cmd(${Hypr.lua(bind.command)})`;
+        return bind.action || bind.other ? `hl.dsp.global(${Hypr.lua(bind.other || `aether:${bind.action}`)})` : `hl.dsp.exec_cmd(${Hypr.lua(bind.command)})`;
     }
 
     // ----- rules for the windows of an app -----

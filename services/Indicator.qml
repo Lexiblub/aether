@@ -1,5 +1,6 @@
 pragma Singleton
 import Quickshell
+import Quickshell.Hyprland
 import QtQuick
 import qs.config
 import qs.utils
@@ -47,6 +48,18 @@ Singleton {
         id: found
         interval: 1300
         onTriggered: root.spot = null
+    }
+
+    // ----- which workspace this is -----
+
+    Connections {
+        target: Hyprland
+        enabled: Config.osd.workspace
+        function onFocusedWorkspaceChanged(): void {
+            const w = Hyprland.focusedWorkspace;
+            if (w && Visibilities.current !== "overview")
+                root.say("grid_view", w.id > 0 ? `Workspace ${Windows.numberOf(w.id)}` : w.name);
+        }
     }
 
     Connections {

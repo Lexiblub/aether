@@ -21,7 +21,13 @@ Singleton {
     id: root
 
     function find(id: string): var {
-        return all.find(a => a.id === id) ?? Plugins.actions.find(a => a.id === id) ?? OwnModes.actions.find(a => a.id === id) ?? null;
+        return all.find(a => a.id === id) ?? own().find(a => a.id === id) ?? null;
+    }
+
+    /** Those of extensions, and what you made yourself. */
+    function own(): var {
+        return [...(Config.plugins.on.length ? Plugins.actions : []), ...(Config.modes.list.length ? OwnModes.actions : []),
+            ...(Config.windows.arrangements.length ? Arrangements.actions : [])];
     }
 
     function run(id: string, arg: string): bool {
@@ -34,7 +40,7 @@ Singleton {
 
     /** The ones that make sense here and now, for lists to choose from. */
     function usable(): var {
-        return [...all, ...Plugins.actions, ...OwnModes.actions].filter(a => !a.hidden && (!a.when || a.when()));
+        return [...all, ...own()].filter(a => !a.hidden && (!a.when || a.when()));
     }
 
     function repair(icon: string, text: string, command: string): void {
@@ -104,9 +110,19 @@ Singleton {
 
         // ----- windows -----
         { id: "overview", group: "Windows", name: "Overview", desc: "All workspaces at once", symbol: "overview", words: "expose mission control workspaces", run: () => Visibilities.toggle("overview", "") },
+        { id: "jump", group: "Windows", name: "Jump to a window", desc: "Each one shows a letter. Press it, or with Shift to swap places", symbol: "text_fields", words: "letters hints switch focus vimium easymotion", run: () => Hints.toggle("windows") },
+        { id: "pointerKeys", group: "Windows", name: "Steer the pointer with the keys", desc: "Point and click without a touchpad or a mouse", symbol: "ads_click", words: "keyboard mouse cursor click warpd grid accessibility", run: () => Hints.toggle("pointer") },
         { id: "windowMenu", group: "Windows", name: "Window menu", desc: "What to do with this window", symbol: "web_asset", words: "float pin opacity rule layout", run: () => Visibilities.toggle("launcher", "%") },
         { id: "minimize", group: "Windows", name: "Put the window away", desc: "Until you bring it back", symbol: "minimize", run: () => Windows.minimize("") },
         { id: "restore", group: "Windows", name: "Bring back the last window", desc: "That you put away", symbol: "web_asset", words: "unminimize", run: () => Windows.restoreLast() },
+        { id: "reopen", group: "Windows", name: "Open the last closed app again", desc: "And with the same again the one before it", symbol: "history", words: "undo close reopen restore", run: () => Windows.reopen() },
+        { id: "urgent", group: "Windows", name: "Go to the window that wants something", desc: "Or to the one you used before", symbol: "priority_high", words: "urgent attention last previous", run: () => Hypr.dispatch("hl.dsp.focus({ urgent_or_last = true })") },
+        { id: "toEmpty", group: "Windows", name: "Move the window to an empty workspace", symbol: "open_in_new", words: "free next alone", run: () => Windows.act(Windows.active(), "move", { workspace: "empty" }) },
+        { id: "swapScreens", group: "Windows", name: "Swap what the screens show", desc: "The workspaces of this screen and the next one", symbol: "swap_horiz", words: "monitor exchange projector", when: () => Quickshell.screens.length > 1, run: () => Hypr.dispatch(`hl.dsp.workspace.swap_monitors({ monitor1 = "current", monitor2 = "+1" })`) },
+        { id: "workspaceToScreen", group: "Windows", name: "Move the workspace to the other screen", desc: "With all its windows", symbol: "tv_displays", words: "monitor send", when: () => Quickshell.screens.length > 1, run: () => Hypr.dispatch(`hl.dsp.workspace.move({ monitor = "+1" })`) },
+        { id: "pauseApp", group: "Windows", name: "Pause this program", desc: "It uses no processor time until you do the same again", symbol: "pause_circle", words: "freeze stop suspend sigstop battery", run: () => Windows.refresh(() => { const w = Windows.clients.find(c => c.address === (Windows.active() || Windows.last)); if (w) Windows.pause(w); }) },
+        { id: "arrangements", group: "Windows", name: "Arrangements", desc: "Apps that open together, each in its place", symbol: "space_dashboard", words: "project workspace session layout save", run: name => name ? Arrangements.open(name) : Visibilities.open("settings", "windows") },
+        { id: "saveArrangement", hidden: true, run: name => Arrangements.save(name) },
         { id: "showDesktop", group: "Windows", name: "Show the desktop", desc: "And the same again to go back", symbol: "desktop_windows", run: () => root.tool("show_desktop()") },
         { id: "cornerWindow", group: "Windows", name: "Small window in the corner", desc: "On top, on every workspace", symbol: "picture_in_picture_alt", words: "pip picture in picture", run: () => root.tool("corner_window()") },
         { id: "dropdown", group: "Windows", name: "Drop-down terminal", desc: "Slides in from the top", symbol: "terminal", words: "quake console guake", run: () => Windows.scratchpad("terminal", `${Paths.scripts}/terminal.sh`, Config.windows.dropdownHeight) },

@@ -37,7 +37,8 @@ Singleton {
             when: () => Power.available, now: () => Power.profile, set: v => Power.select(v) },
         { id: "wifi", name: "Wi-Fi", kind: "switch", when: () => Network.wifi !== null, now: () => Network.wifiEnabled, set: v => { if (v !== Network.wifiEnabled) Network.toggleWifi(); } },
         { id: "bluetooth", name: "Bluetooth", kind: "switch", when: () => BluetoothSvc.available, now: () => BluetoothSvc.powered, set: v => { if (v !== BluetoothSvc.powered) BluetoothSvc.togglePower(); } },
-        // These two do not go back
+        // These do not go back
+        { id: "arrangement", name: "Open an arrangement", kind: "choice", options: Arrangements.list.map(a => a.name), names: {}, when: () => Arrangements.list.length > 0 },
         { id: "start", name: "Command at the start", kind: "text", placeholder: "Such as: firefox" },
         { id: "end", name: "Command at the end", kind: "text", placeholder: "Such as: aether do lock" }
     ]
@@ -81,6 +82,8 @@ Singleton {
         byItself = alone;
         file.save({ name, byItself: alone, before, does });
         run(does.start);
+        if (does.arrangement)
+            Arrangements.open(does.arrangement);
         Indicator.say(mode.symbol || "tune", name);
         Hooks.fire("mode", name);
     }

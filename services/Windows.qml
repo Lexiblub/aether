@@ -1,9 +1,11 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import qs.config
+import qs.utils
 
 /**
  * The open windows, and what can be done with them. The list is not kept up to date all
@@ -61,6 +63,21 @@ Singleton {
         });
     }
 
+    /**
+     * The windows that are in sight on a screen, the uppermost first, with their place on it.
+     * Of what refresh() found.
+     */
+    function inSight(screen): var {
+        const monitor = Hyprland.monitorFor(screen);
+        if (!monitor)
+            return [];
+        const special = monitor.lastIpcObject?.specialWorkspace?.name ?? "";
+        const above = w => (special && w.workspace === special ? 4 : 0) + (w.fullscreen ? 2 : 0) + (w.floating ? 1 : 0);
+        return clients.filter(w => w.monitor === monitor.id && (w.pinned || special && w.workspace === special || w.workspaceId === monitor.activeWorkspace?.id))
+            .map(w => ({ x: w.x - monitor.x, y: w.y - monitor.y, w: w.w, h: w.h, above: above(w), window: w }))
+            .sort((a, b) => b.above - a.above);
+    }
+
     /** The installed app that a window belongs to, or null. */
     function app(appId: string): var {
         return appId ? DesktopEntries.heuristicLookup(appId) : null;
@@ -106,6 +123,81 @@ Singleton {
             if (last)
                 focus(last.address);
         });
+    }
+
+    // ----- the apps that were closed last -----
+
+    property var closed: []         // their app ids, the newest first
+    property var known: ({})        // address -> app id, as a closed window has only its address left
+
+    Component.onCompleted: Hypr.json("clients", list => {
+        for (const c of list)
+            known[c.address.slice(2)] = c.class;
+    })
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event): void {
+            if (event.name === "openwindow") {
+                const [address, , app] = event.parse(4);
+                root.known[address] = app;
+            } else if (event.name === "closewindow") {
+                const app = root.known[event.data];
+                delete root.known[event.data];
+                if (app)
+                    root.closed = [app, ...root.closed].slice(0, 12);
+            } else if (event.name === "submap") {
+                root.submap = event.data;
+            }
+        }
+    }
+
+    /** Opens the app again that was closed last, and with the next call the one before. */
+    function reopen(): void {
+        const i = closed.findIndex(id => Apps.find(id));
+        if (i < 0)
+            return Indicator.say("history", "No app was closed yet");
+        const app = Apps.find(closed[i]);
+        closed = closed.slice(i + 1);
+        Apps.launch(app, null);
+        Indicator.say("history", app.name);
+    }
+
+    // The set of keys that Hyprland uses right now, "" = the usual ones
+    property string submap: ""
+
+    /** Stops the program of a window and everything it started, or lets it go on. */
+    function pause(client): void {
+        pauser.name = app(client.app)?.name ?? client.app;
+        pauser.exec([`${Paths.scripts}/pause-app.sh`, `${client.pid}`, `${Quickshell.processId}`]);
+    }
+
+    Process {
+        id: pauser
+        property string name
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const now = text.trim();
+                if (now)
+                    Indicator.say(now === "paused" ? "pause_circle" : now === "running" ? "play_circle" : "block", now === "paused" ? `${pauser.name} is paused. The same again lets it go on`
+                        : now === "running" ? `${pauser.name} goes on` : "Aether itself would stop, too");
+            }
+        }
+    }
+
+    // ----- each screen with its own workspaces, if you switched that on -----
+
+    /** The laptop's own screen first, then the others from left to right. The same as in hypr/aether-tools.lua. */
+    readonly property var monitors: [...Hyprland.monitors.values].sort((a, b) => Screens.isLaptop(b) - Screens.isLaptop(a) || a.x - b.x || a.y - b.y)
+
+    /** What comes before its first workspace: 0, 10, 20... */
+    function before(monitor): int {
+        return Config.windows.ownWorkspaces && monitor ? Math.max(0, monitors.indexOf(monitor)) * 10 : 0;
+    }
+
+    /** The number that you see and press for a workspace. */
+    function numberOf(id: int): int {
+        return Config.windows.ownWorkspaces && id > 0 ? (id - 1) % 10 + 1 : id;
     }
 
     /** How a workspace arranges its windows: "dwindle", "master", "lua:grid"... For good. */

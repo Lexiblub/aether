@@ -11,15 +11,18 @@ BarItem {
     id: root
 
     readonly property string style: Config.bar.workspaceStyle
-    readonly property int activeId: Hyprland.focusedWorkspace?.id ?? 1
+    // With workspaces of its own for each screen, only those of this one
+    readonly property var monitor: Config.windows.ownWorkspaces ? Hyprland.monitorFor(root.QsWindow.window?.screen ?? null) : null
+    readonly property int before: Windows.before(monitor)
+    readonly property int activeId: (monitor ? monitor.activeWorkspace : Hyprland.focusedWorkspace)?.id ?? before + 1
 
     // The first few always, the others while they are in use
     readonly property var ids: {
         const list = [];
         for (let i = 1; i <= Config.bar.workspaceCount; i++)
-            list.push(i);
+            list.push(before + i);
         for (const w of Hyprland.workspaces.values) {
-            if (w.id > 0 && !list.includes(w.id))
+            if (w.id > 0 && !list.includes(w.id) && (!monitor || w.monitor === monitor))
                 list.push(w.id);
         }
         if (activeId > 0 && !list.includes(activeId))
@@ -99,7 +102,7 @@ BarItem {
                         StyledText {
                             Layout.alignment: Qt.AlignCenter
                             visible: spot.apps.length === 0
-                            text: spot.modelData
+                            text: Windows.numberOf(spot.modelData)
                             font.pixelSize: Appearance.font.small
                             font.weight: spot.active ? 700 : 500
                             color: spot.active ? Theme.overPrimaryContainer : spot.tint
