@@ -11,7 +11,7 @@ Panel {
     name: "dashboard"
     nextToBar: true
     implicitWidth: Math.min(820, (screen?.width ?? 1200) - 80)
-    implicitHeight: Math.min(600, (screen?.height ?? 800) - 40)
+    implicitHeight: Math.min(600, room - 40)
 
     readonly property var tabs: [
         { id: "", name: "Today", icon: "calendar_today", file: "TodayTab.qml" },

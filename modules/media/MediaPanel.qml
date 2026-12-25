@@ -10,7 +10,7 @@ Panel {
 
     name: "media"
     implicitWidth: 420
-    implicitHeight: Math.min(layout.implicitHeight + padding * 2, (screen?.height ?? 800) * 0.86)
+    implicitHeight: Math.min(layout.implicitHeight + padding * 2, room * 0.86)
     nextToBar: true
 
     readonly property bool singing: Config.media.lyrics && win.visible

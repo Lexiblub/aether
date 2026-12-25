@@ -20,7 +20,9 @@ Singleton {
     readonly property bool on: manual ?? scheduled
     property real dim: 1                    // 1 = as bright as the screen is, 0.2 = very dark
 
-    property bool installed: true           // hyprsunset
+    property bool installed: true           // hyprsunset, and it can run here
+    property bool ready: false              // it listens
+    readonly property string place: Hyprland.requestSocketPath.replace(/\.socket\.sock$/, ".hyprsunset.sock")
     readonly property bool working: on || level < 6450 || dim < 1
 
     property bool slow: false               // at sunset nobody should notice
@@ -55,9 +57,8 @@ Singleton {
     }
 
     function tell(): void {
-        if (!installed || !working)
-            return;
-        soon.start();
+        if (ready && working)
+            soon.start();
     }
 
     Timer {
@@ -65,20 +66,43 @@ Singleton {
         id: soon
         interval: 60
         onTriggered: {
-            const place = Hyprland.requestSocketPath.replace(/\.socket\.sock$/, ".hyprsunset.sock");
-            Hypr.ask(place, `temperature ${root.kelvin}`, null);
-            Hypr.ask(place, `gamma ${Math.round(root.dim * 100)}`, null);
+            Hypr.ask(root.place, `temperature ${root.kelvin}`, null);
+            Hypr.ask(root.place, `gamma ${Math.round(root.dim * 100)}`, null);
         }
     }
 
     Process {
         id: sunset
         command: ["sh", "-c", `command -v hyprsunset >/dev/null || exit 127; exec hyprsunset --temperature "$1" --gamma "$2"`, "sh", `${root.kelvin}`, `${Math.round(root.dim * 100)}`]
+        onRunningChanged: {
+            root.ready = false;
+            running ? warmUp.restart() : warmUp.stop();
+        }
         onExited: code => {
             if (code === 127)
                 root.installed = false;
             else if (root.working)
-                root.tell();        // there is one already, which you started yourself
+                other.running = true;
+        }
+    }
+
+    Timer {
+        id: warmUp
+        interval: 700
+        onTriggered: {
+            root.ready = true;
+            root.tell();
+        }
+    }
+
+    Process {
+        // It ended at once: either you started one yourself, or it cannot run here
+        id: other
+        command: ["sh", "-c", 'pgrep -u "$(id -u)" -x hyprsunset >/dev/null && test -S "$1"', "sh", root.place]
+        onExited: code => {
+            root.installed = code === 0;
+            root.ready = code === 0;
+            root.tell();
         }
     }
 }

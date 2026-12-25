@@ -22,6 +22,7 @@ import qs.modules.desktop
 import qs.modules.dock
 import qs.modules.edges
 import qs.modules.keys
+import qs.modules.keyboard
 import qs.modules.launcher
 import qs.modules.media
 import qs.modules.overview
@@ -38,6 +39,7 @@ ShellRoot {
     Dock {}
     HotCorners {}
     ScreenCorners {}
+    TouchEdges {}
     Flash {}
     LockScreen {}
     Shortcuts {}
@@ -86,6 +88,10 @@ ShellRoot {
     PanelLoader { name: "overview"; file: "overview/Overview.qml" }
     PanelLoader { name: "keys"; file: "keys/Keys.qml"; remember: 5 }
     LazyLoader {
+        active: ScreenKeyboard.open
+        KeyboardWindow {}
+    }
+    LazyLoader {
         active: Config.desktop.widgets.length > 0
         DesktopWidgets {}
     }
@@ -113,6 +119,7 @@ ShellRoot {
         Config.appearance.apps.length || Config.appearance.templates.length ? AppThemes : null,
         Config.apps.restore ? Restore : null,
         Config.appearance.dayNight !== "off" ? Schemes : null,
+        Config.power.autoBrightness ? AutoBrightness : null,
         Config.nightLight.when !== "off" ? NightLight : null,
         Config.filters.gray > 0 || Config.filters.invert || Config.filters.blind || Config.filters.soft > 0 ? Filters : null,
         Config.drives.watch ? Drives : null,

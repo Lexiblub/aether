@@ -55,7 +55,7 @@ PanelWindow {
     }
 
     HyprlandFocusGrab {
-        windows: [win]
+        windows: [win, ...ScreenKeyboard.windows]
         active: win.visible
         onCleared: Visibilities.close("assistant")
     }

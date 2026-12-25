@@ -32,7 +32,7 @@
     "screens": [],
     "start": ["launcher", "workspaces"],
     "center": ["window"],
-    "end": ["privacy", "recording", "timers", "updates", "drives", "media", "tray", "keyboard", "status", "clock", "power"],
+    "end": ["privacy", "recording", "timers", "updates", "drives", "media", "tray", "touch", "keyboard", "status", "clock", "power"],
     "buttons": [],
     "workspaceStyle": "dots",
     "showDate": false,
@@ -189,7 +189,11 @@
   },
   "lock": {
     "showClock": true,
-    "blurWallpaper": true
+    "blurWallpaper": true,
+    "media": true,
+    "status": true,
+    "power": true,
+    "fingerprint": false
   },
   "session": {
     "confirmActions": true,
@@ -232,7 +236,20 @@
     "lockAfter": 5,
     "screenOffAfter": 6,
     "sleepAfterOnBattery": 10,
-    "sleepAfterPluggedIn": 30
+    "sleepAfterPluggedIn": 30,
+    "autoBrightness": false
+  },
+  "screenKeyboard": {
+    "size": 1.0,
+    "push": true,
+    "auto": true
+  },
+  "touch": {
+    "edges": "tablet",
+    "fromLeft": "launcher",
+    "fromRight": "controlcenter",
+    "fromTop": "dashboard",
+    "fromBottom": "keyboard"
   },
   "keyboardLight": {
     "offAfter": 60

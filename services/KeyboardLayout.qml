@@ -8,6 +8,7 @@ Singleton {
     id: root
 
     property list<string> list: []      // "us", "de"
+    property list<string> variants: []  // "", "nodeadkeys"
     property int index: 0
     property string name: ""            // "German"
     readonly property string code: (list[index] ?? "").toUpperCase()
@@ -19,6 +20,7 @@ Singleton {
             const main = d.keyboards.find(k => k.main) ?? d.keyboards[0];
             if (!main)
                 return;
+            variants = (main.variant ?? "").split(",").map(v => v.trim());
             list = main.layout.split(",").map(l => l.trim()).filter(l => l);
             index = main.active_layout_index ?? 0;
             name = main.active_keymap;

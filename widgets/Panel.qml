@@ -21,8 +21,9 @@ PanelWindow {
     property bool nextToBar: false
     readonly property string side: Config.bar.position
     readonly property bool upright: side === "left" || side === "right"
+    readonly property real room: (screen?.height ?? 800) - ScreenKeyboard.height
     readonly property real offset: {
-        const room = upright ? screen?.height ?? 0 : screen?.width ?? 0;
+        const room = upright ? win.room : screen?.width ?? 0;
         const size = upright ? implicitHeight : implicitWidth;
         const gap = Appearance.padding.normal;
         const at = Visibilities.along < 0 ? room : Visibilities.along - size / 2;
@@ -45,10 +46,10 @@ PanelWindow {
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Normal
     implicitWidth: 480
-    implicitHeight: Math.min(inner.childrenRect.height + padding * 2, (screen?.height ?? 800) * 0.9)
+    implicitHeight: Math.min(inner.childrenRect.height + padding * 2, win.room * 0.9)
 
     HyprlandFocusGrab {
-        windows: [win]
+        windows: [win, ...ScreenKeyboard.windows]
         active: win.visible
         onCleared: Visibilities.close(win.name)
     }

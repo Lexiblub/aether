@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import qs.config
+import qs.services
 
 TextField {
     id: root
@@ -13,6 +14,11 @@ TextField {
     rightPadding: Appearance.padding.large
     topPadding: Appearance.padding.normal
     bottomPadding: Appearance.padding.normal
+
+    onActiveFocusChanged: {
+        if (activeFocus && Tablet.on && Config.screenKeyboard.auto)
+            ScreenKeyboard.open = true;
+    }
 
     background: Rectangle {
         radius: Appearance.rounding.normal

@@ -36,6 +36,14 @@ Singleton {
         return all.filter(a => !a.hidden && (!a.when || a.when()));
     }
 
+    /** The same for an OptionSelect, each in its group. */
+    function choices(): var {
+        const groups = {};
+        for (const a of usable())
+            (groups[a.group] = groups[a.group] ?? []).push({ name: a.name, symbol: a.symbol, value: a.id });
+        return [{ name: "Nothing", value: "" }, ...Object.keys(groups).map(g => ({ name: g, entries: groups[g] }))];
+    }
+
     /** Something from hypr/aether-tools.lua. */
     function tool(code: string): void {
         Hypr.run(`require("aether-tools").${code}`, null);
@@ -164,6 +172,9 @@ Singleton {
         { id: "kbdLightUp", group: "Laptop", name: "Brighter keyboard light", symbol: "backlight_high", locked: true, when: () => KeyboardLight.available, run: () => KeyboardLight.increment() },
         { id: "kbdLightDown", group: "Laptop", name: "Darker keyboard light", symbol: "backlight_low", locked: true, when: () => KeyboardLight.available, run: () => KeyboardLight.decrement() },
         { id: "kbdLightToggle", group: "Laptop", name: "Keyboard light on or off", symbol: "backlight_high_off", locked: true, when: () => KeyboardLight.available, run: () => KeyboardLight.toggle() },
+        { id: "keyboard", group: "Laptop", name: "On-screen keyboard", desc: "For a touchscreen", symbol: "keyboard_alt", words: "osk virtual touch tablet", run: () => ScreenKeyboard.toggle() },
+        { id: "tabletMode", group: "Laptop", name: "Tablet mode", desc: "Swipes from the edges of the screen", symbol: "tablet", words: "touch 2-in-1 convertible fold", run: () => Tablet.toggle() },
+        { id: "autoBrightness", group: "Laptop", name: "Automatic brightness on or off", symbol: "brightness_auto", words: "light sensor", when: () => AutoBrightness.available, run: () => Config.power.autoBrightness = !Config.power.autoBrightness },
         { id: "chargeLimit", group: "Laptop", name: "Stop charging early", desc: "At about 80 %, to keep the battery healthy", symbol: "battery_change", when: () => Battery.canLimit, run: () => Battery.setLimit(!Battery.limited) },
         { id: "autoRotate", group: "Laptop", name: "Automatic rotation on or off", symbol: "screen_rotation", locked: true, when: () => ScreenRotation.available, run: () => ScreenRotation.toggleAuto() }
     ]

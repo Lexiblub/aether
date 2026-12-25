@@ -9,21 +9,6 @@ ColumnLayout {
     spacing: Appearance.padding.large
 
     SettingsGroup {
-        title: "LOCK SCREEN"
-
-        OptionToggle {
-            label: "Show clock"
-            checked: Config.lock.showClock
-            onToggled: v => Config.lock.showClock = v
-        }
-        OptionToggle {
-            label: "Blur wallpaper"
-            checked: Config.lock.blurWallpaper
-            onToggled: v => Config.lock.blurWallpaper = v
-        }
-    }
-
-    SettingsGroup {
         title: "SESSION"
 
         OptionToggle {

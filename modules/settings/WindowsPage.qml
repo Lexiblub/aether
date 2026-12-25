@@ -7,13 +7,7 @@ import qs.widgets
 ColumnLayout {
     spacing: Appearance.padding.large
 
-    // Every action, sorted into its group
-    readonly property var actions: {
-        const groups = {};
-        for (const a of Actions.usable())
-            (groups[a.group] = groups[a.group] ?? []).push({ name: a.name, symbol: a.symbol, value: a.id });
-        return [{ name: "Nothing", value: "" }, ...Object.keys(groups).map(g => ({ name: g, entries: groups[g] }))];
-    }
+    readonly property var actions: Actions.choices()
 
     SettingsGroup {
         title: "OVERVIEW AND ALT + TAB"

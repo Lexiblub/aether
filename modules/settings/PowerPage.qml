@@ -102,6 +102,19 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: "BRIGHTNESS"
+        visible: Brightness.available
+
+        OptionToggle {
+            enabled: AutoBrightness.available
+            label: "As bright as the room"
+            desc: AutoBrightness.available ? "If you change the brightness yourself, it learns from that" : "This laptop has no light sensor, or iio-sensor-proxy is not installed"
+            checked: Config.power.autoBrightness
+            onToggled: v => Config.power.autoBrightness = v
+        }
+    }
+
+    SettingsGroup {
         title: "KEYBOARD LIGHT"
         visible: KeyboardLight.available
 
@@ -111,18 +124,6 @@ ColumnLayout {
             from: 0; to: 300; stepSize: 10
             fmt: v => v > 0 ? `${Math.round(v)} s` : "Never"
             onMoved: v => Config.keyboardLight.offAfter = Math.round(v)
-        }
-    }
-
-    SettingsGroup {
-        title: "ROTATION"
-        visible: ScreenRotation.available
-
-        OptionToggle {
-            label: "Rotate automatically"
-            desc: "Turn the screen when you turn or fold the laptop"
-            checked: Config.rotation.auto
-            onToggled: v => Config.rotation.auto = v
         }
     }
 }

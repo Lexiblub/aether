@@ -27,6 +27,7 @@ Singleton {
         { id: "updates", name: "Updates", icon: "deployed_code_update", desc: "While there are some", file: "UpdatesButton.qml" },
         { id: "weather", name: "Weather", icon: "partly_cloudy_day", file: "WeatherButton.qml" },
         { id: "stats", name: "Processor and memory", icon: "memory", desc: "Measures all the time, so it costs a little battery", file: "StatsButton.qml" },
+        { id: "touch", name: "On-screen keyboard", icon: "keyboard_alt", desc: "While the laptop is folded into a tablet", file: "TouchButton.qml" },
         { id: "keyboard", name: "Keyboard layout", icon: "keyboard", desc: "If you have more than one. Click for the next one", file: "KeyboardButton.qml" },
         { id: "status", name: "Status icons", icon: "network_wifi", desc: "Network, Bluetooth, sound and battery", file: "StatusIcons.qml", flag: "showStatusIcons" },
         { id: "bell", name: "Notifications", icon: "notifications", desc: "How many are waiting. Right-click for do not disturb", file: "BellButton.qml" },

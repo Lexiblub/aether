@@ -12,7 +12,7 @@ Panel {
 
     name: "keys"
     implicitWidth: Math.min(1100, (screen?.width ?? 1200) * 0.92)
-    implicitHeight: Math.min(720, (screen?.height ?? 800) * 0.86)
+    implicitHeight: Math.min(720, room * 0.86)
     padding: Appearance.padding.larger
 
     property list<var> binds: []

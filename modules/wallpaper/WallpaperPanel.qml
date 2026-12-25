@@ -14,7 +14,7 @@ Panel {
 
     name: "wallpaper"
     implicitWidth: Math.min(1000, (screen?.width ?? 1200) * 0.92)
-    implicitHeight: Math.min(680, (screen?.height ?? 800) * 0.88)
+    implicitHeight: Math.min(680, room * 0.88)
 
     property string tab: Visibilities.arg || "pictures"     // pictures | themes | web
     property string target: ""                              // a screen, "" = all of them

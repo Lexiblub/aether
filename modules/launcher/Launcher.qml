@@ -14,7 +14,7 @@ Panel {
 
     name: "launcher"
     anchors.top: true
-    margins.top: Math.round((screen?.height ?? 800) * 0.14)
+    margins.top: Math.round(room * (ScreenKeyboard.height ? 0.04 : 0.14))
     implicitWidth: Config.launcher.width
     implicitHeight: layout.implicitHeight + padding * 2
     card.color: Theme.panel(Theme.surfaceContainer)
@@ -274,7 +274,7 @@ Panel {
             readonly property int rowHeight: Math.round(48 * Appearance.scale)
 
             Layout.fillWidth: true
-            implicitHeight: Math.min(count, Config.launcher.maxResults) * rowHeight
+            implicitHeight: Math.min(count, Config.launcher.maxResults, Math.floor((win.room - 170) / rowHeight)) * rowHeight
             visible: count > 0
             clip: true
             model: win.results

@@ -148,12 +148,24 @@ Singleton {
             save({ list: rest });
     }
 
+    property int ringing: 0         // how many at this moment
+    signal silence()                // stop them all
+
     Component {
         id: ring
 
         Process {
+            id: bell
             property var what
             property bool late: false
+
+            Component.onCompleted: root.ringing++
+            property Connections ears: Connections {
+                target: root
+                function onSilence(): void {
+                    bell.running = false;
+                }
+            }
 
             running: true
             command: [`${Paths.scripts}/ring.sh`, what.kind === "reminder" ? "message" : Config.time.sound, what.kind === "alarm" ? "alarm-symbolic" : "appointment-soon-symbolic",
@@ -166,7 +178,10 @@ Singleton {
                         root.add({ kind: what.kind, label: what.label, at: Date.now() + Config.time.snooze * 60000, length: 0 });
                 }
             }
-            onExited: destroy()
+            onExited: {
+                root.ringing--;
+                destroy();
+            }
         }
     }
 

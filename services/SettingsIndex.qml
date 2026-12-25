@@ -23,9 +23,10 @@ Singleton {
         { id: "windows", icon: "select_window_2", label: "Windows and dock", words: "overview switcher corners scratchpad rules", file: "WindowsPage.qml" },
         { id: "launcher", icon: "search", label: "Launcher", words: "snippets commands terminal currency", file: "LauncherPage.qml" },
         { id: "notifications", icon: "notifications", label: "Notifications", words: "popups do not disturb quiet hours osd", file: "NotificationsPage.qml" },
-        { id: "modules", icon: "tune", label: "Modules", file: "ModulesPage.qml" },
+        { id: "modules", icon: "content_paste", label: "Clipboard and session", words: "history session logout modules", file: "ModulesPage.qml" },
         { group: "Laptop", id: "displays", icon: "monitor", label: "Displays", words: "screen monitor resolution scale rotation projector refresh rate hz", file: "DisplaysPage.qml" },
-        { id: "input", icon: "keyboard", label: "Keyboard, mouse and touchpad", words: "layout language caps lock tap natural scroll gestures devices", file: "InputPage.qml" },
+        { id: "input", icon: "keyboard", label: "Keyboard and touchpad", words: "mouse layout language caps lock tap natural scroll gestures devices", file: "InputPage.qml" },
+        { id: "touch", icon: "touch_app", label: "Touch and tablet", words: "on-screen keyboard osk swipe edges fold rotate 2-in-1 touchscreen", file: "TouchPage.qml" },
         { id: "shortcuts", icon: "keyboard_command_key", label: "Shortcuts", words: "keys keybinds bindings hotkeys", file: "ShortcutsPage.qml" },
         { id: "network", icon: "lan", label: "Network", words: "wifi vpn wireguard hotspot dns ip address tailscale", file: "NetworkPage.qml" },
         { id: "sound", icon: "volume_up", label: "Sound", words: "volume speakers microphone mixer lyrics", file: "SoundPage.qml" },
@@ -36,7 +37,7 @@ Singleton {
         { id: "weather", icon: "partly_cloudy_day", label: "Weather", file: "WeatherPage.qml" },
         { id: "ai", icon: "smart_toy", label: "AI", file: "AiPage.qml" },
         { group: "System", id: "system", icon: "laptop_chromebook", label: "System", words: "info about updates usb drives disk space password", file: "SystemPage.qml" },
-        { id: "security", icon: "shield", label: "Security", file: "SecurityPage.qml" },
+        { id: "security", icon: "shield", label: "Security and lock screen", words: "password fingerprint privacy", file: "SecurityPage.qml" },
         { id: "hyprland", icon: "data_object", label: "Everything in Hyprland", words: "advanced all options config", file: "HyprlandPage.qml" },
         { id: "about", icon: "info", label: "About", file: "AboutPage.qml" }
     ]

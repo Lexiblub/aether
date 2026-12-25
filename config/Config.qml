@@ -44,6 +44,8 @@ Singleton {
     property alias drives: drivesJson
     property alias capture: captureJson
     property alias power: powerJson
+    property alias screenKeyboard: screenKeyboardJson
+    property alias touch: touchJson
     property alias keyboardLight: keyboardLightJson
     property alias rotation: rotationJson
 
@@ -119,7 +121,7 @@ Singleton {
                 // What is where, see services/BarModules.qml for all of them
                 property list<string> start: ["launcher", "workspaces"]
                 property list<string> center: ["window"]
-                property list<string> end: ["privacy", "recording", "timers", "updates", "drives", "media", "tray", "keyboard", "status", "clock", "power"]
+                property list<string> end: ["privacy", "recording", "timers", "updates", "drives", "media", "tray", "touch", "keyboard", "status", "clock", "power"]
                 property list<var> buttons: []            // your own: { name, icon, command, right, text, every }
                 property string workspaceStyle: "dots"    // dots | numbers | icons
                 property bool showDate: false
@@ -326,6 +328,10 @@ Singleton {
                 id: lockJson
                 property bool showClock: true
                 property bool blurWallpaper: true
+                property bool media: true                 // what plays, with its buttons
+                property bool status: true                // battery, network and how many notifications wait
+                property bool power: true                 // sleep, restart and shut down
+                property bool fingerprint: false          // next to the password, with fprintd
             }
 
             property JsonObject session: JsonObject {
@@ -386,6 +392,23 @@ Singleton {
                 property int screenOffAfter: 6
                 property int sleepAfterOnBattery: 10
                 property int sleepAfterPluggedIn: 30
+                property bool autoBrightness: false       // as bright as the room, with a light sensor
+            }
+
+            property JsonObject screenKeyboard: JsonObject {
+                id: screenKeyboardJson
+                property real size: 1.0
+                property bool push: true                  // windows make room for it
+                property bool auto: true                  // comes by itself for text fields of the shell, in tablet mode
+            }
+
+            property JsonObject touch: JsonObject {
+                id: touchJson
+                property string edges: "tablet"           // swipes from the edges: never | tablet (only in tablet mode) | always
+                property string fromLeft: "launcher"      // an action for each edge, "" = nothing
+                property string fromRight: "controlcenter"
+                property string fromTop: "dashboard"
+                property string fromBottom: "keyboard"
             }
 
             property JsonObject keyboardLight: JsonObject {

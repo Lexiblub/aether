@@ -38,6 +38,9 @@ singleton Daytime 1.0 Daytime.qml
 singleton NightLight 1.0 NightLight.qml
 singleton Filters 1.0 Filters.qml
 singleton Widgets 1.0 Widgets.qml
+singleton ScreenKeyboard 1.0 ScreenKeyboard.qml
+singleton Tablet 1.0 Tablet.qml
+singleton AutoBrightness 1.0 AutoBrightness.qml
 singleton Weather 1.0 Weather.qml
 singleton ClipboardSvc 1.0 ClipboardSvc.qml
 singleton Ai 1.0 Ai.qml

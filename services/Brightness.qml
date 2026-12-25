@@ -22,6 +22,12 @@ Singleton {
         adjusted();
     }
 
+    /** Without telling anyone, for the light sensor. */
+    function adapt(v: real): void {
+        if (available)
+            light.write(Math.max(1, Math.round(Math.max(0.01, Math.min(1, v)) * light.max)));
+    }
+
     function increment(): void {
         const now = Math.round(value * 100);
         set((steps.find(s => s > now) ?? 100) / 100);

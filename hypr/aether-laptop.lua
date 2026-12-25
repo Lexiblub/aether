@@ -1,4 +1,5 @@
--- Aether: gestures on the touchpad, and what happens when the lid closes.
+-- Aether: gestures on the touchpad, and what happens when the lid closes or the laptop is
+-- folded into a tablet.
 --
 -- Three fingers sideways go to the next workspace, up to the overview, down puts the
 -- window away. Four fingers up open the launcher, down shows the desktop. A gesture in
@@ -82,9 +83,21 @@ local function lid(closed)
     end
 end
 
+------------------------------------------------------------------ the hinge ----
+
+-- A 2-in-1 says when it is folded into a tablet. The shell reads this note
+local function tablet(folded)
+    local note = io.open((os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/aether-tablet", "w")
+    if note then note:write(folded and "1" or "0") note:close() end
+end
+
 hl.on("config.reloaded", function()
     gestures()
     for _, device in ipairs(hl.get_devices()) do
+        if device.type == "switch" and device.name:lower():find("tablet") then
+            hl.bind("switch:on:" .. device.name, function() tablet(true) end, { locked = true, description = "Tablet mode" })
+            hl.bind("switch:off:" .. device.name, function() tablet(false) end, { locked = true, description = "Laptop mode" })
+        end
         if device.type == "switch" and device.name:lower():find("lid") then
             hl.bind("switch:on:" .. device.name, function() lid(true) end, { locked = true, description = "Laptop screen off if there is another one" })
             hl.bind("switch:off:" .. device.name, function() lid(false) end, { locked = true, description = "Laptop screen on" })
