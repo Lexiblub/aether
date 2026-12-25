@@ -287,7 +287,9 @@ Singleton {
             return;
         connecting = name;
         failed = error = "";
-        asker.password = password;
+        asker.answers = password ? [password] : [];
+        asker.tries = 3;
+        asker.leftover = "";
         asker.command = ["nmcli", ...(password ? ["--ask"] : []), "--wait", "40", "device", "wifi", "connect", name, "hidden", "yes"];
         asker.running = true;
     }
@@ -298,12 +300,14 @@ Singleton {
             return;
         connecting = name;
         failed = error = "";
-        asker.password = password;
+        asker.answers = [user, password];
+        asker.tries = 1;
         asker.command = ["sh", "-c", `
             nmcli connection delete id "$1" >/dev/null 2>&1
             nmcli connection add type wifi con-name "$1" ssid "$1" wifi-sec.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 \\
                 802-1x.identity "$2" \${3:+802-1x.system-ca-certs yes 802-1x.domain-suffix-match "$3"} >/dev/null &&
-            nmcli --ask --wait 40 connection up id "$1" || { nmcli connection delete id "$1" >/dev/null 2>&1; exit 1; }`, "sh", name, user, server];
+            exec nmcli --ask --wait 40 connection up id "$1"`, "sh", name, user, server];
+        asker.leftover = name;
         asker.running = true;
     }
 
@@ -347,31 +351,47 @@ Singleton {
         }
     }
 
+    Timer {
+        id: later
+        interval: 4000
+        onTriggered: asker.running = true
+    }
+
     Process {
         // Passwords go through stdin (nmcli --ask), never argv: any user can read argv
         id: asker
-        property string password: ""
-        property int questions: 0       // how often nmcli asked for the password
+        property list<string> answers: []   // to what nmcli asks: the password, and for a company the name before it
+        property int questions: 0       // how often it asked
+        property int tries: 1
+        property string leftover: ""        // what to remove if it did not work
         environment: root.untranslated
         stdinEnabled: true
         stdout: SplitParser {
-            // The password was wrong if nmcli asks again. It would go on until its time is up.
+            // They were wrong if nmcli asks again. It would go on until its time is up.
             onRead: line => {
-                if (/are required to access|required to connect/.test(line) && ++asker.questions > 1)
+                if (/are required to access|required to connect/.test(line) && ++asker.questions > asker.answers.length)
                     asker.running = false;
             }
         }
         stderr: StdioCollector { id: problem }
         onStarted: {
             questions = 0;
-            // nmcli suggests the old password, as if you had typed it. Ctrl+U clears the line.
-            if (password)
-                write(`\u0015${password}\n`);
-            password = "";
+            // nmcli suggests the old answer, as if you had typed it. Ctrl+U clears the line.
+            if (answers.length)
+                write(answers.map(a => `\u0015${a}\n`).join(""));
         }
         onExited: code => {
             const text = problem.text;
-            root.finish(code === 0 ? "" : questions > 1 || /secrets were required|password|psk|key-mgmt/i.test(text) ? "Wrong password"
+            // Right after another search, NetworkManager does not look for a hidden network
+            if (code !== 0 && /no network with ssid/i.test(text) && --tries > 0) {
+                later.start();
+                return;
+            }
+            const asked = answers.length;
+            answers = [];
+            if (code !== 0 && leftover)
+                Quickshell.execDetached(["nmcli", "connection", "delete", "id", leftover]);
+            root.finish(code === 0 ? "" : questions > asked || /secrets were required|password|psk|key-mgmt/i.test(text) ? "Wrong password"
                 : /no network with ssid/i.test(text) ? "Out of range"
                 : /time[d-]* ?out/i.test(text) ? "No answer from the network"
                 : text.trim().split("\n").pop().replace(/^Error: /, "") || "Could not connect");

@@ -57,7 +57,12 @@ Singleton {
 
     /** Adds one from a file: .conf is WireGuard, .ovpn is OpenVPN. */
     function add(file: string): void {
-        importer.command = ["nmcli", "connection", "import", "type", /\.ovpn$/i.test(file) ? "openvpn" : "wireguard", "file", file];
+        // NetworkManager would switch it on now, and after every start
+        importer.command = ["sh", "-c", `
+            out=$(nmcli connection import type "$1" file "$2") || exit 1
+            id=$(printf %s "$out" | grep -oE "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+            nmcli connection modify uuid "$id" connection.autoconnect no
+            nmcli connection down uuid "$id" >/dev/null 2>&1; true`, "sh", /\.ovpn$/i.test(file) ? "openvpn" : "wireguard", file];
         importer.running = true;
     }
 
