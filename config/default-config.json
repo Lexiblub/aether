@@ -239,6 +239,7 @@
   },
   "power": {
     "saverOnBattery": true,
+    "fewerEffects": false,
     "lowBatteryWarnings": true,
     "lockAfter": 5,
     "screenOffAfter": 6,

@@ -395,6 +395,7 @@ Singleton {
             property JsonObject power: JsonObject {
                 id: powerJson
                 property bool saverOnBattery: true        // power-saver profile while unplugged
+                property bool fewerEffects: false         // no blur and shadows while unplugged
                 property bool lowBatteryWarnings: true    // at 20, 10 and 5 %
                 // Minutes without input. 0 = never.
                 property int lockAfter: 5

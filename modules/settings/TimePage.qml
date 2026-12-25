@@ -37,7 +37,13 @@ ColumnLayout {
     }
     Process {
         id: setter              // asks for the password, if that is necessary
-        onExited: looker.running = true
+        // Without this, it gives up after 25 seconds, even if you are still typing
+        environment: ({ SYSTEMD_BUS_TIMEOUT: "180" })
+        onExited: code => {
+            looker.running = true;
+            if (code !== 0)
+                Indicator.say("error", "Nothing was changed");
+        }
         function run(...words): void {
             command = words;
             running = true;

@@ -2,6 +2,7 @@
 # The firewall, if there is one: ufw or firewalld.
 #   firewall.sh status      "ufw on", "firewalld off"... or nothing
 #   firewall.sh on|off      from now on, also after a restart. Asks for the password
+export SYSTEMD_BUS_TIMEOUT=180      # time enough to type a password
 set -euo pipefail
 
 if command -v ufw >/dev/null; then

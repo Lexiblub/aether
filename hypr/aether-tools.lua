@@ -35,20 +35,43 @@ function M.set(options)
     hl.config(nested(options))
 end
 
--- Some features change options for a while, such as game mode. This remembers what
--- was there before, so that release() can put it back.
-local held = {}
+-- Some features change options for a while, such as game mode. Several can do it at
+-- once: the last one wins, and release() puts back what is right without it.
+local layers = {}       -- { name, options }, the newest last
+local before = {}       -- what each option was before all of them
+
+local function settle(paths)
+    local now = {}
+    for path in pairs(paths) do
+        local wanted = false
+        now[path] = before[path]
+        for _, layer in ipairs(layers) do
+            if layer.options[path] ~= nil then
+                now[path] = layer.options[path]
+                wanted = true
+            end
+        end
+        if not wanted then before[path] = nil end
+    end
+    M.set(now)
+end
 
 function M.override(name, options)
     M.release(name)
-    held[name] = {}
-    for path in pairs(options) do held[name][path] = hl.get_config(path) end
-    M.set(options)
+    for path in pairs(options) do
+        if before[path] == nil then before[path] = hl.get_config(path) end
+    end
+    table.insert(layers, { name = name, options = options })
+    settle(options)
 end
 
 function M.release(name)
-    if held[name] then M.set(held[name]) end
-    held[name] = nil
+    for i, layer in ipairs(layers) do
+        if layer.name == name then
+            table.remove(layers, i)
+            return settle(layer.options)
+        end
+    end
 end
 
 --------------------------------------------------------------- magnifier -------

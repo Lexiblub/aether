@@ -23,6 +23,12 @@ ColumnLayout {
         }
 
         OptionToggle {
+            label: "Fewer effects"
+            desc: "No blur and no shadows while unplugged. The graphics chip has less to do"
+            checked: Config.power.fewerEffects
+            onToggled: v => Config.power.fewerEffects = v
+        }
+        OptionToggle {
             label: "Low battery warnings"
             desc: "At 20%, 10% and 5%"
             checked: Config.power.lowBatteryWarnings

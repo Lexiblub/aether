@@ -50,9 +50,13 @@ Singleton {
         return Qt.rgba(col.r, col.g, col.b, a);
     }
 
+    // Hyprland does not blur what is behind a panel right now. Then text would shine through (Modes.qml)
+    property bool noBlur: false
+
     /** Surface with the configured panel opacity, for layer-shell panels. */
     function panel(col: color): color {
-        return alpha(col, Config.appearance.panelOpacity);
+        const wanted = Config.appearance.panelOpacity;
+        return alpha(col, noBlur && wanted > 0.6 ? Math.max(wanted, 0.96) : wanted);
     }
 
     property alias scheme: schemeAdapter
