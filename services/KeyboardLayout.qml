@@ -25,8 +25,9 @@ Singleton {
             variants = (main.variant ?? "").split(",").map(v => v.trim());
             list = main.layout.split(",").map(l => l.trim()).filter(l => l);
             index = main.active_layout_index ?? 0;
-            if (memory.window)
-                memory.layouts[memory.window] = index;
+            const window = memory.window || Hyprland.activeToplevel?.address;
+            if (window)
+                memory.layouts[window] = index;
             name = main.active_keymap;
             const caps = d.keyboards.some(k => k.capsLock);
             if (caps !== capsLock) {

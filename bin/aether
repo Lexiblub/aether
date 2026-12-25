@@ -100,6 +100,7 @@ Usage:
   aether dnd                      toggle do-not-disturb
   aether menu [-p <question>]     let someone choose one of the lines on standard input
   aether webapp add <name> <address>        a web page as an app. Also: list, remove <file>
+  aether login-screen install     a login screen that looks like this. Also: remove, status
   aether backup [file]            save all settings in a file
   aether restore <file>           take the settings from such a file
   aether reset                    back to the settings that Aether came with
@@ -450,6 +451,7 @@ case "$cmd" in
     restore)       shift; restore "$@" ;;
     reset)         shift; reset "$@" ;;
     webapp)        shift; "$SHELL_DIR/scripts/web-app.sh" "$@" ;;
+    login-screen)  shift; exec "$SHELL_DIR/scripts/login-screen.sh" "$@" ;;
     event)         ensure_running; ipc events fire "${2:?which event?}" "${3:-}" ;;
     plugin|plugins) shift; plugin "$@" ;;
     emoji)         ensure_running; ipc launcher open ":" >/dev/null ;;

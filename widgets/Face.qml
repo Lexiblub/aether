@@ -8,7 +8,7 @@ ClippingRectangle {
 
     property int size: 88
 
-    visible: picture.status === Image.Ready
+    visible: Session.hasFace
     implicitWidth: size
     implicitHeight: size
     radius: size / 2

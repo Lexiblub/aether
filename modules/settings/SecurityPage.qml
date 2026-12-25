@@ -83,7 +83,7 @@ ColumnLayout {
                 command = words;
                 running = true;
             }
-            onExited: Session.faceVersion++
+            onExited: Session.lookForFace()
         }
     }
 
@@ -174,6 +174,44 @@ ColumnLayout {
             label: "Blur the wallpaper"
             checked: Config.lock.blurWallpaper
             onToggled: v => Config.lock.blurWallpaper = v
+        }
+    }
+
+    SettingsGroup {
+        id: login
+        property string state: ""
+        title: "LOGIN SCREEN"
+
+        Process {
+            running: true
+            command: [`${Paths.scripts}/login-screen.sh`, "status"]
+            stdout: StdioCollector {
+                onStreamFinished: login.state = text.trim()
+            }
+        }
+        Note {
+            text: login.state.startsWith("installed") ? "You have the one that looks like Aether. It follows your colors, wallpaper, picture and keyboard layout."
+                : "What you see before you log in can look like Aether, too. It needs the package greetd, and takes the place of SDDM, GDM or what you have. A terminal opens and asks before it changes anything."
+        }
+        Note {
+            visible: login.state.includes("another version")
+            text: "It comes from an older version of Aether. Set it up again to bring it up to date."
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: Appearance.padding.small
+            TextButton {
+                icon: "login"
+                text: login.state.startsWith("installed") ? "Set it up again" : "Set it up"
+                onClicked: Apps.terminal([`${Paths.data}/bin/aether`, "login-screen", "install"], true)
+            }
+            TextButton {
+                visible: login.state.startsWith("installed")
+                kind: "plain"
+                icon: "undo"
+                text: "Back to the one before"
+                onClicked: Apps.terminal([`${Paths.data}/bin/aether`, "login-screen", "remove"], true)
+            }
         }
     }
 

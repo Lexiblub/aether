@@ -130,7 +130,7 @@ ShellRoot {
     }
 
     // These work in the background. Nothing on screen would start them.
-    property var background: [Power, Idle, KeyboardLight, ScreenRotation, Hooks,
+    property var background: [Power, Idle, LoginLook, KeyboardLight, ScreenRotation, Hooks,
         Config.plugins.on.length ? Plugins : null,
         Config.security.passwordDialog ? Auth : null,
         Config.appearance.apps.length || Config.appearance.templates.length ? AppThemes : null,

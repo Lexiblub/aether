@@ -16,9 +16,24 @@ Singleton {
     property real endsAt: 0                 // a planned shutdown, 0 = none
     property bool updating: false           // pacman is at work. Never turn it off then
 
-    // Your picture. The number at the end makes the shell load it again when it is another one
+    // Your picture, "" = you have none. The number at the end makes the shell load it again when it is another one
     property int faceVersion: 0
-    readonly property string face: `file://${Paths.home.split("/").map(encodeURIComponent).join("/")}/.face${faceVersion ? `?${faceVersion}` : ""}`
+    property bool hasFace: false
+    readonly property string face: hasFace ? `file://${Paths.home.split("/").map(encodeURIComponent).join("/")}/.face?${faceVersion}` : ""
+
+    function lookForFace(): void {
+        faceLooker.running = true;
+    }
+
+    Process {
+        id: faceLooker
+        running: true
+        command: ["test", "-s", `${Paths.home}/.face`]
+        onExited: code => {
+            root.hasFace = code === 0;
+            root.faceVersion++;
+        }
+    }
 
     function lock(): void {
         Visibilities.locked = true;
