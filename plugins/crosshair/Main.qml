@@ -11,10 +11,10 @@ Scope {
     readonly property int size: Plugins.option("crosshair", "size", 18)
     readonly property color color: Plugins.option("crosshair", "color", "") || "#39ff6a"
 
-    readonly property list<var> actions: [
+    readonly property var actions: [
         { id: "crosshair", name: "Crosshair", desc: "A mark in the middle of the screen, on or off", symbol: "point_scan", words: "game aim cross", run: () => shown = !shown }
     ]
-    readonly property list<var> tiles: [
+    readonly property var tiles: [
         { id: "crosshair", name: "Crosshair", icon: () => "point_scan", sub: () => shown ? "On" : "Off", on: () => shown, run: () => shown = !shown }
     ]
 

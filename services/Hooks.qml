@@ -9,7 +9,7 @@ import qs.utils
 Singleton {
     id: root
 
-    readonly property list<var> events: [
+    readonly property var events: [
         { id: "start", name: "Aether has started" },
         { id: "lock", name: "The screen is locked" },
         { id: "unlock", name: "The screen is unlocked" },

@@ -16,7 +16,7 @@ Singleton {
 
     readonly property string current: Config.appearance.scheme
     readonly property bool made: current === "dynamic" || current === "color"
-    property list<var> all: []          // the themes, with their colors. Loaded by look()
+    property var all: []          // the themes, with their colors. Loaded by look()
     readonly property var styles: ({
         "tonal-spot": "Calm", vibrant: "Vibrant", expressive: "Playful", "fruit-salad": "Fruit salad", rainbow: "Rainbow", content: "Like the picture", fidelity: "True to the color", neutral: "Quiet", monochrome: "Gray"
     })

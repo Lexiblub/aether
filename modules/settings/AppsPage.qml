@@ -14,7 +14,7 @@ ColumnLayout {
     // ----- which app opens what -----
 
     property var kinds: ({})        // { browser: { current, all: [".desktop file"] } }
-    readonly property list<var> shown: [
+    readonly property var shown: [
         { id: "browser", name: "Web pages", symbol: "language" }, { id: "mail", name: "Mail", symbol: "mail" }, { id: "files", name: "Folders", symbol: "folder" },
         { id: "text", name: "Text and code", symbol: "edit_note" }, { id: "pdf", name: "PDF", symbol: "picture_as_pdf" }, { id: "pictures", name: "Pictures", symbol: "image" },
         { id: "videos", name: "Videos", symbol: "movie" }, { id: "music", name: "Music", symbol: "music_note" }, { id: "archives", name: "Archives", symbol: "folder_zip" }
@@ -81,7 +81,7 @@ ColumnLayout {
 
     // ----- what starts after the login -----
 
-    property list<var> others: []       // { file, name, on }
+    property var others: []       // { file, name, on }
 
     Process {
         id: starters
@@ -175,7 +175,7 @@ ColumnLayout {
 
     // ----- web pages as apps -----
 
-    property list<var> webApps: []      // { file, name, address, icon }
+    property var webApps: []      // { file, name, address, icon }
 
     Process {
         id: webLister

@@ -41,7 +41,7 @@ Scope {
         return { name: `Arrange the workspace: ${name}`, symbol: current === id ? "check_circle" : symbol, desc, later: true, run: () => Windows.setLayout(target.workspace, id) };
     }
 
-    readonly property list<var> all: {
+    readonly property var all: {
         if (!target)
             return [];
         const w = target;

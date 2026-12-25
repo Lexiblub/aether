@@ -8,7 +8,7 @@ Singleton {
     id: root
 
     property bool installed: false
-    property list<var> list: []         // { id, name, paired, here, battery: percent or -1, charging }
+    property var list: []         // { id, name, paired, here, battery: percent or -1, charging }
     property bool busy: false
 
     Component.onCompleted: refresh()

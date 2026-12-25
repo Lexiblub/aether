@@ -13,8 +13,8 @@ ColumnLayout {
     id: page
     spacing: Appearance.padding.large
 
-    property list<var> all: []      // { name, description, default, current, min, max, map, path }
-    readonly property list<var> shown: {
+    property var all: []      // { name, description, default, current, min, max, map, path }
+    readonly property var shown: {
         const words = finder.text.toLowerCase().split(/\s+/).filter(w => w);
         const list = changed.checked ? all.filter(o => HyprConf.isSet(o.path)) : all;
         return words.length ? list.filter(o => words.every(w => `${o.name} ${o.description}`.toLowerCase().includes(w))) : list;

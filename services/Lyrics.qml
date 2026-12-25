@@ -12,7 +12,7 @@ Singleton {
     id: root
 
     property bool wanted: false             // the words are on screen
-    property list<var> lines: []            // { at (seconds), text }
+    property var lines: []            // { at (seconds), text }
     property bool timed: false
     property string status: ""              // why there are none
 

@@ -21,7 +21,7 @@ Scope {
     readonly property bool locked: Visibilities.locked
     onLockedChanged: shown = false
 
-    readonly property list<var> actions: [
+    readonly property var actions: [
         { id: "saver", name: "Screensaver", desc: "Until you touch something", symbol: "bedtime", words: "screen saver dark", run: () => shown = true }
     ]
 

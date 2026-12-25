@@ -28,7 +28,7 @@ Scope {
     required property string query
     property bool active: false
 
-    readonly property list<var> modes: [
+    readonly property var modes: [
         { key: "", symbol: "search", name: "Everything", hint: "Search apps, settings, windows, or type a sum" },
         { key: "/", symbol: "folder", name: "Files", hint: "Find a file or a folder" },
         { key: ";", symbol: "content_paste", name: "Clipboard", hint: "Search what you copied" },
@@ -43,7 +43,10 @@ Scope {
         { key: "+", symbol: "package_2", name: "Software", hint: "Find programs to install" },
         { key: "@", symbol: "dns", name: "SSH", hint: "Connect to another computer" }
     ]
-    readonly property var mode: modes.find(m => m.key && query.startsWith(m.key) && !isColor(query)) ?? modes[0]
+    // As a number, because that only counts as a change if it's another one. Else every
+    // letter would start two searches
+    readonly property int modeIndex: Math.max(0, modes.findIndex(m => m.key && query.startsWith(m.key) && !isColor(query)))
+    readonly property var mode: modes[modeIndex]
     readonly property string needle: query.slice(mode.key.length).trim()
 
     // Only for as long as the launcher is open
@@ -55,7 +58,7 @@ Scope {
         commands.running = true;
     }
 
-    readonly property list<var> results: {
+    readonly property var results: {
         if (!active)
             return [];
         switch (mode.key) {
@@ -75,7 +78,7 @@ Scope {
         return needle ? findAnything() : favorites();
     }
 
-    function ranked(items, keysOf, toResult, atLeast: real): list<var> {
+    function ranked(items, keysOf, toResult, atLeast: real): var {
         if (!needle)
             return items.map(i => toResult(i));
         return Fuzzy.rank(needle, items, keysOf).filter(r => r.score >= atLeast)
@@ -84,20 +87,24 @@ Scope {
 
     // ----- everything -----
 
-    readonly property list<var> apps: Apps.all
+    // Put together once, not for every letter
+    readonly property var apps: Apps.all.map(app => ({
+        app, words: [app.name, app.genericName, app.keywords.join(" "), app.comment, app.command[0]].map(w => (w ?? "").toLowerCase()), actions: [...app.actions]
+    }))
 
-    function often(result): real {
-        return Math.min(250, Usage.score(result.key ?? "") * 40);
+    /** The best first. What you use often counts as a better fit. */
+    function byFit(results: var): var {
+        for (const r of results)
+            r.fit = r.score + Math.min(250, Usage.score(r.key ?? "") * 40);
+        return results.sort((a, b) => b.fit - a.fit);
     }
 
-    function favorites(): list<var> {
-        const pins = Config.apps.pinned;
-        const place = a => pins.includes(a.id) ? pins.indexOf(a.id) - 1000 : -Usage.score(`app:${a.id}`);
-        return [...apps].sort((a, b) => (place(a) - place(b)) || a.name.localeCompare(b.name)).map(appResult);
+    function favorites(): var {
+        return Apps.byUse(Apps.all, true).map(appResult);
     }
 
-    function findAnything(): list<var> {
-        const found = ranked(apps, a => [a.name, a.genericName, a.keywords.join(" "), a.comment, a.command[0]], appResult, 0);
+    function findAnything(): var {
+        const found = ranked(apps, a => a.words, a => appResult(a.app), 0);
         // Everything else has to fit well, or it would only be in the way
         if (needle.length > 1) {
             const others = [
@@ -108,9 +115,9 @@ Scope {
             if (Config.launcher.showActions)
                 others.push(...ranked(Actions.usable(), a => [a.name, a.words, a.desc], actionResult, 480).map(r => Object.assign(r, { score: r.score - 60 })));
             if (needle.length > 2) {
-                for (const a of apps) {
-                    for (const r of Fuzzy.rank(needle, a.actions, x => [x.name]).filter(r => r.score > 600))
-                        others.push(Object.assign(appResult(a), { name: r.item.name, desc: a.name, run: () => Apps.launch(a, r.item), score: r.score - 100 }));
+                for (const { app, actions } of apps) {
+                    for (const r of Fuzzy.rank(needle, actions, x => [x.name]).filter(r => r.score > 600))
+                        others.push(Object.assign(appResult(app), { name: r.item.name, desc: app.name, run: () => Apps.launch(app, r.item), score: r.score - 100 }));
                 }
                 others.push(...SettingsIndex.search(needle).slice(0, 4));
             }
@@ -123,7 +130,7 @@ Scope {
         if (alone.length)
             return alone;
         found.push(...extra.filter(r => r.score));
-        found.sort((a, b) => (b.score + often(b)) - (a.score + often(a)));
+        byFit(found);
 
         const last = [];
         if (/^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(:\d+)?(\/\S*)?$/i.test(needle))
@@ -165,7 +172,7 @@ Scope {
 
     // ----- "timer 10m tea", "todo buy milk", "event tomorrow 15:00 dentist" -----
 
-    function writeDown(text: string): list<var> {
+    function writeDown(text: string): var {
         const off = text.match(/^(?:shut ?down|power ?off|turn off)\s+(\S.*)$/i), then = off ? When.parse(off[1]) : null;
         if (then?.exact && !then.days.length)
             return [{ name: "Shut down", desc: then.length ? `In ${When.duration(then.length)}` : When.describe(then.at), symbol: "power_settings_new", big: true, run: () => Session.powerOffIn(Math.max(1, Math.round((then.at - Date.now()) / 60000))) }];
@@ -190,7 +197,7 @@ Scope {
 
     // ----- sums -----
 
-    function calculate(text: string, always: bool): list<var> {
+    function calculate(text: string, always: bool): var {
         const a = Calc.answer(text, Rates.rates, new Date());
         if (!a)
             return always && text ? [{ name: "Keep typing…", symbol: "calculate", stay: true, run: () => {} }] : [];
@@ -213,14 +220,14 @@ Scope {
         return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(text);
     }
 
-    function colors(): list<var> {
-        if (!isColor(query))
+    function colors(): var {
+        if (!isColor(needle))
             return [];
-        const c = Qt.color(query);
+        const c = Qt.color(needle);
         const n = v => Math.round(v * 255);
         const forms = [c.toString(), `rgb(${n(c.r)}, ${n(c.g)}, ${n(c.b)})`,
             `hsl(${Math.round(Math.max(0, c.hslHue) * 360)}, ${Math.round(c.hslSaturation * 100)}%, ${Math.round(c.hslLightness * 100)}%)`];
-        return forms.map(f => ({ name: f, desc: "Color  ·  Enter copies it", swatch: query, run: () => Apps.copy(f) }));
+        return forms.map(f => ({ name: f, desc: "Color  ·  Enter copies it", swatch: needle, run: () => Apps.copy(f) }));
     }
 
     // ----- web -----
@@ -235,7 +242,7 @@ Scope {
     })
 
     /** Only opens the browser. Aether itself does not ask the web anything. */
-    function searchWeb(text: string): list<var> {
+    function searchWeb(text: string): var {
         const result = (name, address, what) => ({ name: what ? `${name}: ${what}` : name, desc: "Opens in the browser", symbol: "travel_explore", run: () => Apps.openWith(address + encodeURIComponent(what)) });
         const words = text.match(/^!?(\S+)\s+(.+)$/);
         const chosen = words ? engines[words[1].toLowerCase()] : null;
@@ -253,7 +260,7 @@ Scope {
 
     // ----- commands -----
 
-    function runCommand(): list<var> {
+    function runCommand(): var {
         if (!needle)
             return ownCommands.map(commandResult);
         return [
@@ -264,7 +271,7 @@ Scope {
 
     // Scripts of your own in ~/.config/aether/commands. Lines such as "# name: Back up"
     // at the top say how they are shown.
-    property list<var> ownCommands: []
+    property var ownCommands: []
 
     function commandResult(c): var {
         return { key: `command:${c.path}`, name: c.name, desc: c.desc || "Your own command", symbol: c.icon || "code", later: true,
@@ -295,7 +302,7 @@ Scope {
             more: () => [{ name: "Only copy it", symbol: "content_copy", run: () => Apps.copy(fill()) }] };
     }
 
-    function findCopied(): list<var> {
+    function findCopied(): var {
         return ranked(ClipboardSvc.entries, e => [e.preview], e => ({
             name: e.isImage ? "Picture" : e.preview, desc: e.isImage ? e.preview.replace(/^\[\[ binary data |\]\]$/g, "") : "", symbol: e.pinned ? "keep" : e.isImage ? "image" : "notes",
             image: e.isImage ? e.id : 0,
@@ -314,20 +321,19 @@ Scope {
         active: root.active && root.mode.key === ":"
 
         FileView {
-            readonly property list<var> list: text().split("\n").filter(l => l).map(l => l.split("\t"))
+            readonly property var list: text().split("\n").filter(l => l).map(l => l.split("\t"))
             path: `${Paths.data}/data/symbols.tsv`
             blockLoading: true
         }
     }
 
-    function findSymbols(): list<var> {
+    function findSymbols(): var {
         const all = symbols.item?.list ?? [];
         const toResult = ([glyph, name]) => ({ key: `symbol:${glyph}`, name, glyph, run: () => { Usage.count(`symbol:${glyph}`); Apps.insert(glyph); },
             more: () => [{ name: "Only copy it", symbol: "content_copy", run: () => Apps.copy(glyph) }] });
         if (needle)
-            return Fuzzy.rank(needle, all, s => [s[1], s[2]]).map(r => Object.assign(toResult(r.item), { score: r.score }))
-                .sort((a, b) => (b.score + often(b)) - (a.score + often(a))).slice(0, 60);
-        const used = all.filter(s => Usage.score(`symbol:${s[0]}`) > 0).sort((a, b) => Usage.score(`symbol:${b[0]}`) - Usage.score(`symbol:${a[0]}`));
+            return byFit(ranked(all, s => [s[1], s[2]], toResult, 0)).slice(0, 60);
+        const used = all.map(s => ({ s, score: Usage.score(`symbol:${s[0]}`) })).filter(e => e.score > 0).sort((a, b) => b.score - a.score).map(e => e.s);
         return [...used.slice(0, 24), ...all.slice(0, 200)].map(toResult);
     }
 
@@ -371,7 +377,7 @@ Scope {
         }
     }
 
-    function findFiles(): list<var> {
+    function findFiles(): var {
         const words = needle.slice(needle.lastIndexOf("/") + 1);
         const name = path => path.replace(/\/$/, "").split("/").pop();
         const list = words ? Fuzzy.rank(words, files, f => [name(f)]).map(r => r.item) : files;
@@ -395,7 +401,7 @@ Scope {
 
     // ----- software -----
 
-    property list<var> packages: []
+    property var packages: []
 
     Process {
         id: packageSearch
@@ -416,7 +422,7 @@ Scope {
         }
     }
 
-    function findPackages(): list<var> {
+    function findPackages(): var {
         if (needle.length < 2)
             return [];
         const found = Fuzzy.rank(needle, packages, p => [p.name, p.desc]).slice(0, 60).map(({ item: p }) => ({

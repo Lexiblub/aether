@@ -13,7 +13,7 @@ Singleton {
     id: root
 
     property bool open: false
-    property list<var> windows: []          // its window, so that touching it closes no panel
+    property var windows: []          // its window, so that touching it closes no panel
     property int height: 0                  // how much of the screen it takes away
     property int users: 0                   // how many keyboards are on a screen, also on the lock screen
 

@@ -13,20 +13,22 @@ Singleton {
     id: root
 
     readonly property real today: Date.now() / 864e5
+    // What comes out of a file has to be converted at each look, so keep it as it should be
+    readonly property var used: Object.assign({}, memory.used)
 
     function score(key: string): real {
-        const [count, day] = memory.used[key] ?? [0, 0];
+        const [count, day] = used[key] ?? [0, 0];
         return count && count * Math.pow(0.5, (root.today - day) / 30);
     }
 
     function count(key: string): void {
         const now = Date.now() / 864e5;
-        const used = Object.assign({}, memory.used);
-        used[key] = [Math.round((score(key) + 1) * 100) / 100, Math.round(now * 100) / 100];
-        const keys = Object.keys(used);
+        const next = Object.assign({}, used);
+        next[key] = [Math.round((score(key) + 1) * 100) / 100, Math.round(now * 100) / 100];
+        const keys = Object.keys(next);
         if (keys.length > 400)
-            keys.sort((a, b) => score(a) - score(b)).slice(0, 100).forEach(k => delete used[k]);
-        memory.used = used;
+            keys.map(k => ({ k, score: score(k) })).sort((a, b) => a.score - b.score).slice(0, 100).forEach(e => delete next[e.k]);
+        memory.used = next;
     }
 
     function forget(): void {

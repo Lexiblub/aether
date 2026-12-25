@@ -19,11 +19,11 @@ FloatingWindow {
             Visibilities.close("settings");
     }
 
-    readonly property list<var> pages: SettingsIndex.pages.filter(p => !p.when || p.when())
+    readonly property var pages: SettingsIndex.pages.filter(p => !p.when || p.when())
     // "power" or "power/Lock the screen": a page, and an option on it
     readonly property list<string> wanted: Visibilities.settingsPage.split("/")
     readonly property var page: pages.find(p => p.id === wanted[0]) ?? pages[0]
-    readonly property list<var> found: search.text ? SettingsIndex.search(search.text) : []
+    readonly property var found: search.text ? SettingsIndex.search(search.text) : []
 
     onWantedChanged: Qt.callLater(showOption)
 

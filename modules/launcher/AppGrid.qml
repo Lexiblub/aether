@@ -13,7 +13,7 @@ PanelWindow {
     id: win
 
     // Categories of the desktop entries, in the words of a person
-    readonly property list<var> kinds: [
+    readonly property var kinds: [
         { name: "All", icon: "apps", has: [] },
         { name: "Internet", icon: "language", has: ["Network", "WebBrowser", "Email", "InstantMessaging", "Chat"] },
         { name: "Office", icon: "description", has: ["Office", "TextEditor"] },
@@ -26,15 +26,13 @@ PanelWindow {
     ]
     property int kind: 0
 
-    readonly property list<var> apps: {
+    readonly property var apps: {
         if (field.text) {
             const found = Fuzzy.rank(field.text, Apps.all, a => [a.name, a.genericName, a.keywords.join(" ")]);
             return found.filter(r => r.score > found[0].score * 0.5).map(r => r.item);
         }
-        const pins = Config.apps.pinned;
-        const place = a => pins.includes(a.id) ? pins.indexOf(a.id) : 1000;
         const wanted = kinds[kind].has;
-        return Apps.all.filter(a => !wanted.length || a.categories.some(c => wanted.includes(c))).sort((a, b) => (place(a) - place(b)) || a.name.localeCompare(b.name));
+        return Apps.byUse(Apps.all.filter(a => !wanted.length || a.categories.some(c => wanted.includes(c))), false);
     }
 
     function start(app): void {

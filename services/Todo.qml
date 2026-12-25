@@ -10,7 +10,7 @@ Singleton {
     id: root
 
     // { text, done, due (milliseconds or 0) }
-    property list<var> list: []
+    property var list: []
     readonly property int open: list.filter(t => !t.done).length
 
     readonly property string path: Paths.expandHome(Config.todo.file)

@@ -51,10 +51,10 @@ Scope {
         }
     }
 
-    readonly property list<var> actions: [
+    readonly property var actions: [
         { id: "song", name: "What song is this?", desc: "Listens for a few seconds and asks Shazam", symbol: "music_cast", words: "shazam recognize music", run: () => ask() }
     ]
-    readonly property list<var> tiles: [
+    readonly property var tiles: [
         { id: "song", name: "What song is this?", icon: () => "music_cast", sub: () => listening ? "Listening…" : song || "Click to listen", on: () => listening, run: () => ask() }
     ]
 }

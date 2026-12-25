@@ -9,7 +9,7 @@ import qs.utils
 Singleton {
     id: root
 
-    property list<var> list: []         // { name, title, at }, the newest first
+    property var list: []         // { name, title, at }, the newest first
     property string current: ""         // the name of the open one
     property string text: ""
     property bool changed: false

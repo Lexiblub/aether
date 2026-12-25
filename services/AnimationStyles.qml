@@ -6,7 +6,7 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property list<var> all: [
+    readonly property var all: [
         { id: "", name: "Your own config" },
         { id: "smooth", name: "Smooth" },
         { id: "fast", name: "Fast" },

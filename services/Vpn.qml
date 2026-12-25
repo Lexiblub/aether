@@ -10,7 +10,7 @@ import QtQuick
 Singleton {
     id: root
 
-    property list<var> list: []         // { id, name, kind, on, own: the program, "" for NetworkManager }
+    property var list: []         // { id, name, kind, on, own: the program, "" for NetworkManager }
     readonly property bool active: list.some(v => v.on)
     readonly property string names: list.filter(v => v.on).map(v => v.name).join(", ")
     property string busy: ""            // the one that is being switched
@@ -18,7 +18,7 @@ Singleton {
     property var askFor: null           // the one that wants a password
 
     // Programs with a connection of their own: how to see if it is on, and how to switch it
-    readonly property list<var> programs: [
+    readonly property var programs: [
         { id: "tailscale", name: "Tailscale", state: "tailscale status --json --peers=false | grep -q '\"BackendState\": *\"Running\"'", on: ["tailscale", "up"], off: ["tailscale", "down"] },
         { id: "mullvad", name: "Mullvad", state: "mullvad status | grep -q ^Connected", on: ["mullvad", "connect"], off: ["mullvad", "disconnect"] },
         { id: "warp-cli", name: "Cloudflare WARP", state: "warp-cli status | grep -qw Connected", on: ["warp-cli", "connect"], off: ["warp-cli", "disconnect"] },

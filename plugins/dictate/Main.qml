@@ -67,10 +67,10 @@ Scope {
         }
     }
 
-    readonly property list<var> actions: [
+    readonly property var actions: [
         { id: "dictate", name: "Dictate", desc: "Speak instead of typing. Once more when you are done", symbol: "mic", words: "speech voice text whisper talk write", run: () => toggle() }
     ]
-    readonly property list<var> tiles: [
+    readonly property var tiles: [
         { id: "dictate", name: "Dictate", icon: () => "mic", sub: () => listening ? "Listening" : writing ? "Writing it down" : "Speak instead of typing", on: () => listening || writing, run: () => toggle() }
     ]
 

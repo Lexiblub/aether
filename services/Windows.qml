@@ -13,7 +13,7 @@ Singleton {
     id: root
 
     // Most recently used first. Plain data from Hyprland, plus 'handle' for a live picture.
-    property list<var> clients: []
+    property var clients: []
 
     readonly property string hiddenPlace: "special:minimized"
 

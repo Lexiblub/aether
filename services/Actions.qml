@@ -58,7 +58,7 @@ Singleton {
         Quickshell.execDetached([`${Paths.scripts}/${name}`, ...args]);
     }
 
-    readonly property list<var> all: [
+    readonly property var all: [
         // ----- panels -----
         { id: "launcher", group: "Panels", name: "Launcher", desc: "Find apps, files and everything else", symbol: "search", run: arg => Visibilities.toggle("launcher", arg) },
         { id: "clipboard", group: "Panels", name: "Clipboard history", desc: "Everything you copied", symbol: "content_paste", words: "paste copy", run: () => Visibilities.toggle("launcher", ";") },

@@ -22,7 +22,7 @@ Panel {
     property int selected: 0
     property var moreOf: null       // the result whose further actions are shown
     readonly property bool isMenu: menu.folder !== ""
-    readonly property list<var> results: {
+    readonly property var results: {
         const list = isMenu ? menu.items : moreOf ? moreOf.more() : [];
         if (!isMenu && !moreOf)
             return sources.results;
@@ -110,7 +110,7 @@ Panel {
 
         property string folder: ""
         readonly property string prompt: promptFile.text().trim()
-        readonly property list<var> items: itemsFile.text().split("\n").filter(l => l).map(l => ({ name: l, symbol: "chevron_right", run: () => answer(l) }))
+        readonly property var items: itemsFile.text().split("\n").filter(l => l).map(l => ({ name: l, symbol: "chevron_right", run: () => answer(l) }))
 
         function answer(text: string): void {
             Quickshell.execDetached(["sh", "-c", 'printf %s "$1" > "$2/answer"', "sh", text, folder]);
@@ -278,19 +278,37 @@ Panel {
             implicitHeight: Math.min(count, Config.launcher.maxResults, Math.floor((win.room - 170) / rowHeight)) * rowHeight
             visible: count > 0
             clip: true
-            model: win.results
-            currentIndex: win.selected
-            highlightFollowsCurrentItem: false
+            // Only their numbers: that way the rows stay while you type, and just their contents change
+            model: ScriptModel {
+                values: win.results.map((r, i) => i)
+            }
+            cacheBuffer: rowHeight
             boundsBehavior: Flickable.StopAtBounds
-            onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+
+            function follow(): void {
+                positionViewAtIndex(win.selected, ListView.Contain);
+            }
+
+            Connections {
+                target: win
+                function onSelectedChanged(): void {
+                    list.follow();
+                }
+                function onResultsChanged(): void {
+                    Qt.callLater(list.follow);
+                }
+            }
 
             delegate: ResultRow {
+                required property int index
+
                 width: list.width
                 height: list.rowHeight
+                result: win.results[index] ?? ({ name: "" })
                 sel: index === win.selected
-                hasMore: !!modelData.more && !win.moreOf
-                onChosen: win.activate(modelData)
-                onMore: win.showMore(modelData)
+                hasMore: !!result.more && !win.moreOf
+                onChosen: win.activate(result)
+                onMore: win.showMore(result)
             }
         }
 

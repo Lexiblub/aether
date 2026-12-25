@@ -49,7 +49,7 @@ PanelWindow {
         onCleared: Visibilities.close("session")
     }
 
-    readonly property list<var> actions: [
+    readonly property var actions: [
         { id: "lock", icon: "lock", label: "Lock", run: () => { Visibilities.close("session"); Session.lock(); } },
         { id: "logout", icon: "logout", label: "Log out", run: () => Session.logOut() },
         { id: "suspend", icon: "dark_mode", label: "Sleep", run: () => { Visibilities.close("session"); Session.suspend(); } },
@@ -59,7 +59,7 @@ PanelWindow {
     ]
 
     // Less often: another system, the settings of the mainboard, a timer
-    readonly property list<var> more: [
+    readonly property var more: [
         ...Session.systems.map(e => ({ icon: "swap_horiz", label: `Restart into ${Session.systemName(e)}`, run: () => Session.rebootTo(e) })),
         ...(Session.canFirmware ? [{ icon: "developer_board", label: "Restart into the firmware settings", run: () => Session.firmware() }] : []),
         ...(Session.endsAt > Date.now()

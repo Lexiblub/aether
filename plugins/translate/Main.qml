@@ -50,7 +50,7 @@ Scope {
             ask(question);
     }
 
-    readonly property list<var> actions: [
+    readonly property var actions: [
         { id: "translate", name: "Translate", desc: "What you selected, or what you type", symbol: "translate", words: "language google dictionary", run: () => selection.running = true },
         { id: "translateScreen", name: "Translate text on the screen", desc: "Also from pictures and videos", symbol: "translate", words: "ocr language", run: () => Capture.readText(text => show(text.replace(/([^\n])\n(?=[^\n])/g, "$1 "))) }
     ]

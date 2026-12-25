@@ -16,7 +16,7 @@ import qs.utils
 Singleton {
     id: root
 
-    property list<var> messages: []   // { role: "user"|"assistant", content }
+    property var messages: []   // { role: "user"|"assistant", content }
     property bool busy: false
     property string error: ""
     property bool keyPresent: false

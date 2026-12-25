@@ -33,7 +33,7 @@ Scope {
         Quickshell.execDetached(["bash", Plugins.path("passwords", "passwords.sh"), how, p.store, p.name, p.user, what]);
     }
 
-    readonly property list<var> actions: [
+    readonly property var actions: [
         { id: "passwords", name: "Passwords", desc: "Copy one from pass or Bitwarden", symbol: "password", words: "login secret bitwarden keepass", run: () => Visibilities.open("launcher", "pw ") }
     ]
 

@@ -9,7 +9,7 @@ import QtQuick
 Singleton {
     id: root
 
-    property list<var> list: []     // most recently used first
+    property var list: []     // most recently used first
     property int index: 0
     property bool open: false       // Alt is held
     property bool shown: false      // long enough to look at the list

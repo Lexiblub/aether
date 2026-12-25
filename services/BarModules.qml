@@ -12,7 +12,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property list<var> all: [
+    readonly property var all: [
         { id: "launcher", name: "Launcher button", icon: "asterisk", file: "LauncherButton.qml" },
         { id: "workspaces", name: "Workspaces", icon: "more_vert", file: "Workspaces.qml", flag: "showWorkspaces" },
         { id: "window", name: "Current window", icon: "web_asset", desc: "Right-click for its menu", file: "ActiveWindow.qml", flag: "showActiveWindow" },

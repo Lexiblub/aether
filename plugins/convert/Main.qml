@@ -7,7 +7,7 @@ import qs.services
 Scope {
     id: root
 
-    readonly property list<var> kinds: [
+    readonly property var kinds: [
         { ends: "png jpg jpeg webp avif jxl heic bmp tiff svg", ways: [["jpg", "As JPG", "image"], ["png", "As PNG", "image"], ["webp", "As WebP", "image"], ["half", "Half as large", "photo_size_select_small"], ["clean", "Without place, time and camera", "location_off"], ["picture-pdf", "As PDF", "picture_as_pdf"]] },
         { ends: "mp4 mkv webm mov avi m4v ts", ways: [["mp4", "As MP4 that plays everywhere", "movie"], ["small", "Smaller, for sending", "compress"], ["gif", "As GIF", "gif_box"], ["mp3", "Only the sound", "music_note"]] },
         { ends: "gif", ways: [["mp4", "As video", "movie"], ["png", "As PNG", "image"]] },

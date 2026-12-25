@@ -23,8 +23,8 @@ Scope {
     readonly property string look: Quickshell.env("AETHER_LOOK") || "/var/lib/aether-greeter/look"
     readonly property string memory: Quickshell.env("AETHER_MEMORY") || "/var/lib/aether-greeter/memory"
 
-    property list<var> users: []            // { id, name }
-    property list<var> sessions: []         // { file, name, command, desktops }
+    property var users: []            // { id, name }
+    property var sessions: []         // { file, name, command, desktops }
     property string user: ""
     property string session: ""
     readonly property var userNow: users.find(u => u.id === user) ?? null

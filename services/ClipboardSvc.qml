@@ -12,8 +12,8 @@ import qs.utils
 Singleton {
     id: root
 
-    property list<var> recent: []   // { line, preview, isImage, pinned }
-    readonly property list<var> entries: [
+    property var recent: []   // { line, preview, isImage, pinned }
+    readonly property var entries: [
         ...memory.pinned.map(text => ({ line: "", text, preview: text.trim(), isImage: false, pinned: true })),
         ...recent
     ]

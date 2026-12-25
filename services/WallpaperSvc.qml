@@ -215,7 +215,7 @@ Singleton {
 
     // ----- pictures from the web, if you allow it -----
 
-    property list<var> found: []            // { name, small, full, size }
+    property var found: []            // { name, small, full, size }
     property string status: ""
     property string fetching: ""            // the one that is on its way
 

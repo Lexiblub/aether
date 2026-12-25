@@ -11,7 +11,7 @@ Panel {
     name: "screens"
     implicitWidth: 620
 
-    readonly property list<var> modes: [
+    readonly property var modes: [
         { id: "laptop", icon: "laptop_chromebook", label: "Laptop only" },
         { id: "mirror", icon: "content_copy", label: "The same on both" },
         { id: "extend", icon: "splitscreen_right", label: "Side by side" },

@@ -10,12 +10,12 @@ Singleton {
 
     property bool dnd: false            // you asked for silence
     property real dndUntil: 0           // when it ends by itself, 0 = never
-    property list<var> popups: []       // notifications currently shown as popups
+    property var popups: []       // notifications currently shown as popups
     readonly property var all: server.trackedNotifications
     readonly property int count: all.values.length
 
     // Gone ones, as plain data: { app, icon, summary, body, at }. Only in memory.
-    property list<var> past: []
+    property var past: []
 
     readonly property bool quiet: dnd || nightly || Config.notifs.quietWhileSharing && Privacy.screen
         || Config.notifs.quietInFullscreen && Windows.fullscreen

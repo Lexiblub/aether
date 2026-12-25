@@ -54,11 +54,11 @@ Scope {
         id: picker
     }
 
-    readonly property list<var> actions: [
+    readonly property var actions: [
         { id: "shareSend", name: "Send a file to a phone", desc: "With a QR code, in the same Wi-Fi", symbol: "qr_code_2", words: "share airdrop", run: arg => arg ? start("send", arg) : picker.choose("Send a file to a phone", [], path => start("send", path)) },
         { id: "shareGet", name: "Get files from a phone", desc: "With a QR code, in the same Wi-Fi", symbol: "qr_code_2", words: "share airdrop receive upload", run: () => start("get", folder) }
     ]
-    readonly property list<var> tiles: [
+    readonly property var tiles: [
         { id: "share", name: "Share", icon: () => "qr_code_2", sub: () => address ? what || "Files from a phone" : "Off", on: () => address !== "", run: () => address ? Visibilities.open("share", "") : start("get", folder) }
     ]
 

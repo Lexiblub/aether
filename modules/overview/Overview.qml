@@ -19,7 +19,7 @@ PanelWindow {
     readonly property real gap: Appearance.padding.large
 
     // The numbered workspaces, one more than are in use, and then the ones with a name
-    readonly property list<var> places: {
+    readonly property var places: {
         const used = Windows.clients.map(c => c.workspaceId);
         const last = Math.max(Config.bar.workspaceCount, Hyprland.focusedWorkspace?.id ?? 1, ...used);
         const list = [];
@@ -30,7 +30,7 @@ PanelWindow {
             list.push({ id: 0, name, target: `name:${name}` });
         return list;
     }
-    readonly property list<var> aside: Windows.clients.filter(c => c.workspace.startsWith("special:"))
+    readonly property var aside: Windows.clients.filter(c => c.workspace.startsWith("special:"))
 
     // As large as possible
     readonly property real ratio: (screen?.width ?? 16) / (screen?.height ?? 10)

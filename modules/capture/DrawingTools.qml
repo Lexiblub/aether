@@ -11,7 +11,7 @@ Flow {
     property bool onScreen: false       // on the screen there is no picture to cut or to hide
     property real unit: 1               // how large one step of thickness is in the picture
 
-    readonly property list<var> tools: [
+    readonly property var tools: [
         { id: "arrow", icon: "arrow_outward", name: "Arrow", key: "A" },
         { id: "pen", icon: "edit", name: "Pen", key: "P" },
         { id: "marker", icon: "ink_highlighter", name: "Marker", key: "M" },

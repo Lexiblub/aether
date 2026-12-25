@@ -10,7 +10,7 @@ Singleton {
     property int watchers: 0
 
     // { pid, parent, name, cpu: share of the whole processor, mem: bytes that only it uses }
-    property list<var> list: []
+    property var list: []
 
     // The last two minutes, the newest at the end
     readonly property int length: 60

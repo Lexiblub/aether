@@ -15,7 +15,7 @@ import qs.utils
 Singleton {
     id: root
 
-    readonly property list<var> all: [
+    readonly property var all: [
         { id: "wifi", name: "Wi-Fi", icon: () => cable() ? "lan" : Network.other ? "cell_tower" : Icons.wifi(Network.strength, Network.connected), label: () => Network.ssid || (cable() ? "Ethernet" : "Wi-Fi"),
             sub: () => Network.portal ? "Wants a login" : Network.connected ? "Connected" : Network.wifiEnabled ? "On" : "Off", on: () => Network.wifiEnabled, run: () => Network.toggleWifi(), page: "wifi" },
         { id: "bluetooth", name: "Bluetooth", when: () => BluetoothSvc.available, icon: () => BluetoothSvc.connectedCount > 0 ? "bluetooth_connected" : "bluetooth",

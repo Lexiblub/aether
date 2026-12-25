@@ -189,12 +189,12 @@ QtObject {
     }
 
     // For 'aether do rollDice 20', keys, corners, and among the actions of the launcher
-    readonly property list<var> actions: [
+    readonly property var actions: [
         { id: "rollDice", name: "Throw a dice", symbol: "casino", words: "random number game", run: arg => root.roll(parseInt(arg) || root.sides) }
     ]
 
     // For the control center
-    readonly property list<var> tiles: [
+    readonly property var tiles: [
         { id: "dice", name: "Dice", icon: () => "casino", sub: () => root.last ? `${root.last}` : "Not yet", on: () => false, run: () => root.roll(root.sides) }
     ]
 

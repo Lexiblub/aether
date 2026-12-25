@@ -9,7 +9,7 @@ Text {
     // Symbols are drawn differently for each size. This is no binding, because the font would
     // depend on itself then.
     property real opticalSize: 24
-    onFontChanged: opticalSize = Math.max(20, Math.min(48, font.pixelSize))
+    onFontChanged: newFont => opticalSize = Math.max(20, Math.min(48, newFont.pixelSize))
 
     // Qt's own way of drawing text leaves holes in filled symbols
     renderType: Text.NativeRendering

@@ -25,7 +25,7 @@ Singleton {
     readonly property bool connected: ethernet || ssid !== "" || other
 
     readonly property bool scanning: wifi?.scannerEnabled ?? false
-    readonly property list<var> networks: {     // { ssid, signal, secure, enterprise, saved, active }
+    readonly property var networks: {     // { ssid, signal, secure, enterprise, saved, active }
         const list = (wifi?.networks.values ?? []).filter(n => n.name).map(n => ({
             ssid: n.name, active: n.connected, saved: n.known, signal: Math.round(n.signalStrength * 100),
             secure: n.security !== WifiSecurityType.Open && n.security !== WifiSecurityType.Owe,
@@ -246,7 +246,7 @@ Singleton {
     }
 
     property var details: ({})        // { address, address6, gateway, dns, ownDns, mac, id } of the connection in use
-    property list<var> saved: []      // { id, name, auto }, the last used one first
+    property var saved: []      // { id, name, auto }, the last used one first
 
     /** Reads the details and the saved networks. Pages call it when they show them. */
     function inspect(): void {

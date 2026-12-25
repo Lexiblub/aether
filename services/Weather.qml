@@ -21,11 +21,11 @@ Singleton {
     property real feels: 0
     property bool loaded: false
     property bool isDay: true
-    property list<var> hours: []        // { at, temp, code, rain (percent), day }
-    property list<var> days: []         // { at, code, max, min, rain, sunrise, sunset }
+    property var hours: []        // { at, temp, code, rain (percent), day }
+    property var days: []         // { at, code, max, min, rain, sunrise, sunset }
     property real loadedAt: 0
 
-    property list<var> searchResults: []
+    property var searchResults: []
 
     readonly property string description: codeInfo(code)[0]
     readonly property string icon: iconFor(code, isDay)

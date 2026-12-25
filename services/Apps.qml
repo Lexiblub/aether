@@ -15,8 +15,40 @@ Singleton {
         return id && all.length ? DesktopEntries.byId(id) ?? DesktopEntries.heuristicLookup(id) : null;
     }
 
-    // Without the ones that you took out
-    readonly property list<var> all: DesktopEntries.applications.values.filter(a => !a.noDisplay && !Config.apps.hidden.includes(a.id))
+    // By name, without the ones that you took out
+    property var all: []
+    Component.onCompleted: look()
+
+    function look(): void {
+        const hidden = [...Config.apps.hidden];
+        all = byName([...DesktopEntries.applications.values].filter(a => !a.noDisplay && !hidden.includes(a.id)));
+    }
+
+    function byName(apps: var): var {
+        return apps.map(app => ({ app, name: app.name.toLowerCase() })).sort((a, b) => a.name.localeCompare(b.name)).map(e => e.app);
+    }
+
+    // They come in one by one. Whoever shows them only wants to know when all are there
+    Connections {
+        target: DesktopEntries
+        function onApplicationsChanged(): void {
+            Qt.callLater(root.look);
+        }
+    }
+    Connections {
+        target: Config.apps
+        function onHiddenChanged(): void {
+            Qt.callLater(root.look);
+        }
+    }
+
+    /** The ones from the favorites first, then what you use often, then the rest by name. */
+    function byUse(apps: var, often: bool): var {
+        const places = {};
+        Config.apps.pinned.forEach((id, i) => places[id] = i - 1000);
+        return apps.map((app, i) => ({ app, i, place: places[app.id] ?? (often ? -Usage.score(`app:${app.id}`) : 0) }))
+            .sort((a, b) => a.place - b.place || a.i - b.i).map(e => e.app);
+    }
 
     /** Starts an app, or one of its extra actions such as "New private window". */
     function launch(app, action): void {

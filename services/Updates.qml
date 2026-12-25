@@ -12,9 +12,9 @@ import qs.utils
 Singleton {
     id: root
 
-    property list<var> list: []         // { name, from, to, source: "" | "aur" | "flatpak" }
+    property var list: []         // { name, from, to, source: "" | "aur" | "flatpak" }
     readonly property int count: list.length
-    property list<var> news: []         // { title, link, date }, only what is new since the last update
+    property var news: []         // { title, link, date }, only what is new since the last update
     property bool restartNeeded: false  // the running kernel is gone from the disk
     property bool checking: false
     property real checkedAt: 0

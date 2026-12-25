@@ -105,11 +105,11 @@ Scope {
 
     // ----- where to find it -----
 
-    readonly property list<var> actions: [
+    readonly property var actions: [
         { id: "radio", name: "Radio on or off", desc: "The station that played last", symbol: "radio", words: "music stream", run: arg => arg ? play(stations.find(s => s.name.toLowerCase().includes(arg.toLowerCase())) ?? { name: arg, address: arg }) : toggle() },
         { id: "radioNext", name: "Next radio station", symbol: "skip_next", run: () => step(1) }
     ]
-    readonly property list<var> tiles: [
+    readonly property var tiles: [
         { id: "radio", name: "Radio", icon: () => "radio", sub: () => playing ? title || station.name : "Off", on: () => playing, run: () => toggle() }
     ]
 

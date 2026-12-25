@@ -23,18 +23,18 @@ import "../utils/Fuzzy.js" as Fuzzy
 Singleton {
     id: root
 
-    property list<var> list: []         // { id, name, description, icon, author, version, own, folder, bar, widget, main, settings }
+    property var list: []         // { id, name, description, icon, author, version, own, folder, bar, widget, main, settings }
     readonly property var problems: Object.assign({}, unreadable, mistakes)     // { id: what is wrong with it }
     property var unreadable: ({})       // because of their plugin.json
     property var mistakes: ({})         // in the program itself
     property var mains: ({})            // { id: the object that works in the background }
     property bool looked: false
 
-    readonly property list<var> active: list.filter(p => Config.plugins.on.includes(p.id))
-    readonly property list<var> actions: active.reduce((all, p) => [...all, ...(mains[p.id]?.actions ?? [])], [])
-    readonly property list<var> tiles: active.reduce((all, p) => [...all, ...(mains[p.id]?.tiles ?? [])], [])
-    readonly property list<var> pieces: active.filter(p => p.bar).map(p => ({ id: `plugin:${p.id}`, name: p.name, icon: p.icon, desc: p.description, file: p.bar }))
-    readonly property list<var> widgets: active.filter(p => p.widget).map(p => ({ id: `plugin:${p.id}`, name: p.name, icon: p.icon, file: p.widget, card: p.card, shadow: p.shadow }))
+    readonly property var active: list.filter(p => Config.plugins.on.includes(p.id))
+    readonly property var actions: active.reduce((all, p) => [...all, ...(mains[p.id]?.actions ?? [])], [])
+    readonly property var tiles: active.reduce((all, p) => [...all, ...(mains[p.id]?.tiles ?? [])], [])
+    readonly property var pieces: active.filter(p => p.bar).map(p => ({ id: `plugin:${p.id}`, name: p.name, icon: p.icon, desc: p.description, file: p.bar }))
+    readonly property var widgets: active.filter(p => p.widget).map(p => ({ id: `plugin:${p.id}`, name: p.name, icon: p.icon, file: p.widget, card: p.card, shadow: p.shadow }))
 
     function find(id: string): var {
         return list.find(p => p.id === id) ?? null;

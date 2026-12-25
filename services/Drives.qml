@@ -13,7 +13,7 @@ Singleton {
     id: root
 
     // { path, name, size, mounted: "" or a folder, locked, disk }
-    property list<var> list: []
+    property var list: []
     property list<string> known: []
     property bool first: true
 

@@ -15,8 +15,8 @@ Panel {
     implicitHeight: Math.min(720, room * 0.86)
     padding: Appearance.padding.larger
 
-    property list<var> binds: []
-    readonly property list<var> shown: field.text ? Fuzzy.filter(field.text, binds, b => [b.what, b.keys], 200) : binds
+    property var binds: []
+    readonly property var shown: field.text ? Fuzzy.filter(field.text, binds, b => [b.what, b.keys], 200) : binds
 
     onVisibleChanged: {
         if (visible)

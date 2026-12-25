@@ -9,7 +9,7 @@ Singleton {
 
     property bool arranging: false      // you are moving them around
 
-    readonly property list<var> types: [
+    readonly property var types: [
         { id: "clock", name: "Clock", icon: "schedule", file: "ClockWidget.qml", styles: { "": "Digits", stacked: "Large digits", analog: "Hands" } },
         { id: "month", name: "Calendar", icon: "calendar_month", file: "MonthWidget.qml", card: true },
         { id: "agenda", name: "Next events", icon: "event", file: "AgendaWidget.qml", card: true },

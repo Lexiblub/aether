@@ -6,12 +6,11 @@ import qs.config
 import qs.utils
 import qs.widgets
 
-/** One line of the launcher. */
+/** One line of the launcher. It shows one result after the other while you type. */
 StyledRect {
     id: row
 
-    required property var modelData
-    required property int index
+    required property var result
     property bool sel: false
     property bool hasMore: false
 
@@ -38,8 +37,8 @@ StyledRect {
         // Only the kind of picture that this result has gets created
         Loader {
             Layout.preferredWidth: item && item.implicitWidth > 32 ? Math.min(item.implicitWidth, 120) : 32
-            sourceComponent: row.modelData.app ? appIcon : row.modelData.glyph ? glyph : row.modelData.swatch ? swatch
-                : row.modelData.picture || row.modelData.image ? picture : symbol
+            sourceComponent: row.result.app ? appIcon : row.result.glyph ? glyph : row.result.swatch ? swatch
+                : row.result.picture || row.result.image ? picture : symbol
         }
 
         ColumnLayout {
@@ -48,9 +47,9 @@ StyledRect {
 
             StyledText {
                 Layout.fillWidth: true
-                text: row.modelData.name
-                font.pixelSize: row.modelData.big ? Appearance.font.larger : Appearance.font.normal
-                font.weight: row.modelData.big ? 600 : 400
+                text: row.result.name
+                font.pixelSize: row.result.big ? Appearance.font.larger : Appearance.font.normal
+                font.weight: row.result.big ? 600 : 400
                 color: row.ink
                 maximumLineCount: 1
             }
@@ -58,7 +57,7 @@ StyledRect {
             StyledText {
                 Layout.fillWidth: true
                 visible: text.length > 0
-                text: row.modelData.desc ?? ""
+                text: row.result.desc ?? ""
                 font.pixelSize: Appearance.font.small
                 color: row.faint
                 opacity: 0.8
@@ -79,14 +78,14 @@ StyledRect {
         id: appIcon
         AppIcon {
             size: 30
-            name: row.modelData.app
+            name: row.result.app
         }
     }
 
     Component {
         id: symbol
         MaterialIcon {
-            text: row.modelData.symbol ?? "chevron_right"
+            text: row.result.symbol ?? "chevron_right"
             color: row.faint
         }
     }
@@ -94,7 +93,7 @@ StyledRect {
     Component {
         id: glyph
         StyledText {
-            text: row.modelData.glyph
+            text: row.result.glyph
             // Text faces are long, emoji are not
             font.pixelSize: text.length > 4 ? Appearance.font.normal : 24
             horizontalAlignment: Text.AlignHCenter
@@ -108,7 +107,7 @@ StyledRect {
             implicitWidth: 30
             implicitHeight: 30
             radius: Appearance.rounding.small
-            color: row.modelData.swatch
+            color: row.result.swatch
             border.width: 1
             border.color: Theme.outlineVariant
         }
@@ -117,30 +116,39 @@ StyledRect {
     Component {
         id: picture
         ClippingRectangle {
-            implicitWidth: row.modelData.image ? 64 : 34
+            id: frame
+            implicitWidth: row.result.image ? 64 : 34
             implicitHeight: 34
             radius: Appearance.rounding.small
             color: Theme.surfaceContainerHighest
 
+            // An old copy has to be fetched from the history first
+            readonly property int copy: row.result.image ?? 0
+            property string fetched: ""
+            onCopyChanged: fetch()
+            Component.onCompleted: fetch()
+
+            function fetch(): void {
+                fetched = "";
+                if (copy > 0)
+                    fetcher.exec(["sh", "-c", 'umask 077; [ -s "$2" ] || cliphist decode "$1" > "$2"', "sh", String(copy), `${Paths.runtime}/aether-clip-${copy}`]);
+            }
+
+            Process {
+                id: fetcher
+                onExited: code => {
+                    if (code === 0)
+                        frame.fetched = `file://${Paths.runtime}/aether-clip-${frame.copy}`;
+                }
+            }
+
             Image {
-                id: thumb
                 anchors.fill: parent
                 asynchronous: true
                 cache: false
                 fillMode: Image.PreserveAspectCrop
                 sourceSize.height: 80
-                source: row.modelData.picture ? `file://${row.modelData.picture}` : ""
-            }
-
-            // An old copy has to be fetched from the history first
-            Process {
-                readonly property string file: `${Paths.runtime}/aether-clip-${row.modelData.image}`
-                running: (row.modelData.image ?? 0) > 0
-                command: ["sh", "-c", 'umask 077; [ -s "$2" ] || cliphist decode "$1" > "$2"', "sh", String(row.modelData.image ?? 0), file]
-                onExited: code => {
-                    if (code === 0)
-                        thumb.source = `file://${file}`;
-                }
+                source: row.result.picture ? `file://${row.result.picture}` : frame.fetched
             }
         }
     }

@@ -16,7 +16,7 @@ ColumnLayout {
     readonly property list<string> variants: `${HyprConf.current["input.kb_variant"] ?? ""}`.split(",").map(s => s.trim())
     readonly property list<string> extras: `${HyprConf.current["input.kb_options"] ?? ""}`.split(",").map(s => s.trim()).filter(s => s)
 
-    property list<var> known: []        // { layout, variant, name }: every layout there is
+    property var known: []        // { layout, variant, name }: every layout there is
     property var devices: ({})
 
     Component.onCompleted: {

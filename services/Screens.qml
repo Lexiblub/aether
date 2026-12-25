@@ -168,7 +168,7 @@ Singleton {
 
     // ----- brightness of other screens, over their cable (DDC) -----
 
-    property list<var> lights: []       // { bus, name, value: 0..1, most: what the screen calls 100 % }
+    property var lights: []       // { bus, name, value: 0..1, most: what the screen calls 100 % }
     property bool canDim: true          // ddcutil is there
 
     function readLights(): void {

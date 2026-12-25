@@ -10,7 +10,7 @@ ColumnLayout {
     id: page
     spacing: Appearance.padding.large
 
-    property list<var> binds: []        // all that Hyprland has right now
+    property var binds: []        // all that Hyprland has right now
 
     Component.onCompleted: look()
 

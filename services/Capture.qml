@@ -16,7 +16,7 @@ import "../utils/Qr.js" as Qr
 Singleton {
     id: root
 
-    readonly property list<var> modes: [
+    readonly property var modes: [
         { id: "picture", name: "Picture", icon: "photo_camera" },
         { id: "text", name: "Text", icon: "text_select_start", needs: "tesseract" },
         { id: "code", name: "QR code", icon: "qr_code_scanner", needs: "zbarimg" },
@@ -33,7 +33,7 @@ Singleton {
     readonly property string place: `${Paths.runtime}/aether-capture`
 
     // Pictures that stay on top of the windows: { id, file, x, y, width, height }
-    property list<var> pins: []
+    property var pins: []
     property string editing: ""         // the picture that is open in the editor
     property bool drawing: false        // drawing on the screen itself
 

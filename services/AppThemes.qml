@@ -14,7 +14,7 @@ import "../utils/Palette.js" as Palette
 Singleton {
     id: root
 
-    readonly property list<var> all: [
+    readonly property var all: [
         { id: "hyprland", name: "Borders of windows", desc: "Hyprland's own, also around groups" },
         { id: "gtk", name: "GTK apps", desc: "Such as Files. Also tells apps and websites whether it is dark or light. GTK 3 needs the theme adw-gtk3" },
         { id: "qt", name: "Qt and KDE apps", desc: "Through qt6ct, and KDE's own way for Dolphin and its friends" },
