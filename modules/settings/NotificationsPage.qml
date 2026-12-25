@@ -160,5 +160,10 @@ ColumnLayout {
             fmt: v => `${(v / 1000).toFixed(1)} s`
             onMoved: v => Config.osd.timeout = Math.round(v)
         }
+        OptionToggle {
+            label: "Say when Caps Lock goes on or off"
+            checked: Config.osd.capsLock
+            onToggled: v => Config.osd.capsLock = v
+        }
     }
 }

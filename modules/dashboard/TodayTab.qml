@@ -262,6 +262,7 @@ RowLayout {
                                 font.pixelSize: Appearance.font.normal
                                 font.strikeout: task.what.done
                                 selectionColor: Theme.primaryContainer
+                                onActiveFocusChanged: ScreenKeyboard.follow(activeFocus)
                                 onEditingFinished: {
                                     if (text !== task.what.text)
                                         Todo.change(task.index, text);

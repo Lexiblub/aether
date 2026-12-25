@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.services
 
 ColumnLayout {
     id: page
@@ -23,6 +24,16 @@ ColumnLayout {
             from: 420; to: 800; stepSize: 20
             fmt: v => `${Math.round(v)}px`
             onMoved: v => Config.launcher.width = Math.round(v)
+        }
+
+        OptionToggle {
+            label: "The Super key alone opens it"
+            desc: "Super + Space keeps working"
+            checked: Config.launcher.superKey
+            onToggled: v => {
+                Config.launcher.superKey = v;
+                HyprConf.readAgain();
+            }
         }
 
         OptionToggle {

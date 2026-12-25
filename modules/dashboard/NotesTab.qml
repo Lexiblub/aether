@@ -120,6 +120,7 @@ RowLayout {
                 font.family: Appearance.font.family
                 font.pixelSize: Appearance.font.normal
                 background: null
+                onActiveFocusChanged: ScreenKeyboard.follow(activeFocus)
                 onTextChanged: {
                     if (activeFocus)
                         Notes.edit(text);

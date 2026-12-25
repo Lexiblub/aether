@@ -31,12 +31,14 @@ Variants {
             density: win.devicePixelRatio
         }
 
-        MouseArea {
+        PressArea {
             anchors.fill: parent
-            acceptedButtons: Qt.RightButton
-            onClicked: event => {
-                spot.x = event.x;
-                spot.y = event.y;
+            acceptedButtons: Qt.LeftButton | Qt.RightButton     // a finger counts as the left one
+            onUsed: (button, x, y) => {
+                if (button !== Qt.RightButton)
+                    return;
+                spot.x = x;
+                spot.y = y;
                 menu.open(spot, menu.list);
             }
         }

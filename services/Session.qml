@@ -75,6 +75,31 @@ Singleton {
         plan.at = 0;
     }
 
+    // ----- the power button -----
+
+    // systemd would turn the laptop off at once, unless someone asks it not to. The pipe
+    // ends this if Aether is gone, so the button always does something.
+    Process {
+        running: Config.power.button !== "system"
+        command: ["systemd-inhibit", "--what=handle-power-key", "--mode=block", "--who=Aether", "--why=Decides what the power button does", "cat"]
+        stdinEnabled: true
+    }
+
+    function powerButton(): void {
+        if (Config.power.button === "menu")
+            Visibilities.toggle("session", "");
+        else if (Config.power.button === "sleep" && !awake.running) {
+            // Timers stand still while the laptop sleeps, so the press that wakes it does not count
+            awake.start();
+            suspend();
+        }
+    }
+
+    Timer {
+        id: awake
+        interval: 5000
+    }
+
     /** What this laptop can do. Only asked for when a menu needs it. */
     function look(): void {
         finder.running = true;

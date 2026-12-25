@@ -268,7 +268,7 @@ Variants {
                             }
                         }
 
-                        MouseArea {
+                        PressArea {
                             id: mouse
                             anchors.fill: parent
                             hoverEnabled: true
@@ -282,11 +282,11 @@ Variants {
                                 face.x = 0;
                                 face.y = 0;
                             }
-                            onClicked: event => {
+                            onUsed: button => {
                                 preview.close();
-                                if (event.button === Qt.RightButton)
+                                if (button === Qt.RightButton)
                                     menu.open(slot, win.entriesFor(slot.group));
-                                else if (event.button === Qt.MiddleButton)
+                                else if (button === Qt.MiddleButton)
                                     Apps.launch(slot.app, null);
                                 else
                                     win.click(slot.group);

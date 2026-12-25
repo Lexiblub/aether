@@ -153,6 +153,7 @@ Singleton {
                 property bool insert: true                // paste emoji, snippets and old copies at once
                 property bool currency: false             // privacy: opt-in network call, once a day
                 property string searchUrl: "https://duckduckgo.com/?q="
+                property bool superKey: false             // the Super key alone opens it
                 property list<var> snippets: []           // { name, text }
             }
 
@@ -264,6 +265,7 @@ Singleton {
             property JsonObject osd: JsonObject {
                 id: osdJson
                 property int timeout: 1500
+                property bool capsLock: true              // says so when Caps Lock goes on or off
             }
 
             property JsonObject wallpaper: JsonObject {
@@ -351,6 +353,7 @@ Singleton {
             property JsonObject input: JsonObject {
                 id: inputJson
                 property bool gestures: true              // with three and four fingers on the touchpad
+                property bool touchpadOffWithMouse: false // while a mouse is connected
             }
 
             property JsonObject network: JsonObject {
@@ -393,6 +396,7 @@ Singleton {
                 property int sleepAfterOnBattery: 10
                 property int sleepAfterPluggedIn: 30
                 property bool autoBrightness: false       // as bright as the room, with a light sensor
+                property string button: "menu"            // the power button: menu | sleep | system (what systemd does)
             }
 
             property JsonObject screenKeyboard: JsonObject {

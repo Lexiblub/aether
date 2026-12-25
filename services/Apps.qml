@@ -40,6 +40,25 @@ Singleton {
         Quickshell.execDetached(["xdg-open", target]);
     }
 
+    /** Starts the program that is set for a kind of file or address, such as x-scheme-handler/https. */
+    function openDefault(kind: string): void {
+        asker.command = ["xdg-mime", "query", "default", kind];
+        asker.running = true;
+    }
+
+    Process {
+        id: asker
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const app = root.find(text.trim().replace(/\.desktop$/, ""));
+                if (app)
+                    root.launch(app, null);
+                else
+                    Visibilities.open("settings", "apps");      // where you choose one
+            }
+        }
+    }
+
     function copy(text: string): void {
         copier.createObject(root, { text });
     }

@@ -3,6 +3,16 @@
 
 local M = {}
 
+-- What the settings app wrote: "true", "false", a number or nil. Lua has no JSON, but the
+-- names that Aether asks for here are only once in there.
+function M.setting(name)
+    local file = io.open((os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/aether/config.json")
+    if not file then return nil end
+    local text = file:read("a") or ""
+    file:close()
+    return text:match('"' .. name .. '"%s*:%s*([%w.-]+)')
+end
+
 ---------------------------------------------------------------- options --------
 
 -- { ["general.gaps_in"] = 5 } the way hl.config wants it: { general = { gaps_in = 5 } }

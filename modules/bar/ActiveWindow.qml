@@ -30,16 +30,16 @@ BarItem {
         }
     }
 
-    MouseArea {
+    PressArea {
         width: root.implicitWidth
         height: root.implicitHeight
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
         cursorShape: Qt.PointingHandCursor
-        onClicked: event => {
-            if (event.button === Qt.MiddleButton)
+        onUsed: button => {
+            if (button === Qt.MiddleButton)
                 Windows.close(Windows.active());
             else
-                Visibilities.toggle(event.button === Qt.RightButton ? "launcher" : "overview", event.button === Qt.RightButton ? "%" : "");
+                Visibilities.toggle(button === Qt.RightButton ? "launcher" : "overview", button === Qt.RightButton ? "%" : "");
         }
     }
 }

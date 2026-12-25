@@ -31,6 +31,7 @@ Singleton {
         { id: "chargeLimit", name: "Stop charging early", when: () => Battery.canLimit, icon: () => "battery_change", sub: () => Battery.limited ? `At ${Battery.limitAt}%` : "Off", on: () => Battery.limited, run: () => Battery.setLimit(!Battery.limited) },
         { id: "keyboard", name: "On-screen keyboard", icon: () => "keyboard_alt", sub: () => ScreenKeyboard.open ? "Shown" : "Hidden", on: () => ScreenKeyboard.open, run: () => ScreenKeyboard.toggle() },
         { id: "tabletMode", name: "Tablet mode", icon: () => "tablet", sub: () => Tablet.on ? "On" : "Off", on: () => Tablet.on, run: () => Tablet.toggle() },
+        { id: "touchpad", name: "Touchpad", when: () => Touchpad.available, icon: () => Touchpad.on ? "touchpad_mouse" : "touchpad_mouse_off", sub: () => Touchpad.on ? "On" : Touchpad.manual === undefined ? "Off, there is a mouse" : "Off", on: () => Touchpad.on, run: () => Touchpad.toggle() },
         { id: "autoBrightness", name: "Auto brightness", when: () => AutoBrightness.available, icon: () => "brightness_auto", sub: () => Config.power.autoBrightness ? "Like the room" : "Off", on: () => Config.power.autoBrightness, run: () => Config.power.autoBrightness = !Config.power.autoBrightness },
         { id: "autoRotate", name: "Auto-rotate", when: () => ScreenRotation.available, icon: () => Icons.rotation(ScreenRotation.orientation, ScreenRotation.auto), sub: () => ScreenRotation.auto ? "On" : "Locked",
             on: () => ScreenRotation.auto, run: () => ScreenRotation.toggleAuto() },

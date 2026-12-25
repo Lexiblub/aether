@@ -76,6 +76,14 @@ function M.direct(keys, what, dispatcher, options)
     add(keys, what, dispatcher, options, with_ctrl(keys))
 end
 
+-- A modifier alone: when it is let go, and no other key was pressed with it
+function M.tap(keys, name, what)
+    -- A moment later: right now Hyprland would tell the shell that a key was let go
+    add(keys, what, function()
+        hl.timer(function() hl.dispatch(hl.dsp.global("aether:" .. name)) end, { timeout = 10, type = "oneshot" })
+    end, { release = true })
+end
+
 function M.hardware(key, name, what, options)
     options = options or {}
     options.locked = true

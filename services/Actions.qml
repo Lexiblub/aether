@@ -89,6 +89,11 @@ Singleton {
         { id: "drives", group: "Panels", name: "USB drives", desc: "Open them, or make them safe to unplug", symbol: "hard_drive", words: "eject mount stick disk", run: () => Visibilities.toggle("controlcenter", "drives") },
         { id: "mixer", group: "Panels", name: "Volume of each app", desc: "And which speakers and microphone to use", symbol: "instant_mix", words: "mixer sound output input device", run: () => Visibilities.toggle("controlcenter", "sound") },
 
+        { id: "terminal", group: "Apps", name: "Terminal", symbol: "terminal", words: "console shell", run: () => Apps.terminal([], false) },
+        { id: "files", group: "Apps", name: "Files", desc: "Your home folder", symbol: "folder", words: "file manager explorer", run: () => Apps.openWith(Paths.home) },
+        { id: "browser", group: "Apps", name: "Web browser", symbol: "language", words: "internet", run: () => Apps.openDefault("x-scheme-handler/https") },
+        { id: "mail", group: "Apps", name: "Mail", symbol: "mail", words: "email", run: () => Apps.openDefault("x-scheme-handler/mailto") },
+
         // ----- windows -----
         { id: "overview", group: "Windows", name: "Overview", desc: "All workspaces at once", symbol: "overview", words: "expose mission control workspaces", run: () => Visibilities.toggle("overview", "") },
         { id: "windowMenu", group: "Windows", name: "Window menu", desc: "What to do with this window", symbol: "web_asset", words: "float pin opacity rule layout", run: () => Visibilities.toggle("launcher", "%") },
@@ -176,6 +181,9 @@ Singleton {
         { id: "tabletMode", group: "Laptop", name: "Tablet mode", desc: "Swipes from the edges of the screen", symbol: "tablet", words: "touch 2-in-1 convertible fold", run: () => Tablet.toggle() },
         { id: "autoBrightness", group: "Laptop", name: "Automatic brightness on or off", symbol: "brightness_auto", words: "light sensor", when: () => AutoBrightness.available, run: () => Config.power.autoBrightness = !Config.power.autoBrightness },
         { id: "chargeLimit", group: "Laptop", name: "Stop charging early", desc: "At about 80 %, to keep the battery healthy", symbol: "battery_change", when: () => Battery.canLimit, run: () => Battery.setLimit(!Battery.limited) },
+        { id: "touchpad", group: "Laptop", name: "Touchpad on or off", symbol: "touchpad_mouse", words: "trackpad", when: () => Touchpad.available, run: () => Touchpad.toggle() },
+        { id: "powerButton", hidden: true, run: () => Session.powerButton() },
+        { id: "capsLock", hidden: true, locked: true, run: () => KeyboardLayout.capsPressed() },
         { id: "autoRotate", group: "Laptop", name: "Automatic rotation on or off", symbol: "screen_rotation", locked: true, when: () => ScreenRotation.available, run: () => ScreenRotation.toggleAuto() }
     ]
 }

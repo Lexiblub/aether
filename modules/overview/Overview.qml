@@ -258,7 +258,7 @@ PanelWindow {
                         size: 22
                     }
 
-                    MouseArea {
+                    PressArea {
                         id: mouse
                         anchors.fill: parent
                         hoverEnabled: true
@@ -271,10 +271,10 @@ PanelWindow {
                             card.x = 0;
                             card.y = 0;
                         }
-                        onClicked: event => {
-                            if (event.button === Qt.MiddleButton)
+                        onUsed: button => {
+                            if (button === Qt.MiddleButton)
                                 return Windows.close(slot.client.address);
-                            if (event.button === Qt.RightButton)
+                            if (button === Qt.RightButton)
                                 return Windows.minimize(slot.client.address);
                             Visibilities.close("overview");
                             Windows.focus(slot.client.address);

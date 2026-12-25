@@ -1,5 +1,6 @@
 import QtQuick
 import qs.config
+import qs.services
 
 /** Where you draw: on a picture, or on nothing. Holds what was drawn, and takes it back. */
 Item {
@@ -198,6 +199,7 @@ Item {
 
     TextEdit {
         id: writer
+        onActiveFocusChanged: ScreenKeyboard.follow(activeFocus)
 
         function start(at: real, under: real): void {
             x = at;

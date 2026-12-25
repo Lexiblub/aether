@@ -15,10 +15,7 @@ TextField {
     topPadding: Appearance.padding.normal
     bottomPadding: Appearance.padding.normal
 
-    onActiveFocusChanged: {
-        if (activeFocus && Tablet.on && Config.screenKeyboard.auto)
-            ScreenKeyboard.open = true;
-    }
+    onActiveFocusChanged: ScreenKeyboard.follow(activeFocus)
 
     background: Rectangle {
         radius: Appearance.rounding.normal

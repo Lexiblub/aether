@@ -5,7 +5,7 @@
 -- window away. Four fingers up open the launcher, down shows the desktop. A gesture in
 -- your own config counts more than these. The settings app switches them off.
 
-local folder = (os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/aether/"
+local setting = require("aether-tools").setting
 
 local function read(path)
     local file = io.open(path)
@@ -13,11 +13,6 @@ local function read(path)
     local text = file:read("a") or ""
     file:close()
     return text
-end
-
--- Lua has no JSON, but these names are only once in there
-local function off(option)
-    return read(folder .. "config.json"):find('"' .. option .. '"%s*:%s*false') ~= nil
 end
 
 local function shell(action)
@@ -47,7 +42,7 @@ local function taken(gesture)
 end
 
 local function gestures()
-    if off("gestures") then return end
+    if setting("gestures") == "false" then return end
     for _, gesture in ipairs({
         { fingers = 3, direction = "horizontal", action = "workspace" },
         { fingers = 3, direction = "up", action = shell("overview") },
@@ -71,7 +66,7 @@ end
 -- With another screen, a closed laptop keeps running, and nobody sees its own screen.
 -- Without another one it goes to sleep, which systemd takes care of.
 local function lid(closed)
-    if off("lidOff") then return end
+    if setting("lidOff") == "false" then return end
     local own, others = nil, 0
     for _, screen in ipairs(hl.get_monitors()) do
         if screen.name:find("^eDP") or screen.name:find("^LVDS") or screen.name:find("^DSI") then own = screen else others = others + 1 end

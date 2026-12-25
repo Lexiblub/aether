@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.config
 import qs.utils
 
 /**
@@ -18,6 +19,35 @@ Singleton {
 
     function toggle(): void {
         open = !open;
+    }
+
+    /** A text field got the focus or lost it. In tablet mode the keyboard comes and goes with it. */
+    function follow(focused: bool): void {
+        if (!focused) {
+            leave.start();
+            return;
+        }
+        leave.stop();
+        if (Tablet.on && Config.screenKeyboard.auto && !open) {
+            open = true;
+            came = true;
+        }
+    }
+
+    property bool came: false               // by itself, so it also leaves by itself
+    onOpenChanged: {
+        if (!open)
+            came = false;
+    }
+
+    Timer {
+        // Maybe the next text field gets the focus
+        id: leave
+        interval: 300
+        onTriggered: {
+            if (root.came)
+                root.open = false;
+        }
     }
 
     // ----- what is on the keys -----
@@ -53,9 +83,29 @@ Singleton {
     readonly property var names: ({ BackSpace: 22, Tab: 23, Return: 36, Escape: 9, space: 65, Delete: 119, Up: 111, Down: 116, Left: 113, Right: 114, Home: 110, End: 115, PageUp: 112, PageDown: 117,
         F1: 67, F2: 68, F3: 69, F4: 70, F5: 71, F6: 72, F7: 73, F8: 74, F9: 75, F10: 76, F11: 95, F12: 96 })
 
+    /** A key by its place. */
     function press(code: int, mods): void {
         if (code > 0)
-            Hypr.dispatch(`hl.dsp.send_shortcut({ mods = "${mods.join(" ")}", key = "code:${code}" })`);
+            next({ code, mods });
+    }
+
+    // Everything arrives in the order in which it was typed, also if something takes longer
+    property var queue: []
+
+    function next(what): void {
+        if (what)
+            queue.push(what);
+        while (queue.length && !writer.running) {
+            const now = queue.shift();
+            if (now.text) {
+                while (queue[0]?.text)
+                    now.text += queue.shift().text;
+                writer.environment = { TEXT: now.text };
+                writer.running = true;
+            } else {
+                Hypr.dispatch(`hl.dsp.send_shortcut({ mods = "${now.mods.join(" ")}", key = "code:${now.code}" })`);
+            }
+        }
     }
 
     /**
@@ -65,33 +115,21 @@ Singleton {
     function type(value: string, code: int, mods): void {
         const other = KeyboardLayout.index > 0, held = mods.filter(m => m === "CTRL" || m === "ALT");
         const level = other || !code ? first.findIndex(l => l.includes(value)) : -1;
-        if (writer.running && !held.length)
-            waiting += value;           // everything in its order
-        else if (level >= 0)
+        if (level >= 0)
             press(codes[first[level].indexOf(value)], [...held, ...(level % 2 ? ["SHIFT"] : []), ...(level > 1 ? ["MOD5"] : [])]);
         else if (code && (!other || held.length))
             press(code, mods);
         else
-            write(value);
-    }
-
-    property string waiting: ""
-
-    function write(text: string): void {
-        writer.command = ["sh", "-c", 'command -v wtype >/dev/null || exit 1; printf %s "$TEXT" | wtype -'];
-        writer.environment = { TEXT: text };
-        writer.running = true;
+            next({ text: value });
     }
 
     Process {
         id: writer
+        command: ["sh", "-c", 'command -v wtype >/dev/null || exit 1; printf %s "$TEXT" | wtype -']
         onExited: code => {
             if (code !== 0)
                 Apps.insert(environment.TEXT);      // through the clipboard
-            const next = root.waiting;
-            root.waiting = "";
-            if (next)
-                root.write(next);
+            Qt.callLater(root.next, null);
         }
     }
 }

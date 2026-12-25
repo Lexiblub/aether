@@ -159,6 +159,7 @@ Panel {
                 font.pixelSize: Appearance.font.large
                 clip: true
                 onTextChanged: win.selected = 0
+                onActiveFocusChanged: ScreenKeyboard.follow(activeFocus)
 
                 Keys.onUpPressed: win.selected = win.selected > 0 ? win.selected - 1 : win.results.length - 1
                 Keys.onDownPressed: win.selected = win.selected < win.results.length - 1 ? win.selected + 1 : 0

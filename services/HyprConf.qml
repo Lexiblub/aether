@@ -107,6 +107,17 @@ Singleton {
         reloadSoon.restart();
     }
 
+    /** For options of Aether that its Lua files read. They have to be saved first. */
+    function readAgain(): void {
+        later.restart();
+    }
+
+    Timer {
+        id: later
+        interval: 800
+        onTriggered: root.reload(null)
+    }
+
     Timer {
         id: reloadSoon
         property var done

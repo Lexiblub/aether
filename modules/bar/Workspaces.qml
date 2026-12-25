@@ -118,12 +118,12 @@ BarItem {
                     }
                 }
 
-                MouseArea {
+                PressArea {
                     anchors.fill: parent
                     anchors.margins: -3
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: event => event.button === Qt.RightButton ? Visibilities.toggle("overview", "") : root.go(spot.modelData)
+                    onUsed: button => button === Qt.RightButton ? Visibilities.toggle("overview", "") : root.go(spot.modelData)
                 }
             }
         }

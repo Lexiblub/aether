@@ -183,17 +183,18 @@ Rectangle {
                     focus: true
                     clip: true
                     onAccepted: root.tryUnlock()
+                    onTextChanged: {
+                        if (text)
+                            root.failed = false;
+                    }
                     onActiveFocusChanged: {
                         // Whatever you touch, the next key is for the password
                         if (!activeFocus)
                             Qt.callLater(() => field?.forceActiveFocus());
                     }
                     Keys.onPressed: event => {
-                        // Qt does not tell whether Caps Lock is on, but the letters do
-                        if (/^[a-z]$/i.test(event.text) && !(event.modifiers & Qt.ControlModifier))
-                            root.capsLock = (event.text === event.text.toUpperCase()) !== !!(event.modifiers & Qt.ShiftModifier);
-                        else if (event.key === Qt.Key_CapsLock)
-                            root.capsLock = false;
+                        if (event.key === Qt.Key_CapsLock)
+                            KeyboardLayout.capsPressed();
                     }
 
                     StyledText {
@@ -217,7 +218,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             visible: text !== ""
-            text: root.failed ? root.reason || "Wrong password" : root.capsLock ? "Caps Lock is on" : root.fingerHint
+            text: root.failed ? root.reason || "Wrong password" : KeyboardLayout.capsLock ? "Caps Lock is on" : root.fingerHint
             color: root.failed ? Theme.error : Theme.overSurfaceVariant
         }
 
@@ -338,7 +339,6 @@ Rectangle {
         field.insert(field.cursorPosition, text);
     }
 
-    property bool capsLock: false
     property bool authenticating: false
     property bool failed: false
     property string reason: ""      // if the system gives one
@@ -383,5 +383,8 @@ Rectangle {
         }
     }
 
-    Component.onCompleted: field.forceActiveFocus()
+    Component.onCompleted: {
+        field.forceActiveFocus();
+        KeyboardLayout.refresh();
+    }
 }

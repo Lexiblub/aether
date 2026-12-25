@@ -58,6 +58,7 @@
     "insert": true,
     "currency": false,
     "searchUrl": "https://duckduckgo.com/?q=",
+    "superKey": false,
     "snippets": []
   },
   "apps": {
@@ -141,7 +142,8 @@
     "tell": 25
   },
   "osd": {
-    "timeout": 1500
+    "timeout": 1500,
+    "capsLock": true
   },
   "wallpaper": {
     "directory": "~/Pictures/Wallpapers",
@@ -204,7 +206,8 @@
     "passwordDialog": true
   },
   "input": {
-    "gestures": true
+    "gestures": true,
+    "touchpadOffWithMouse": false
   },
   "network": {
     "portal": true,
@@ -237,7 +240,8 @@
     "screenOffAfter": 6,
     "sleepAfterOnBattery": 10,
     "sleepAfterPluggedIn": 30,
-    "autoBrightness": false
+    "autoBrightness": false,
+    "button": "menu"
   },
   "screenKeyboard": {
     "size": 1.0,

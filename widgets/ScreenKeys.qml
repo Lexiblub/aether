@@ -8,7 +8,8 @@ import qs.widgets
  * pressed: its window sends that to the apps, and the lock screen puts it into its field.
  *
  * Every finger counts on its own, so fast typing with two thumbs works. A key counts when
- * the finger leaves it, or when the next one comes down. Hold a letter for its accents.
+ * the finger leaves it, or when the next one comes down. Hold a letter and slide to one of
+ * its accents.
  */
 Item {
     id: root
@@ -206,9 +207,10 @@ Item {
         onTriggered: {
             const at = root.waiting.modelData.at, shown = root.face(at), small = shown.toLowerCase();
             const own = root.levels.map(l => l[at]).filter(c => c !== " " && c.toLowerCase() !== small);
-            const all = [...Array.from(root.relatives[small] ?? "").map(c => shown !== small && c !== "ß" ? c.toUpperCase() : c), ...own];
-            const list = all.filter((c, i) => c !== shown && all.indexOf(c) === i);
-            if (list.length) {
+            // The letter itself comes first and is chosen, so a slow touch does no harm
+            const all = [shown, ...Array.from(root.relatives[small] ?? "").map(c => shown !== small && c !== "ß" ? c.toUpperCase() : c), ...own];
+            const list = all.filter((c, i) => all.indexOf(c) === i);
+            if (list.length > 1) {
                 const spot = root.waiting.mapToItem(root, 0, 0);
                 more.index = 0;
                 more.list = list;

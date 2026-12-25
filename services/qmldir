@@ -13,6 +13,7 @@ singleton Recorder 1.0 Recorder.qml
 singleton Timers 1.0 Timers.qml
 singleton Agenda 1.0 Agenda.qml
 singleton Todo 1.0 Todo.qml
+singleton Touchpad 1.0 Touchpad.qml
 singleton Notes 1.0 Notes.qml
 singleton WorldClocks 1.0 WorldClocks.qml
 singleton ScreenTime 1.0 ScreenTime.qml

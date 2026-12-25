@@ -56,6 +56,15 @@ Variants {
             border.color: Theme.primary
         }
 
+        function choose(): void {
+            menu.open(spot, [
+                { name: "Copy", symbol: "content_copy", run: () => Quickshell.execDetached(["sh", "-c", 'wl-copy < "$1"', "sh", win.modelData.file]) },
+                { name: "Edit", symbol: "edit", run: () => Capture.editing = win.modelData.file },
+                { name: "See-through", symbol: "opacity", checked: still.opacity < 1, run: () => still.opacity = still.opacity < 1 ? 1 : 0.55 },
+                { name: "Close", symbol: "close", danger: true, run: () => Capture.unpin(win.modelData.id) }
+            ]);
+        }
+
         HoverHandler {
             id: over
         }
@@ -64,12 +73,11 @@ Variants {
         }
         TapHandler {
             acceptedButtons: Qt.RightButton
-            onTapped: menu.open(spot, [
-                { name: "Copy", symbol: "content_copy", run: () => Quickshell.execDetached(["sh", "-c", 'wl-copy < "$1"', "sh", win.modelData.file]) },
-                { name: "Edit", symbol: "edit", run: () => Capture.editing = win.modelData.file },
-                { name: "See-through", symbol: "opacity", checked: still.opacity < 1, run: () => still.opacity = still.opacity < 1 ? 1 : 0.55 },
-                { name: "Close", symbol: "close", danger: true, run: () => Capture.unpin(win.modelData.id) }
-            ])
+            onTapped: win.choose()
+        }
+        TapHandler {
+            acceptedDevices: PointerDevice.TouchScreen
+            onLongPressed: win.choose()
         }
         DragHandler {
             target: null

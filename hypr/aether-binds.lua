@@ -25,6 +25,16 @@ panel("SUPER + L",      "lock",          "Lock the screen")
 panel("SUPER + N",      "dnd",           "Do not disturb")
 panel("SUPER + K",      "keys",          "Show all keys")
 panel("SUPER + D",      "dashboard",     "Calendar, to-do, timers and notes")
+panel("SUPER + O",      "keyboard",      "Keyboard on the screen")
+panel("SUPER + P",      "screens",       "Second screen or projector")
+panel("SUPER + Return", "terminal",      "Terminal")
+panel("SUPER + SHIFT + W",     "wallpaper", "Wallpaper and colors")
+panel("CTRL + SHIFT + Escape", "tasks",     "Task manager")
+
+-- The Super key alone, if you switched that on in the settings (Launcher)
+if tools.setting("superKey") == "true" then
+    keys.tap("SUPER + Super_L", "launcher", "Launcher")
+end
 
 -- Windows and workspaces
 panel("SUPER + Tab",       "overview",     "All workspaces at once")
@@ -81,3 +91,15 @@ hardware("XF86KbdLightOnOff",     "kbdLightToggle", "Keyboard light on or off")
 
 -- The rotation lock button that some 2-in-1s have.
 hardware("XF86RotationLockToggle", "autoRotate",    "Automatic rotation on or off")
+
+-- Other special keys. A key that your laptop does not have does nothing.
+hardware("XF86TouchpadToggle", "touchpad",      "Touchpad on or off")
+hardware("XF86Display",        "screens",       "Second screen or projector")
+hardware("XF86Calculator",     "launcher",      "Launcher, which also calculates")
+hardware("XF86Search",         "launcher",      "Launcher")
+hardware("XF86Tools",          "settings",      "Settings")
+hardware("XF86Explorer",       "files",         "Files")
+hardware("XF86HomePage",       "browser",       "Web browser")
+hardware("XF86Mail",           "mail",          "Mail")
+hardware("XF86PowerOff",       "powerButton",   "Power menu, or what you chose for the power button")
+hardware("Caps_Lock",          "capsLock",      "Say whether Caps Lock is on", { non_consuming = true, ignore_mods = true })

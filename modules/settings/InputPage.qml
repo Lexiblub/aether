@@ -19,13 +19,6 @@ ColumnLayout {
     property list<var> known: []        // { layout, variant, name }: every layout there is
     property var devices: ({})
 
-    Timer {
-        // hypr/aether-laptop.lua looks into the settings, once they are saved
-        id: readAgain
-        interval: 800
-        onTriggered: Hypr.request("reload", null)
-    }
-
     Component.onCompleted: {
         HyprConf.read(["input.kb_layout", "input.kb_variant", "input.kb_options"]);
         Hypr.json("devices", d => devices = d);
@@ -255,8 +248,19 @@ ColumnLayout {
 
     SettingsGroup {
         title: "TOUCHPAD"
-        visible: page.touchpads.length > 0
+        visible: Touchpad.available
 
+        OptionToggle {
+            label: "Touchpad"
+            desc: "The touchpad key of the laptop does the same"
+            checked: Touchpad.on
+            onToggled: Touchpad.toggle()
+        }
+        OptionToggle {
+            label: "Off while a mouse is connected"
+            checked: Config.input.touchpadOffWithMouse
+            onToggled: v => Config.input.touchpadOffWithMouse = v
+        }
         HyprToggle {
             path: "input.touchpad.tap_to_click"
             label: "Tap to click"
@@ -306,7 +310,7 @@ ColumnLayout {
             checked: Config.input.gestures
             onToggled: v => {
                 Config.input.gestures = v;
-                readAgain.start();
+                HyprConf.readAgain();
             }
         }
         HyprToggle {
@@ -330,14 +334,12 @@ ColumnLayout {
         }
     }
 
-    readonly property list<var> touchpads: (devices.mice ?? []).filter(m => /touchpad|trackpad|glidepoint|synaptics|elan.*(pad|0)/i.test(m.name))
-
     SettingsGroup {
         title: "DEVICES"
         visible: all.length > 0
 
         readonly property var all: [
-            ...(page.devices.mice ?? []).map(d => ({ name: d.name, icon: /touchpad|trackpad/i.test(d.name) ? "touchpad_mouse" : "mouse" })),
+            ...(page.devices.mice ?? []).map(d => ({ name: d.name, icon: Touchpad.names.includes(d.name) ? "touchpad_mouse" : "mouse" })),
             ...(page.devices.touch ?? []).map(d => ({ name: d.name, icon: "touch_app" })),
             ...(page.devices.tablets ?? []).filter(d => d.name).map(d => ({ name: d.name, icon: "stylus" }))
         ].filter((d, i, list) => list.findIndex(o => o.name === d.name) === i)

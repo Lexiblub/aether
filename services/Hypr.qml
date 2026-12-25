@@ -24,14 +24,11 @@ Singleton {
     /** Like request(), for the ones that answer in JSON: "clients", "binds", "monitors all"... */
     function json(what: string, done): void {
         request(`j/${what}`, text => {
-            let answer;
-            try {
-                answer = JSON.parse(text);
-            } catch (e) {
+            const answer = parse(text);
+            if (answer)
+                done(answer);
+            else
                 console.warn(`aether: no answer from Hyprland about ${what}:`, text.slice(0, 200));
-                return;
-            }
-            done(answer);
         });
     }
 
@@ -46,12 +43,12 @@ Singleton {
         });
     }
 
-    function isJson(text: string): bool {
+    function parse(text: string): var {
         try {
-            JSON.parse(text);
-            return true;
+            // For a keyboard that has just appeared, Hyprland writes a word that is no JSON
+            return JSON.parse(text.replace(/": none\b/g, '": null'));
         } catch (e) {
-            return false;
+            return null;
         }
     }
 
@@ -101,7 +98,7 @@ Singleton {
                 // Hang up as soon as the answer is complete. If Hyprland does it first,
                 // Quickshell writes a warning to the log every time.
                 onTextChanged: {
-                    if (!socket.command.startsWith("j/") || /[\]}]\s*$/.test(text) && root.isJson(text))
+                    if (!socket.command.startsWith("j/") || /[\]}]\s*$/.test(text) && root.parse(text))
                         socket.connected = false;
                 }
             }

@@ -11,7 +11,13 @@ PanelWindow {
 
     readonly property real scale: Config.screenKeyboard.size
 
-    anchors.bottom: true
+    // As wide as the place next to the bar, but only the keys can be touched
+    anchors {
+        left: true
+        right: true
+        bottom: true
+    }
+    mask: Region { item: card }
     margins.bottom: Appearance.padding.small
     color: "transparent"
     exclusionMode: Config.screenKeyboard.push ? ExclusionMode.Normal : ExclusionMode.Ignore
@@ -19,7 +25,7 @@ PanelWindow {
     WlrLayershell.namespace: "aether-keyboard"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    implicitWidth: Math.min((screen?.width ?? 1200) - 16, 1040 * scale)
+    implicitWidth: (screen?.width ?? 1200) - (["left", "right"].includes(Config.bar.position) ? Config.bar.size : 0)     // what it will be
     implicitHeight: keys.implicitHeight + 34
 
     Component.onCompleted: ScreenKeyboard.windows = [win]
@@ -35,7 +41,10 @@ PanelWindow {
     }
 
     StyledRect {
-        anchors.fill: parent
+        id: card
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(win.width - 16, 1040 * win.scale)
+        height: parent.height
         color: Theme.panel(Theme.surface)
         radius: Appearance.rounding.large
         border.width: 1
@@ -72,7 +81,7 @@ PanelWindow {
             anchors.top: handle.bottom
             anchors.leftMargin: 10
             anchors.rightMargin: 10
-            keyHeight: Math.round(Math.max(38, Math.min(64, win.implicitWidth / 20)))
+            keyHeight: Math.round(Math.max(38, Math.min(64, card.width / 20)))
 
             onTyped: (value, code, mods) => ScreenKeyboard.type(value, code, mods)
             onPressed: (name, code, mods) => name === "Super" ? Actions.run("launcher", "") : ScreenKeyboard.press(code, mods)

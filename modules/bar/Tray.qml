@@ -47,14 +47,14 @@ BarItem {
                     text: item.modelData.tooltipTitle || item.modelData.title || item.modelData.id
                 }
 
-                MouseArea {
+                PressArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: event => {
-                        if (event.button === Qt.MiddleButton)
+                    onUsed: button => {
+                        if (button === Qt.MiddleButton)
                             item.modelData.secondaryActivate();
-                        else if (event.button === Qt.LeftButton && !item.modelData.onlyMenu)
+                        else if (button === Qt.LeftButton && !item.modelData.onlyMenu)
                             item.modelData.activate();
                         else if (item.modelData.hasMenu)
                             menuAnchor.open();

@@ -29,11 +29,11 @@ Rectangle {
         }
     }
 
-    MouseArea {
+    PressArea {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: event => event.button === Qt.RightButton ? root.rightClicked() : event.button === Qt.MiddleButton ? root.middleClicked() : root.clicked()
+        onUsed: button => button === Qt.RightButton ? root.rightClicked() : button === Qt.MiddleButton ? root.middleClicked() : root.clicked()
     }
 }

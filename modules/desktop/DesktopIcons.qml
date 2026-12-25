@@ -121,7 +121,7 @@ Scope {
                             }
                         }
 
-                        MouseArea {
+                        PressArea {
                             id: pointer
                             anchors.fill: parent
                             hoverEnabled: true
@@ -131,8 +131,8 @@ Scope {
                                 if (event.button === Qt.LeftButton)
                                     thing.open();
                             }
-                            onClicked: event => {
-                                if (event.button === Qt.RightButton)
+                            onUsed: button => {
+                                if (button === Qt.RightButton)
                                     menu.open(thing, [
                                         { name: "Open", symbol: "open_in_new", run: () => thing.open() },
                                         { name: "Show the folder", symbol: "folder_open", run: () => Apps.openWith(root.folder) },

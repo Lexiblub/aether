@@ -102,6 +102,19 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        title: "THE POWER BUTTON"
+
+        OptionChoice {
+            label: "A short press"
+            desc: "Holding it for a few seconds always turns the laptop off"
+            options: ["menu", "sleep", "system"]
+            names: ({ menu: "Opens the power menu", sleep: "Sleep", system: "What the system does" })
+            current: Config.power.button
+            onSelected: v => Config.power.button = v
+        }
+    }
+
+    SettingsGroup {
         title: "BRIGHTNESS"
         visible: Brightness.available
 
