@@ -39,12 +39,7 @@ ColumnLayout {
         return other ? other.description.replace(/^Aether: /, "") || KeyNames.what(other.dispatcher) : "";
     }
 
-    readonly property var actions: {
-        const groups = {};
-        for (const a of Actions.usable())
-            (groups[a.group] = groups[a.group] ?? []).push({ name: a.name, symbol: a.symbol, value: a.id });
-        return [{ name: "Run a command", symbol: "terminal", value: "", line: false }, ...Object.keys(groups).map(g => ({ name: g, entries: groups[g] }))];
-    }
+    readonly property var actions: [{ name: "Run a command", symbol: "terminal", value: "" }, ...Actions.choices().slice(1)]
 
     SettingsGroup {
         title: "YOUR KEYS"

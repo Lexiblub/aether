@@ -11,6 +11,7 @@ import hmac
 import http.server
 import mimetypes
 import os
+import random
 import secrets
 import shutil
 import socket
@@ -169,7 +170,14 @@ try:
 except OSError:
     say("problem", "There is no network")
     sys.exit(1)
-server = Server((host, 0), Handler)
+# Ten places that a firewall can let through (see scripts/firewall.sh), or else any free one
+for port in random.sample(range(47110, 47120), 10) + [0]:
+    try:
+        server = Server((host, port), Handler)
+        break
+    except OSError:
+        if port == 0:
+            raise
 name = "/" + urllib.parse.quote(os.path.basename(place)) if how == "send" else ""
 say("address", f"http://{host}:{server.server_port}/{token}{name}")
 

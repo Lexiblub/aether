@@ -12,13 +12,17 @@ This document is the contract.
   packages from Arch's own repositories (`pacman`), and to start the system services
   they bring (`systemctl enable --now`, and `udevadm trigger` for a tilt sensor). Each
   one is announced.
+- At the end it offers programs that Aether can do more with (`aether extras`, the list is
+  [data/extras.tsv](data/extras.tsv)). Nothing of that is installed unless you choose it. The
+  few that are only in the AUR are marked, and come through your own AUR helper.
 - Everything is fetched over HTTPS from GitHub. `--ref <tag|commit>` pins an exact
   version; `aether update` shows the incoming commit log before applying it.
 - The only file of yours that the installer edits is `hyprland.lua`: it gets one small
   marker-wrapped block at its top, added only with your confirmation, after a backup.
   Aether's own files go to `~/.local/share/aether` and `~/.config/aether`, with a link
   in `~/.config/quickshell` and `~/.local/bin` and one service in
-  `~/.config/systemd/user`. `aether uninstall` removes all of them.
+  `~/.config/systemd/user`. `aether uninstall` removes all of them. It keeps what you made
+  yourself, such as your calendar, in `~/.local/share/aether-data`.
 - Later, Aether edits the config of another program only if you ask for it: Settings →
   Appearance → "Colors for other programs", fonts and icons, default apps, and the login
   screen. A copy of what was there stays beside it, with the ending `.before-aether`.
@@ -105,6 +109,10 @@ This document is the contract.
   example, give the album cover as a web address, and Aether loads the cover from there.
 - Text from outside (notifications, window titles, Wi-Fi names, clipboard entries, AI
   answers) cannot make Aether load anything. Pictures in it are not fetched.
+- Settings → Security switches on a firewall, if ufw or firewalld is installed. Then nobody in the
+  same network can connect to this laptop, except for what you use yourself: KDE Connect (ports
+  1714 to 1764), files that you share with a QR code (47110 to 47119, only while you share one),
+  and the guests of your hotspot.
 
 Everything else is off until you switch it on, or happens only when you ask for it. This is
 the complete list:

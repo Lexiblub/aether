@@ -44,5 +44,9 @@ StyledRect {
             font.pixelSize: Appearance.font.small
             color: Hotspot.error ? Theme.error : Theme.overSurfaceVariant
         }
+        FirewallHint {
+            Layout.fillWidth: true
+            text: "The firewall keeps your guests out."
+        }
     }
 }

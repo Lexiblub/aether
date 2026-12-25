@@ -41,6 +41,7 @@ singleton Schemes 1.0 Schemes.qml
 singleton Daytime 1.0 Daytime.qml
 singleton NightLight 1.0 NightLight.qml
 singleton Filters 1.0 Filters.qml
+singleton Firewall 1.0 Firewall.qml
 singleton Widgets 1.0 Widgets.qml
 singleton ScreenKeyboard 1.0 ScreenKeyboard.qml
 singleton Tablet 1.0 Tablet.qml

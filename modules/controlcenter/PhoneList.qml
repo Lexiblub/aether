@@ -102,5 +102,9 @@ StyledRect {
             font.pixelSize: Appearance.font.small
             color: Theme.overSurfaceVariant
         }
+        FirewallHint {
+            Layout.fillWidth: true
+            text: "The firewall keeps the phone out."
+        }
     }
 }

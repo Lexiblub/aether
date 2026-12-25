@@ -34,6 +34,10 @@ Panel {
             font.pixelSize: Appearance.font.small
             color: win.main.problem ? Theme.error : Theme.overSurfaceVariant
         }
+        FirewallHint {
+            Layout.fillWidth: true
+            text: "The firewall keeps the phone out."
+        }
         Repeater {
             model: win.main.log.slice(-4)
             StyledText {

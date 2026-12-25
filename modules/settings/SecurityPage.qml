@@ -88,36 +88,20 @@ ColumnLayout {
     }
 
     SettingsGroup {
-        id: wall
-        property string name: ""        // of the firewall, "" = there is none
-        property bool on: false
         title: "FIREWALL"
+        Component.onCompleted: Firewall.look()
 
-        Process {
-            id: wallLooker
-            running: true
-            command: [`${Paths.scripts}/firewall.sh`, "status"]
-            stdout: StdioCollector {
-                onStreamFinished: {
-                    const said = text.trim().split(" ");
-                    wall.name = said[0];
-                    wall.on = said[1] === "on";
-                }
-            }
-        }
-        Process {
-            id: wallSwitch
-            onExited: wallLooker.running = true
-        }
         OptionToggle {
-            enabled: wall.name !== "" && wall.name !== "rules" && !wallSwitch.running
+            enabled: Firewall.name !== "" && Firewall.name !== "rules" && !Firewall.busy
             label: "Keep others out"
-            desc: wall.name === "" ? "Needs the package ufw or firewalld" : wall.name === "rules" ? "You have rules of your own for nftables or iptables" : `Nobody in the same network can connect to a program on this laptop. ${wall.name} does the work`
-            checked: wall.on
-            onToggled: v => {
-                wallSwitch.command = [`${Paths.scripts}/firewall.sh`, v ? "on" : "off"];
-                wallSwitch.running = true;
-            }
+            desc: Firewall.name === "" ? "Needs the package ufw or firewalld" : Firewall.name === "rules" ? "You have rules of your own for nftables or iptables"
+                : `Nobody in the same network can connect to a program on this laptop, except for your phone, those who get files that you share, and guests of the hotspot. ${Firewall.name} does the work`
+            checked: Firewall.on
+            onToggled: v => Firewall.turn(v)
+        }
+        FirewallHint {
+            Layout.fillWidth: true
+            text: "Your phone, files that you share and guests of the hotspot can't get through yet."
         }
     }
 
