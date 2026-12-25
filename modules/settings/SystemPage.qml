@@ -11,7 +11,7 @@ ColumnLayout {
     id: page
     spacing: Appearance.padding.large
 
-    property list<var> facts: []        // { name, value }
+    property var facts: []        // { name, value }
     property list<string> problems: []
 
     Process {
@@ -99,6 +99,70 @@ ColumnLayout {
     }
 
     SettingsGroup {
+        id: extras
+        title: "MORE THAT AETHER CAN DO"
+        Component.onCompleted: Extras.look()
+
+        property bool unfolded: false
+
+        Note {
+            text: Extras.list.length && !Extras.missing.length ? "Everything is installed." : "Each of these needs another small program. A terminal opens and installs it."
+        }
+        Repeater {
+            model: extras.unfolded || Extras.missing.length < 7 ? Extras.missing : Extras.missing.slice(0, 5)
+
+            RowLayout {
+                id: extra
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: Appearance.padding.normal
+
+                MaterialIcon {
+                    text: extra.modelData.symbol
+                    color: Theme.primary
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: extra.modelData.name
+                    }
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: [extra.modelData.text, `${extra.modelData.state === "aur" ? "Only in the AUR: " : ""}${extra.modelData.packages}`].filter(t => t).join("  ·  ")
+                        wrapMode: Text.Wrap
+                        font.pixelSize: Appearance.font.small
+                        color: Theme.overSurfaceVariant
+                    }
+                }
+                TextButton {
+                    text: extra.modelData.state === "aur" ? "Look at it" : "Install"
+                    onClicked: extra.modelData.state === "aur" ? Apps.openWith(`https://aur.archlinux.org/packages/${extra.modelData.packages}`) : Extras.install(extra.modelData.name)
+                }
+            }
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: Appearance.padding.small
+
+            TextButton {
+                visible: !extras.unfolded && Extras.missing.length >= 7
+                icon: "expand_more"
+                text: `${Extras.missing.length - 5} more`
+                onClicked: extras.unfolded = true
+            }
+            TextButton {
+                visible: Extras.missing.filter(e => e.state === "missing").length > 1
+                icon: "download"
+                text: "Install all of them"
+                onClicked: Extras.install("all")
+            }
+        }
+    }
+
+    SettingsGroup {
         title: "UPDATES"
 
         OptionToggle {
@@ -174,7 +238,7 @@ ColumnLayout {
     SettingsGroup {
         id: paper
         property bool ready: false              // CUPS is installed
-        property list<var> printers: []         // { name, usual, jobs }
+        property var printers: []         // { name, usual, jobs }
         title: "PRINTERS"
 
         Process {

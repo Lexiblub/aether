@@ -6,6 +6,8 @@
 #   * This script REFUSES to run as root. It uses sudo for two things: to install
 #     packages, all of them from Arch's own repositories, and to start the system
 #     services they bring. It says so before it does either.
+#   * At the end it shows other programs that Aether can do more with. You choose
+#     which ones you want. The few that come from the AUR are marked.
 #   * Nothing outside ~/.local/share/aether, ~/.local/bin, ~/.config/quickshell,
 #     ~/.config/aether, ~/.config/systemd/user and ~/.local/state/aether is
 #     written, apart from the empty folders ~/Pictures/Screenshots and
@@ -30,21 +32,38 @@ TS="$(date +%Y%m%d-%H%M%S)"
 
 DRY_RUN=0
 ASSUME_YES=0
+EXTRAS=0
 REF=""
 
 PACKAGES=(
     git curl jq rsync
     quickshell matugen
     pipewire pipewire-audio wireplumber
-    networkmanager upower
+    networkmanager upower udisks2
     bluez bluez-utils
-    brightnessctl iio-sensor-proxy
-    grim slurp wl-clipboard cliphist hyprpicker wf-recorder
-    hypridle
+    brightnessctl iio-sensor-proxy hyprsunset
+    grim wl-clipboard cliphist wf-recorder wtype
+    tesseract tesseract-data-eng zbar
+    hypridle pacman-contrib
+    xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-utils xdg-user-dirs
     libsecret gnome-keyring libnotify
     inter-font ttf-jetbrains-mono-nerd ttf-material-symbols-variable
     qt6-imageformats
 )
+
+# To copy text from the screen in your language, not only in English
+declare -A READING=(
+    [ar]=ara [bg]=bul [ca]=cat [cs]=ces [da]=dan [de]=deu [el]=ell [es]=spa [et]=est [eu]=eus [fi]=fin [fr]=fra
+    [ga]=gle [gl]=glg [he]=heb [hi]=hin [hr]=hrv [hu]=hun [id]=ind [is]=isl [it]=ita [ja]=jpn [ko]=kor [lt]=lit
+    [lv]=lav [nb]=nor [nl]=nld [nn]=nor [pl]=pol [pt]=por [ro]=ron [ru]=rus [sk]=slk [sl]=slv [sr]=srp [sv]=swe
+    [th]=tha [tr]=tur [uk]=ukr [vi]=vie [zh_CN]=chi_sim [zh_SG]=chi_sim [zh]=chi_tra
+)
+language="${LC_ALL:-${LANG:-}}"
+language="${language%%.*}"
+if [[ $language =~ ^[a-z]{2} ]]; then
+    reading="${READING[$language]:-${READING[${language%%_*}]:-}}"
+    [[ -z $reading ]] || PACKAGES+=("tesseract-data-$reading")
+fi
 
 c_red=$'\033[1;31m'; c_grn=$'\033[1;32m'; c_yel=$'\033[1;33m'; c_blu=$'\033[1;34m'; c_off=$'\033[0m'
 info()  { printf '%s::%s %s\n' "$c_blu" "$c_off" "$*"; }
@@ -97,17 +116,21 @@ Options:
   --dry-run        Show every action without executing anything
   --ref <ref>      Pin a specific tag or commit instead of main
   --yes            Assume yes for prompts (still never overwrites without backup)
+  --extras         Also install every program that Aether can do more with. Without
+                   this, it shows them and you choose. See data/extras.tsv
   --help           This text
 EOF
     exit 0
 }
 
+sure=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --dry-run) DRY_RUN=1 ;;
         --no-aur)  warn "--no-aur is not needed any more: everything comes from Arch's own repositories." ;;
         --ref)     REF="${2:?--ref needs a value}"; shift ;;
-        --yes|-y)  ASSUME_YES=1 ;;
+        --yes|-y)  ASSUME_YES=1; sure=(--yes) ;;
+        --extras)  EXTRAS=1 ;;
         --help|-h) usage ;;
         *) die "Unknown option: $1 (see --help)" ;;
     esac
@@ -407,6 +430,7 @@ else
     if confirm "Install Aether's starter config so you get a working session that starts the shell?"; then
         find_terminal
         find_keyboard
+        run xdg-user-dirs-update || true        # a fresh system has no Documents, Downloads and so on yet
         run mkdir -p "$(dirname "$HYPR_CONF")"
         if [[ $DRY_RUN -eq 0 ]]; then
             starter_config | write "$HYPR_CONF"
@@ -428,6 +452,15 @@ run install -m 644 "$DATA_DIR/scripts/aether-clipboard.service" "$UNIT"
 [[ "$DATA_DIR" == "$HOME/.local/share/aether" ]] || run sed -i "s#%h/.local/share/aether#$DATA_DIR#" "$UNIT"
 run systemctl --user daemon-reload || true
 run systemctl --user enable --quiet aether-clipboard.service || true
+
+# ----------------------------------------------------------- more programs --
+# Everything that Aether needs is there now. If you stop here, nothing is missing.
+if [[ $EXTRAS -eq 1 ]]; then
+    run "$DATA_DIR/scripts/extras.sh" install all --later "${sure[@]}" || warn "Try it again later: aether extras"
+elif [[ $ASSUME_YES -eq 0 && $DRY_RUN -eq 0 ]]; then
+    echo
+    "$DATA_DIR/scripts/extras.sh" ask --later || warn "Try it again later: aether extras"
+fi
 
 # -------------------------------------------------------------------- start --
 echo
@@ -455,4 +488,5 @@ else
 fi
 printf '   Health check:     %saether doctor%s\n' "$c_grn" "$c_off"
 printf '   Settings app:     %saether settings%s   or Super+,\n' "$c_grn" "$c_off"
+printf '   More programs:    %saether extras%s\n' "$c_grn" "$c_off"
 printf '   Uninstall:        %saether uninstall%s\n' "$c_grn" "$c_off"

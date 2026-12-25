@@ -132,7 +132,7 @@
     "weekNumbers": false
   },
   "todo": {
-    "file": "~/.local/share/aether/todo.md"
+    "file": "~/.local/share/aether-data/todo.md"
   },
   "notes": {
     "folder": "~/Documents/Notes"

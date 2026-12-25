@@ -2,7 +2,7 @@
 # Records the screen. A bar button and a notification at the end show it: nothing is recorded secretly.
 #
 #   record.sh start [options]     toggle [options]     stop     status
-#     --region "X,Y WxH"   only a part ("region" alone: choose it with slurp)
+#     --region "X,Y WxH"   only a part
 #     --screen NAME        this screen (default: the one in use)
 #     --sound  --mic       what you hear, what you say
 #     --gif                as a GIF, without sound
@@ -31,7 +31,6 @@ start() {
             --sound) sound=1 ;;
             --mic) mic=1 ;;
             --gif) gif=1 ;;
-            region) region="$(slurp -d)" || exit 0 ;;
         esac
         shift
     done

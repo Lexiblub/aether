@@ -15,16 +15,22 @@ depends=(
     'wireplumber'
     'networkmanager'
     'upower'
+    'udisks2'
     'bluez'
     'bluez-utils'
     'brightnessctl'
+    'hyprsunset'
     'grim'
-    'slurp'
     'wl-clipboard'
     'cliphist'
-    'hyprpicker'
     'wf-recorder'
+    'wtype'
+    'tesseract'
+    'tesseract-data-eng'
+    'zbar'
     'hypridle'
+    'xdg-desktop-portal-hyprland'
+    'xdg-utils'
     'libsecret'
     'libnotify'
     'jq'
@@ -32,16 +38,43 @@ depends=(
     'inter-font'
     'ttf-material-symbols-variable'
 )
+# Those from the second half are what 'aether extras' offers, too: see data/extras.tsv
 optdepends=(
     'pipewire-pulse: sound in browsers and most other programs'
     'power-profiles-daemon: power saver on battery'
-    'iio-sensor-proxy: automatic rotation on a 2-in-1'
-    'matugen: dynamic Material You color schemes from wallpaper'
+    'iio-sensor-proxy: automatic rotation on a 2-in-1, and brightness like the room'
+    'matugen: colors from the wallpaper'
+    'pacman-contrib: tells about updates'
     'qt6-imageformats: WebP wallpapers'
     'ttf-jetbrains-mono-nerd: default monospace font'
     'noto-fonts-emoji: emoji picker'
     'gnome-keyring: stores the API keys of the AI assistant'
     'ollama: local AI assistant'
+    'xdg-desktop-portal-gtk: lets apps from Flatpak open files'
+    'greetd: a login screen that looks like Aether'
+    'kdeconnect: connect your phone'
+    'dnsmasq: share the internet of this laptop'
+    'networkmanager-openvpn: OpenVPN connections'
+    'fprintd: unlock with your fingerprint'
+    'ufw: firewall, with a switch in the settings'
+    'cups: printers'
+    'system-config-printer: printers, a window to set them up'
+    'avahi: printers in your network'
+    'nss-mdns: printers in your network'
+    'ddcutil: brightness of other screens'
+    'gpu-screen-recorder: save the last seconds, and record with less power'
+    'imagemagick: convert pictures from the launcher'
+    'poppler: convert PDFs from the launcher'
+    'mpv: internet radio, and a mirror with the camera'
+    'cava: bars that dance to the music'
+    'translate-shell: translate text, with Google Translate'
+    'songrec: find the name of a song, with Shazam'
+    'whisper.cpp: speak instead of typing (AUR)'
+    'pass: passwords in the launcher'
+    'rbw: passwords in the launcher, from Bitwarden'
+    'adw-gtk-theme: the colors of the theme for GTK 3 apps'
+    'qt6ct: the colors of the theme for Qt apps'
+    'mpvpaper: videos as wallpaper (AUR)'
 )
 makedepends=('git')
 provides=('aether-shell')
@@ -59,8 +92,8 @@ package() {
 
     # Shell sources -> /usr/share/aether
     install -dm755 "$pkgdir/usr/share/$_pkgname"
-    cp -r config modules services widgets utils themes data hypr scripts shell.qml \
-        "$pkgdir/usr/share/$_pkgname/"
+    cp -r assets config data greeter hypr modules plugins scripts services themes utils widgets \
+        shell.qml greeter.qml "$pkgdir/usr/share/$_pkgname/"
 
     # CLI
     install -Dm755 bin/aether "$pkgdir/usr/bin/aether"
@@ -74,6 +107,7 @@ package() {
     install -Dm644 SECURITY.md "$pkgdir/usr/share/doc/$_pkgname/SECURITY.md"
     install -Dm644 docs/CONFIGURING.md "$pkgdir/usr/share/doc/$_pkgname/CONFIGURING.md"
     install -Dm644 docs/KEYBINDS.md "$pkgdir/usr/share/doc/$_pkgname/KEYBINDS.md"
+    install -Dm644 docs/EXTENDING.md "$pkgdir/usr/share/doc/$_pkgname/EXTENDING.md"
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
 

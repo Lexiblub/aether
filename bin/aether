@@ -106,6 +106,7 @@ Usage:
   aether reset                    back to the settings that Aether came with
   aether event <name> [value]     run your commands for an event, also one of your own
   aether plugin                   the extensions. Also: add <git address>, on, off, remove <name>, update
+  aether extras                   other programs that Aether can do more with
   aether keys                     which key does what, and what your config changed
   aether doctor                   check dependencies, permissions and hardware
   aether update                   update to the latest version (shows changelog first)
@@ -253,7 +254,7 @@ plugin() {
         list)
             ensure_running
             ipc plugins look; sleep 0.5
-            ipc plugins list | while IFS=$'\t' read -r id state title text problem; do
+            ipc plugins list | tr '\t' '\037' | while IFS=$'\037' read -r id state title text problem; do
                 printf '  %-4s %-16s %s%s\n' "$state" "$id" "$title" "${text:+  -  $text}"
                 [[ -z "$problem" ]] || printf '       %-16s %s\n' "" "$problem"
             done ;;
@@ -293,6 +294,39 @@ doctor() {
     need notify-send libnotify
     need jq jq
     need hypridle hypridle
+    need hyprsunset hyprsunset
+    need tesseract "tesseract tesseract-data-eng"
+    need zbarimg zbar
+    need wtype wtype
+    need udisksctl udisks2
+    need checkupdates pacman-contrib
+    need xdg-open xdg-utils
+    if compgen -G '/usr/lib*/xdg-desktop-portal-hyprland' >/dev/null || have xdg-desktop-portal-hyprland; then ok "sharing the screen"
+    else miss "sharing the screen" "sudo pacman -S xdg-desktop-portal-hyprland xdg-desktop-portal-gtk"; fi
+    local more
+    more="$("$SHELL_DIR/scripts/extras.sh" missing 2>/dev/null | paste -sd, | sed 's/,/, /g' || true)"
+    [[ -z "$more" ]] || note "with more programs -> aether extras: $more"
+
+    echo ":: Settings"
+    local problem file
+    for file in config.json hyprland.json; do
+        [[ -s "$CONF_DIR/$file" ]] || continue
+        if problem="$(jq empty "$CONF_DIR/$file" 2>&1)"; then ok "$file"
+        else warn "$file has a mistake, so it does not count: ${problem#jq: }"; fi
+    done
+    if running; then
+        while IFS=$'\037' read -r _ _ more _ problem; do
+            [[ -z "$problem" ]] || warn "the extension '$more' has a mistake: $problem"
+        done < <(ipc plugins list 2>/dev/null | tr '\t' '\037')     # bash would swallow empty fields between tabs
+    fi
+    [[ "$(systemctl --user is-active aether-clipboard.service 2>/dev/null)" == active ]] ||
+        note "no clipboard history -> systemctl --user enable --now aether-clipboard.service"
+    problem="$("$SHELL_DIR/scripts/login-screen.sh" status 2>/dev/null || true)"
+    case "$problem" in
+        installed) ok "login screen" ;;
+        "not installed" | "") note "no login screen of its own -> aether login-screen install" ;;
+        *) warn "login screen: ${problem//$'\n'/. }" ;;
+    esac
 
     echo ":: Fonts"
     if [[ -n "$(fc-list "Material Symbols Rounded" family 2>/dev/null)" ]]; then ok "Material Symbols Rounded"
@@ -361,11 +395,19 @@ doctor() {
 
     echo ":: Conflicts"
     local other found=0
-    for other in mako dunst swaync waybar hyprpanel; do
-        pgrep -x "$other" >/dev/null || continue
+    for other in mako dunst swaync waybar hyprpanel ags eww nwg-dock-hyprland hyprpaper swaybg swww-daemon awww-daemon; do
+        pgrep -x -u "$UID" "${other:0:15}" >/dev/null || continue       # Linux keeps no more of a name
         warn "$other is running and does the same job as Aether. Remove it from your autostart."
         found=1
     done
+    # Other shells that are made with Quickshell, too
+    while read -r other; do
+        [[ "$(readlink -f "$other")" == "$SHELL_DIR"/* ]] || { warn "another shell is running: $other. Two of them get in each other's way."; found=1; }
+    done < <(qs list --all --json 2>/dev/null | jq -r '.[]?.config_path // empty' 2>/dev/null)
+    if [[ "$(jq -r '.security.passwordDialog' "$CONF_DIR/config.json" 2>/dev/null)" != false ]]; then
+        other="$(pgrep -a -u "$UID" -f '[p]olkit-(gnome|kde|mate)-authentication-agent|[h]yprpolkitagent|[l]xqt-policykit-agent|[p]olkit-kde-agent' | head -1 | awk '{ print $2 }' || true)"
+        [[ -z "$other" ]] || note "$(basename "$other") asks for passwords, not Aether"
+    fi
     if [[ "$(LC_ALL=C nmcli -t -f RUNNING general 2>/dev/null)" != running ]]; then
         warn "NetworkManager is not running, so Aether cannot show or change Wi-Fi."
         found=1
@@ -466,6 +508,7 @@ case "$cmd" in
     emoji)         ensure_running; ipc launcher open ":" >/dev/null ;;
     clip)          ensure_running; ipc launcher open ";" >/dev/null ;;
     dnd)           ensure_running; ipc notifs toggleDnd ;;
+    extras)        shift; if (($#)); then "$SHELL_DIR/scripts/extras.sh" install "$@"; else "$SHELL_DIR/scripts/extras.sh" ask; fi ;;
     keys)          keys "${2:-}" ;;
     doctor)        doctor ;;
     update)        update ;;

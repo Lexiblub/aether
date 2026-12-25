@@ -10,7 +10,7 @@ set -euo pipefail
 umask 077
 config="${XDG_CONFIG_HOME:-$HOME/.config}/aether"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/aether"
-data="${XDG_DATA_HOME:-$HOME/.local/share}/aether"
+data="${XDG_DATA_HOME:-$HOME/.local/share}/aether-data"
 kept="$state-before"
 # What the shell remembers, without what only belongs to this laptop or this moment
 memory=(scheme.json wallpaper wallpapers.json colors.json timers.json usage.json)

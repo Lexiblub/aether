@@ -23,7 +23,7 @@ FloatingWindow {
             finish();
     }
 
-    readonly property list<var> steps: [
+    readonly property var steps: [
         { title: "Welcome to Aether", text: "A few choices to begin with. You can change all of them later in the settings.", part: look },
         { title: "Your desktop", text: "Where things are.", part: desktop },
         { title: Battery.present ? "Your laptop" : "Your computer", text: "How it should behave.", part: laptop },
@@ -469,7 +469,7 @@ FloatingWindow {
             // The most useful ones, if they do something right now
             readonly property list<string> useful: ["Launcher", "Control center", "Calendar, to-do, timers and notes", "Settings", "Show all keys", "All workspaces at once", "Terminal", "Close the window", "Go to this workspace", "Take the window to this workspace",
                 "What to do with this window", "Move the window", "Resize the window", "Next window", "Clipboard history", "Screenshot of a part or a window", "Lock the screen", "Power menu"]
-            property list<var> rows: []
+            property var rows: []
             Component.onCompleted: Hypr.json("binds", binds => {
                 const all = KeyNames.list(binds);
                 rows = useful.map(u => all.find(k => k.what === u)).filter(k => k);
@@ -525,6 +525,11 @@ FloatingWindow {
                     icon: "extension"
                     text: "Extensions"
                     onClicked: Visibilities.open("settings", "extensions")
+                }
+                TextButton {
+                    icon: "download"
+                    text: "More that it can do"
+                    onClicked: Visibilities.open("settings", "system")
                 }
                 TextButton {
                     icon: "stethoscope"

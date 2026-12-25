@@ -10,7 +10,10 @@ ColumnLayout {
     id: page
     spacing: Appearance.padding.large
 
-    Component.onCompleted: Plugins.look()
+    Component.onCompleted: {
+        Plugins.look();
+        Extras.look();
+    }
 
     SettingsGroup {
         title: "EXTENSIONS"
@@ -27,6 +30,7 @@ ColumnLayout {
                 required property var modelData
                 readonly property bool on: Config.plugins.on.includes(modelData.id)
                 readonly property string problem: Plugins.problems[modelData.id] ?? ""
+                readonly property var missing: modelData.own ? null : Extras.missingFor(modelData.id)
 
                 Layout.fillWidth: true
                 spacing: Appearance.padding.small
@@ -75,6 +79,17 @@ ColumnLayout {
                     font.family: Appearance.font.mono
                     font.pixelSize: Appearance.font.small
                     color: Theme.error
+                }
+                RowLayout {
+                    Layout.leftMargin: 30
+                    visible: row.on && row.missing !== null
+                    spacing: Appearance.padding.normal
+                    TextButton {
+                        implicitHeight: 30
+                        icon: row.missing?.state === "aur" ? "open_in_new" : "download"
+                        text: row.missing?.state === "aur" ? `Look at ${row.missing.packages} in the AUR` : `Install ${row.missing?.packages ?? ""}`
+                        onClicked: row.missing.state === "aur" ? Apps.openWith(`https://aur.archlinux.org/packages/${row.missing.packages}`) : Extras.install(row.missing.name)
+                    }
                 }
                 RowLayout {
                     Layout.leftMargin: 30

@@ -250,7 +250,7 @@ Singleton {
 
             property JsonObject todo: JsonObject {
                 id: todoJson
-                property string file: "~/.local/share/aether/todo.md"
+                property string file: "~/.local/share/aether-data/todo.md"
             }
 
             property JsonObject notes: JsonObject {

@@ -292,7 +292,7 @@ ColumnLayout {
         OptionText {
             label: "File for the to-do list"
             value: Config.todo.file
-            onEdited: v => Config.todo.file = v || "~/.local/share/aether/todo.md"
+            onEdited: v => Config.todo.file = v || "~/.local/share/aether-data/todo.md"
         }
         OptionText {
             label: "Folder for the notes"

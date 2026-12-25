@@ -6,7 +6,7 @@
 #   dictate.sh load <name>                        gets a model from the makers of whisper.cpp
 set -uo pipefail
 umask 077
-own="${XDG_DATA_HOME:-$HOME/.local/share}/aether/whisper"
+own="${XDG_DATA_HOME:-$HOME/.local/share}/aether-data/whisper"
 
 model() {
     local file

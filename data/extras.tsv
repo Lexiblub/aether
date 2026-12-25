@@ -1,0 +1,28 @@
+# Programs that Aether can do more with. scripts/extras.sh reads this for the installer,
+# for 'aether extras' and 'aether doctor', and for the settings app.
+#
+# how to see that it is there: cmd:<one of these programs>, file:<path>, or app:<kind>, as in default-apps.sh
+# packages, those that only the AUR has with aur/ before them | name | what for | symbol | services to start | extension to switch on
+cmd:kdeconnect-cli	kdeconnect	Phone	Files, notifications and the battery of an Android phone or an iPhone	smartphone		
+cmd:dnsmasq	dnsmasq	Hotspot	Other devices use the internet of this laptop	wifi_tethering		
+file:/usr/lib/NetworkManager/VPN/nm-openvpn-service.name	networkmanager-openvpn	OpenVPN	WireGuard works without it	vpn_key		
+cmd:fprintd-list	fprintd	Fingerprint	If this laptop has a reader. Then switch it on in Settings, Security	fingerprint		
+cmd:ufw firewall-cmd	ufw	Firewall	Keeps others in the same network out. Then switch it on in Settings, Security	shield		
+cmd:lpstat	cups system-config-printer avahi nss-mdns	Printers	Also finds those in your network	print	cups.socket avahi-daemon.service	
+cmd:ddcutil	ddcutil	Other screens	The brightness of screens that you plug in	monitor		
+cmd:gpu-screen-recorder	gpu-screen-recorder	Instant replay	Saves the last seconds. Recording needs less power, too	replay		
+cmd:magick	imagemagick poppler	Convert files	Pictures and PDFs, from the launcher	transform		convert
+cmd:mpv	mpv	Internet radio	And a mirror with the camera. Plays videos, too	radio		radio
+cmd:cava	cava	Music waves	Bars that dance to the music	graphic_eq		waves
+cmd:trans	translate-shell	Translate	Text that you select, type or see on the screen. Asks Google Translate	translate		translate
+cmd:songrec	songrec	What song is this?	Listens for a few seconds. Asks Shazam	music_note		song
+cmd:whisper-cli whisper-cpp	aur/whisper.cpp	Dictate	Speak, and the text appears. Works without the internet	mic		dictate
+cmd:pass rbw	pass	Passwords	In the launcher. If you use Bitwarden, install rbw instead	password		passwords
+file:/usr/share/themes/adw-gtk3	adw-gtk-theme	Colors for GTK apps	Older ones look like the newer ones, and get the colors of the theme	palette		
+cmd:qt6ct	qt6ct	Colors for Qt apps	Such as those of KDE	palette		
+cmd:mpvpaper	aur/mpvpaper	Videos as wallpaper		animated_images		
+app:browser	firefox	A web browser		language		
+app:files	nautilus	A file manager	Files	folder		
+app:pictures	loupe	A program for pictures	Image Viewer	image		
+app:pdf	papers	A program for PDFs	Papers	picture_as_pdf		
+app:text	gnome-text-editor	A text editor		edit_note		

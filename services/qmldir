@@ -2,6 +2,7 @@ singleton Visibilities 1.0 Visibilities.qml
 singleton Actions 1.0 Actions.qml
 singleton Plugins 1.0 Plugins.qml
 singleton Hooks 1.0 Hooks.qml
+singleton Extras 1.0 Extras.qml
 singleton BarModules 1.0 BarModules.qml
 singleton Hypr 1.0 Hypr.qml
 singleton Windows 1.0 Windows.qml

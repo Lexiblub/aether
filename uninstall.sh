@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Aether uninstaller. Removes the shell, CLI, symlinks and the managed block in
-# your Hyprland config. Keeps ~/.config/aether and ~/.local/state/aether unless
-# --purge. Packages stay installed: other programs may use them.
+# Aether uninstaller. Removes the shell, CLI, symlinks, the managed block in your
+# Hyprland config, and the lines that load Aether's colors in other programs. Keeps
+# ~/.config/aether and ~/.local/state/aether unless --purge. Your calendar and to-do
+# list always stay. So do packages: other programs may use them.
 set -euo pipefail
 
 PURGE=0
@@ -14,6 +15,21 @@ STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/aether"
 CONF_DIR="$CONFIG_HOME/aether"
 QS_LINK="$CONFIG_HOME/quickshell/aether"
 SVC="$CONFIG_HOME/systemd/user/aether-clipboard.service"
+FILES_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/aether-data"
+
+# The login screen is a copy of its own that works without the rest of Aether, but
+# without Aether there is no easy way back from it
+login="$("$DATA_DIR/scripts/login-screen.sh" status 2>/dev/null || true)"
+if [[ -n "$login" && "$login" != "not installed" ]]; then
+    echo ":: The login screen comes from Aether, too."
+    answer=n
+    read -r -p ":: Put back the one from before (asks for your password)? [Y/n] " answer || answer=n
+    if [[ "$answer" == [nN]* ]]; then
+        echo "!! It stays. To remove it later, get Aether again and run: aether login-screen remove"
+    else
+        "$DATA_DIR/scripts/login-screen.sh" remove || { echo "EE That did not work, so I stop here. Nothing is removed yet." >&2; exit 1; }
+    fi
+fi
 
 echo ":: Stopping shell..."
 "$DATA_DIR/bin/aether" quit >/dev/null 2>&1 || pkill -f 'qs -c aether' || true
@@ -44,17 +60,26 @@ for conf in "$CONFIG_HOME/hypr/hyprland.lua" "$CONFIG_HOME/hypr/hyprland.conf"; 
     echo ":: Removed the managed block from $(basename "$conf") (backup: .bak.aether-uninstall)"
 done
 
+# Programs that got the colors of the theme load them from files of Aether
+mapfile -t colored < <(jq -r '.appearance.apps[]?' "$CONF_DIR/config.json" 2>/dev/null || true)
+if [[ ${#colored[@]} -gt 0 && -x "$DATA_DIR/scripts/app-colors.sh" ]]; then
+    "$DATA_DIR/scripts/app-colors.sh" remove "${colored[@]}" >/dev/null 2>&1 || true
+    echo ":: Other programs have their own colors again: ${colored[*]}"
+fi
+
 echo ":: Removing files..."
 rm -f "$HOME/.local/bin/aether"
 rm -f "$QS_LINK"
-rm -rf "$DATA_DIR"
+rm -rf "$DATA_DIR" "${XDG_CACHE_HOME:-$HOME/.cache}/aether"
 
 if [[ $PURGE -eq 1 ]]; then
-    rm -rf "$CONF_DIR" "$STATE_DIR"
+    rm -rf "$CONF_DIR" "$STATE_DIR" "$STATE_DIR-before"
     secret-tool clear service aether 2>/dev/null || true
-    echo ":: Purged config, state and keyring entries."
+    cliphist wipe 2>/dev/null || true
+    echo ":: Purged config, state, keyring entries and the clipboard history."
 else
     echo ":: Kept $CONF_DIR and $STATE_DIR (use --purge to remove)."
 fi
+[[ ! -d "$FILES_DIR" ]] || echo ":: Your calendar, to-do list and the like are still in $FILES_DIR."
 
 echo ":: Aether uninstalled."

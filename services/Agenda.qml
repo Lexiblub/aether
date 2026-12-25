@@ -8,21 +8,20 @@ import "../utils/Ics.js" as Ics
 import "../utils/When.js" as When
 
 /**
- * Your appointments: your own ones in ~/.local/share/aether/calendar.ics, calendars that
+ * Your appointments: your own ones in ~/.local/share/aether-data/calendar.ics, calendars that
  * other programs keep on this laptop (vdirsyncer, khal...), and links that you subscribed
  * to. Everything is read when someone looks at it, or when reminders are on.
  */
 Singleton {
     id: root
 
-    property list<var> calendars: []    // { name, own, events, zones }
+    property var calendars: []    // { name, own, events, zones }
     property bool loaded: false
     property bool loading: false
     property int version: 0             // goes up when something changed
     readonly property bool remind: Config.agenda.remind > 0
 
-    readonly property string ownFile: `${dataFolder}/calendar.ics`
-    readonly property string dataFolder: `${Quickshell.env("XDG_DATA_HOME") || `${Paths.home}/.local/share`}/aether`
+    readonly property string ownFile: `${Paths.files}/calendar.ics`
 
     // ----- ask for what happens -----
 

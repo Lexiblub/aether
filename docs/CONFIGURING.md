@@ -268,7 +268,7 @@ Apps are written as in their desktop files, for example `"org.mozilla.firefox"`.
 | `agenda.links` | `[]` | **asks the internet:** calendars at an address: `{ "name": "Work", "url": "https://….ics" }` |
 | `agenda.weekStart` | `1` | `0` = Sunday, `1` = Monday, `6` = Saturday |
 | `agenda.weekNumbers` | `false` | |
-| `todo.file` | `"~/.local/share/aether/todo.md"` | a list in Markdown, `- [ ] Milk` |
+| `todo.file` | `"~/.local/share/aether-data/todo.md"` | a list in Markdown, `- [ ] Milk` |
 | `notes.folder` | `"~/Documents/Notes"` | one Markdown file for each note |
 
 ### `weather`

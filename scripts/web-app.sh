@@ -5,7 +5,7 @@
 #   web-app.sh remove <file>
 set -uo pipefail
 apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-pictures="${XDG_DATA_HOME:-$HOME/.local/share}/aether/web"
+pictures="${XDG_DATA_HOME:-$HOME/.local/share}/aether-data/web"
 
 get() { curl -fsSL --max-time 12 --max-filesize 4000000 --proto '=http,https' --compressed -A "Mozilla/5.0 (X11; Linux x86_64)" "$@"; }
 

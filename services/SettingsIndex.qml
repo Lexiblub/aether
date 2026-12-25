@@ -13,7 +13,7 @@ Singleton {
     id: root
 
     // One with a "group" starts a new part of the list
-    readonly property list<var> pages: [
+    readonly property var pages: [
         { group: "Look", id: "appearance", icon: "palette", label: "Appearance", words: "theme colors scheme dark light night light blue light day corners", file: "AppearancePage.qml" },
         { id: "wallpaper", icon: "wallpaper", label: "Wallpaper", words: "background picture slideshow video bing wallhaven widgets desktop icons", file: "WallpaperPage.qml" },
         { id: "style", icon: "blur_on", label: "Window style", words: "gaps border blur glass animations shadow rounding opacity", file: "WindowStylePage.qml" },
@@ -36,16 +36,16 @@ Singleton {
         { id: "time", icon: "calendar_today", label: "Time and calendar", words: "clock alarm timer pomodoro agenda todo notes world screen timezone zone ntp language locale region", file: "TimePage.qml" },
         { id: "weather", icon: "partly_cloudy_day", label: "Weather", file: "WeatherPage.qml" },
         { id: "ai", icon: "smart_toy", label: "AI", file: "AiPage.qml" },
-        { group: "System", id: "system", icon: "laptop_chromebook", label: "System", words: "info about updates usb drives disk space password printer print cups backup restore reset save", file: "SystemPage.qml" },
+        { group: "System", id: "system", icon: "laptop_chromebook", label: "System", words: "info about install more extras programs updates usb drives disk space password printer print cups backup restore reset save", file: "SystemPage.qml" },
         { id: "security", icon: "shield", label: "Security and lock screen", words: "password fingerprint privacy firewall ufw password face picture avatar user account", file: "SecurityPage.qml" },
         { id: "extensions", icon: "extension", label: "Extensions", words: "plugins addons hooks events automation commands", file: "ExtensionsPage.qml" },
         { id: "hyprland", icon: "data_object", label: "Everything in Hyprland", words: "advanced all options config", file: "HyprlandPage.qml" },
         { id: "about", icon: "info", label: "About", file: "AboutPage.qml" }
     ]
 
-    property list<var> options: []      // { page, label, desc }
+    property var options: []      // { page, label, desc }
 
-    function search(text: string): list<var> {
+    function search(text: string): var {
         if (!reader.running && options.length === 0)
             reader.running = true;
         const found = [
