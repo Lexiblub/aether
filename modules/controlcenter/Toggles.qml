@@ -1,104 +1,118 @@
 import Quickshell
-import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
-import qs.utils
 import qs.widgets
 
-GridLayout {
+/** The tiles. While you edit, a click takes one away and dragging puts it elsewhere. */
+ColumnLayout {
     id: root
 
     property string expanded: ""
+    property bool editing: false
     signal toggleExpand(string which)
 
-    property bool gameMode: false
+    spacing: Appearance.padding.small
 
-    columns: 2
-    columnSpacing: Appearance.padding.small
-    rowSpacing: Appearance.padding.small
-
-    ToggleTile {
+    GridLayout {
+        id: grid
         Layout.fillWidth: true
-        readonly property bool cable: Network.ethernet && !Network.ssid
-        icon: cable ? "lan" : Icons.wifi(Network.strength, Network.connected)
-        label: Network.ssid || (cable ? "Ethernet" : "Wi-Fi")
-        sublabel: Network.connected ? "Connected" : Network.wifiEnabled ? "On" : "Off"
-        checked: Network.wifiEnabled
-        expandable: true
-        onToggled: Network.toggleWifi()
-        onExpandClicked: {
-            Network.scan();
-            root.toggleExpand("wifi");
-        }
-    }
+        columns: 2
+        columnSpacing: Appearance.padding.small
+        rowSpacing: Appearance.padding.small
+        uniformCellWidths: true
 
-    ToggleTile {
-        Layout.fillWidth: true
-        icon: BluetoothSvc.connectedCount > 0 ? "bluetooth_connected" : "bluetooth"
-        label: "Bluetooth"
-        sublabel: BluetoothSvc.powered
-            ? (BluetoothSvc.connectedCount > 0 ? `${BluetoothSvc.connectedCount} connected` : "On")
-            : "Off"
-        checked: BluetoothSvc.powered
-        expandable: true
-        onToggled: BluetoothSvc.togglePower()
-        onExpandClicked: root.toggleExpand("bluetooth")
-    }
-
-    ToggleTile {
-        Layout.fillWidth: true
-        icon: Notifs.dnd ? "notifications_off" : "notifications"
-        label: "Do not disturb"
-        sublabel: Notifs.dnd ? "On" : "Off"
-        checked: Notifs.dnd
-        onToggled: Notifs.toggleDnd()
-    }
-
-    ToggleTile {
-        Layout.fillWidth: true
-        icon: "coffee"
-        label: "Keep awake"
-        sublabel: Idle.keepAwake ? "Until you turn it off" : "Off"
-        checked: Idle.keepAwake
-        onToggled: Idle.keepAwake = !Idle.keepAwake
-    }
-
-    ToggleTile {
-        Layout.fillWidth: true
-        visible: ScreenRotation.available
-        icon: Icons.rotation(ScreenRotation.orientation, ScreenRotation.auto)
-        label: "Auto-rotate"
-        sublabel: ScreenRotation.auto ? "On" : "Locked"
-        checked: ScreenRotation.auto
-        onToggled: ScreenRotation.toggleAuto()
-    }
-
-    ToggleTile {
-        Layout.fillWidth: true
-        Layout.columnSpan: ScreenRotation.available ? 1 : 2
-        icon: "sports_esports"
-        label: "Game mode"
-        sublabel: root.gameMode ? "Animations off" : "Off"
-        checked: root.gameMode
-        onToggled: {
-            if (root.gameMode) {
-                Quickshell.execDetached(["hyprctl", "reload"]); // back to what your config says
-                return;
+        Repeater {
+            model: ScriptModel {
+                values: Tiles.shown.map(t => t.id)
             }
-            root.gameMode = true;
-            Quickshell.execDetached(["hyprctl", "eval",
-                "hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false }, shadow = { enabled = false } } })"]);
+
+            Item {
+                id: slot
+
+                required property string modelData
+                required property int index
+                readonly property var tile: Tiles.find(modelData)
+
+                Layout.fillWidth: true
+                // The last one takes the whole row if it is alone there
+                Layout.columnSpan: index === Tiles.shown.length - 1 && index % 2 === 0 && !root.editing ? 2 : 1
+                implicitHeight: 64
+
+                ToggleTile {
+                    id: face
+
+                    readonly property string tileId: slot.modelData
+
+                    width: slot.width
+                    height: slot.height
+                    z: grip.drag.active ? 10 : 0
+                    opacity: grip.drag.active ? 0.8 : 1
+                    Drag.active: grip.drag.active
+                    Drag.source: face
+                    Drag.hotSpot.x: width / 2
+                    Drag.hotSpot.y: height / 2
+
+                    icon: slot.tile.icon()
+                    label: slot.tile.label ? slot.tile.label() : slot.tile.name
+                    sublabel: root.editing ? "Click to remove" : slot.tile.sub()
+                    checked: !root.editing && slot.tile.on()
+                    expandable: !!slot.tile.page && !root.editing
+                    expanded: root.expanded === slot.tile.page
+                    onToggled: slot.tile.run()
+                    onExpandClicked: root.toggleExpand(slot.tile.page)
+
+                    MouseArea {
+                        id: grip
+                        anchors.fill: parent
+                        enabled: root.editing
+                        visible: root.editing
+                        cursorShape: Qt.OpenHandCursor
+                        drag.target: face
+                        drag.threshold: 6
+                        onReleased: {
+                            face.Drag.drop();
+                            face.x = 0;
+                            face.y = 0;
+                        }
+                        onClicked: Tiles.remove(slot.modelData)
+                    }
+                }
+
+                DropArea {
+                    anchors.fill: parent
+                    onDropped: event => {
+                        const id = event.source.tileId;
+                        if (id && id !== slot.modelData)
+                            Tiles.move(id, slot.modelData);
+                    }
+                }
+            }
         }
     }
 
-    Connections {
-        target: Hyprland
+    StyledText {
+        visible: root.editing && Tiles.others.length > 0
+        text: "Click to add"
+        font.pixelSize: Appearance.font.small
+        color: Theme.overSurfaceVariant
+    }
 
-        function onRawEvent(event): void {
-            if (event.name === "configreloaded")
-                root.gameMode = false;
+    Flow {
+        Layout.fillWidth: true
+        visible: root.editing
+        spacing: Appearance.padding.small
+
+        Repeater {
+            model: root.editing ? Tiles.others : []
+
+            TextButton {
+                required property var modelData
+                icon: modelData.icon()
+                text: modelData.name
+                onClicked: Tiles.add(modelData.id)
+            }
         }
     }
 }

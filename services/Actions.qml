@@ -12,6 +12,7 @@ import qs.utils
  *   words   the launcher finds it by these, too
  *   when    leaves it out on a laptop where it cannot work
  *   locked  also works on the lock screen
+ *   hidden  not in any list, only for Aether's own keys
  *
  * Keep each one on a line of its own: 'aether keys --names' reads this file.
  */
@@ -32,7 +33,12 @@ Singleton {
 
     /** The ones that make sense here and now, for lists to choose from. */
     function usable(): var {
-        return all.filter(a => !a.when || a.when());
+        return all.filter(a => !a.hidden && (!a.when || a.when()));
+    }
+
+    /** Something from hypr/aether-tools.lua. */
+    function tool(code: string): void {
+        Hypr.run(`require("aether-tools").${code}`, null);
     }
 
     function script(name: string, ...args): void {
@@ -45,10 +51,48 @@ Singleton {
         { id: "clipboard", group: "Panels", name: "Clipboard history", desc: "Everything you copied", symbol: "content_paste", words: "paste copy", run: () => Visibilities.toggle("launcher", ";") },
         { id: "emoji", group: "Panels", name: "Emoji and symbols", desc: "Pick one to copy it", symbol: "mood", words: "smiley character", run: () => Visibilities.toggle("launcher", ":") },
         { id: "controlcenter", group: "Panels", name: "Control center", desc: "Quick settings and notifications", symbol: "tune", run: () => Visibilities.toggle("controlcenter", "") },
+        { id: "dashboard", group: "Panels", name: "Dashboard", desc: "Calendar, to-do, timers, notes and weather", symbol: "calendar_today", words: "calendar agenda appointments todo", run: arg => Visibilities.toggle("dashboard", arg) },
+        { id: "timers", group: "Panels", name: "Timers and alarms", desc: "Also a stopwatch and pomodoro", symbol: "timer", words: "alarm clock stopwatch pomodoro reminder", run: () => Visibilities.toggle("dashboard", "timers") },
+        { id: "timer", group: "Panels", name: "Start a timer", desc: "Or an alarm: aether do timer \"10m tea\"", symbol: "timer", hidden: true, run: arg => arg && Timers.start(arg) ? Indicator.say("timer", arg) : Visibilities.open("dashboard", "timers") },
+        { id: "pomodoro", group: "Panels", name: "Pomodoro", desc: "Start or stop working in rounds", symbol: "target", words: "focus work timer", run: () => Timers.pomodoro ? Timers.stopPomodoro() : Timers.startPomodoro() },
+        { id: "stopwatch", group: "Panels", name: "Stopwatch", desc: "Start or stop it", symbol: "timer_arrow_up", run: () => Timers.toggleStopwatch() },
+        { id: "todo", hidden: true, run: arg => arg ? Todo.add(arg) : Visibilities.open("dashboard", "") },
+        { id: "notes", group: "Panels", name: "Notes", desc: "Write something down", symbol: "sticky_note_2", words: "memo text", run: () => Visibilities.toggle("dashboard", "notes") },
+        { id: "weather", group: "Panels", name: "Weather", desc: "The next hours and days", symbol: "partly_cloudy_day", words: "forecast rain temperature", when: () => Weather.ready, run: () => Visibilities.toggle("dashboard", "weather") },
         { id: "session", group: "Panels", name: "Power menu", desc: "Lock, sleep, restart, shut down", symbol: "power_settings_new", words: "shutdown reboot logout suspend", run: () => Visibilities.toggle("session", "") },
         { id: "assistant", group: "Panels", name: "Assistant", desc: "Ask the AI assistant", symbol: "smart_toy", words: "ai chat", run: arg => Visibilities.toggle("assistant", arg) },
         { id: "capture", group: "Panels", name: "Capture tools", desc: "Screenshot, recording, color picker", symbol: "screenshot_frame", run: () => Visibilities.toggle("capture", "") },
         { id: "settings", group: "Panels", name: "Settings", desc: "Change how Aether looks and works", symbol: "settings", words: "preferences options", run: arg => arg ? Visibilities.open("settings", arg) : Visibilities.toggle("settings", "") },
+
+        { id: "keys", group: "Panels", name: "All keys", desc: "What every key does", symbol: "keyboard", words: "shortcuts keybinds cheat sheet help", run: () => Visibilities.toggle("keys", "") },
+
+        { id: "media", group: "Panels", name: "Music", desc: "The player, its volume and the words of the song", symbol: "music_note", words: "lyrics song player", run: () => Visibilities.toggle("media", "") },
+        { id: "mixer", group: "Panels", name: "Volume of each app", desc: "And which speakers and microphone to use", symbol: "instant_mix", words: "mixer sound output input device", run: () => Visibilities.toggle("controlcenter", "sound") },
+
+        // ----- windows -----
+        { id: "overview", group: "Windows", name: "Overview", desc: "All workspaces at once", symbol: "overview", words: "expose mission control workspaces", run: () => Visibilities.toggle("overview", "") },
+        { id: "windowMenu", group: "Windows", name: "Window menu", desc: "What to do with this window", symbol: "web_asset", words: "float pin opacity rule layout", run: () => Visibilities.toggle("launcher", "%") },
+        { id: "minimize", group: "Windows", name: "Put the window away", desc: "Until you bring it back", symbol: "minimize", run: () => Windows.minimize("") },
+        { id: "restore", group: "Windows", name: "Bring back the last window", desc: "That you put away", symbol: "web_asset", words: "unminimize", run: () => Windows.restoreLast() },
+        { id: "showDesktop", group: "Windows", name: "Show the desktop", desc: "And the same again to go back", symbol: "desktop_windows", run: () => root.tool("show_desktop()") },
+        { id: "cornerWindow", group: "Windows", name: "Small window in the corner", desc: "On top, on every workspace", symbol: "picture_in_picture_alt", words: "pip picture in picture", run: () => root.tool("corner_window()") },
+        { id: "dropdown", group: "Windows", name: "Drop-down terminal", desc: "Slides in from the top", symbol: "terminal", words: "quake console guake", run: () => Windows.scratchpad("terminal", `${Paths.scripts}/terminal.sh`, Config.windows.dropdownHeight) },
+        { id: "scratchpad", group: "Windows", name: "Scratchpad", desc: "A workspace that lies on top of the others", symbol: "layers", words: "special workspace", run: arg => Windows.openScratchpad(arg) },
+        { id: "toScratchpad", group: "Windows", name: "Move the window to the scratchpad", symbol: "move_to_inbox", run: () => Windows.act(Windows.active(), "move", { workspace: "special:scratchpad", follow: false }) },
+        { id: "nextLayout", group: "Windows", name: "Arrange the windows differently", desc: "The next layout for this workspace", symbol: "auto_awesome_mosaic", words: "layout tiling grid master scrolling", run: () => Windows.nextLayout() },
+        { id: "group", group: "Windows", name: "Group windows", desc: "Like tabs. The same again takes the group apart", symbol: "tab", words: "tabs tabbed", run: () => Hypr.dispatch("hl.dsp.group.toggle()") },
+        { id: "zoomIn", group: "Windows", name: "Magnify the screen", symbol: "zoom_in", words: "zoom magnifier larger", run: () => root.tool("zoom(0.35)") },
+        { id: "zoomOut", group: "Windows", name: "Magnify the screen less", symbol: "zoom_out", run: () => root.tool("zoom(-0.26)") },
+        { id: "zoomReset", group: "Windows", name: "Magnifier off", symbol: "search_off", run: () => root.tool("zoom(0)") },
+        { id: "rescueWindows", group: "Windows", name: "Rescue lost windows", desc: "Those that are outside of every screen", symbol: "sos", run: () => root.tool("rescue()") },
+        { id: "closeAll", group: "Windows", name: "Close all windows of this workspace", symbol: "close", run: () => root.tool("close_all()") },
+        { id: "gameMode", group: "Windows", name: "Game mode", desc: "No animations, gaps or popups", symbol: "sports_esports", words: "performance", run: () => Modes.game = !Modes.game },
+        { id: "focusMode", group: "Windows", name: "Focus mode", desc: "Hides what distracts from this window", symbol: "center_focus_strong", words: "concentrate zen quiet", run: () => Modes.focus = !Modes.focus },
+        { id: "dock", group: "Windows", name: "Dock on or off", symbol: "dock_to_bottom", run: () => Config.dock.enabled = !Config.dock.enabled },
+        { id: "switch", hidden: true, run: () => Switcher.step(1) },
+        { id: "switchBack", hidden: true, run: () => Switcher.step(-1) },
+        { id: "switchDone", hidden: true, run: () => Switcher.finish() },
+        { id: "switchCancel", hidden: true, run: () => Switcher.cancel() },
 
         // ----- session -----
         { id: "lock", group: "Session", name: "Lock", desc: "Lock the screen", symbol: "lock", locked: true, run: () => Visibilities.locked = true },
@@ -66,6 +110,7 @@ Singleton {
 
         // ----- notifications -----
         { id: "dnd", group: "Notifications", name: "Do not disturb", desc: "Hold back notification popups", symbol: "notifications_off", locked: true, run: () => Notifs.toggleDnd() },
+        { id: "quietHour", group: "Notifications", name: "Do not disturb for an hour", symbol: "notifications_paused", run: () => Notifs.quietFor(60) },
         { id: "clearNotifications", group: "Notifications", name: "Clear notifications", desc: "Dismiss all of them", symbol: "clear_all", run: () => Notifs.clearAll() },
 
         // ----- sound and music -----
@@ -73,6 +118,7 @@ Singleton {
         { id: "volumeDown", group: "Sound", name: "Quieter", symbol: "volume_down", locked: true, run: () => Audio.decrement() },
         { id: "volumeMute", group: "Sound", name: "Mute", symbol: "volume_off", locked: true, run: () => Audio.toggleMute() },
         { id: "micMute", group: "Sound", name: "Mute the microphone", symbol: "mic_off", locked: true, run: () => Audio.toggleMicMute() },
+        { id: "nextOutput", group: "Sound", name: "Switch the speakers", desc: "Or headphones: the next ones in the list", symbol: "speaker_group", words: "output device headphones", locked: true, run: () => Audio.nextOutput() },
         { id: "mediaToggle", group: "Sound", name: "Play or pause", symbol: "play_pause", words: "music video", locked: true, run: () => Players.playPause() },
         { id: "mediaNext", group: "Sound", name: "Next track", symbol: "skip_next", locked: true, run: () => Players.next() },
         { id: "mediaPrev", group: "Sound", name: "Previous track", symbol: "skip_previous", locked: true, run: () => Players.previous() },

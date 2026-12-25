@@ -71,6 +71,11 @@ function M.run(keys, command, what)
     add(keys, what, hl.dsp.exec_cmd(M.cli .. " " .. command), nil, with_ctrl(keys))
 end
 
+-- Something that Hyprland does by itself: a dispatcher or a Lua function
+function M.direct(keys, what, dispatcher, options)
+    add(keys, what, dispatcher, options, with_ctrl(keys))
+end
+
 function M.hardware(key, name, what, options)
     options = options or {}
     options.locked = true

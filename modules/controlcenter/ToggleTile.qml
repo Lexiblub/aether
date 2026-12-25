@@ -11,6 +11,7 @@ StyledRect {
     property string sublabel: ""
     property bool checked: false
     property bool expandable: false
+    property bool expanded: false
 
     signal toggled()
     signal expandClicked()
@@ -59,7 +60,7 @@ StyledRect {
 
         IconButton {
             visible: root.expandable
-            icon: "chevron_right"
+            icon: root.expanded ? "expand_less" : "chevron_right"
             iconSize: Appearance.font.large
             iconColor: root.checked ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
             onClicked: root.expandClicked()

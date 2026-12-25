@@ -52,8 +52,6 @@ end
 
 ----------------------------------------------------------------- windows -------
 
-local put_away = "special:minimized"
-
 -- Shows an empty workspace, and the second time what was there before
 local came_from
 function M.show_desktop()
@@ -67,8 +65,20 @@ function M.show_desktop()
     end
 end
 
-function M.minimize()
-    hl.dispatch(hl.dsp.window.move({ workspace = put_away, follow = false }))
+-- A workspace that lies on top of the others. part: how much of the height it covers
+function M.scratchpad(name, command, part)
+    local place = "special:" .. name
+    local screen = hl.get_active_monitor()
+    if part < 1 and screen then
+        local h = (screen.transform % 2 == 1 and screen.width or screen.height) / screen.scale
+        hl.workspace_rule({ workspace = place, gaps_out = { top = 6, left = 60, right = 60, bottom = math.floor(h * (1 - part)) }, animation = "slidevert" })
+    end
+    local shown = hl.get_active_special_workspace()
+    local there = hl.get_workspace(place)
+    hl.dispatch(hl.dsp.workspace.toggle_special(name))
+    if command ~= "" and not (shown and shown.name == place) and not (there and there.windows > 0) then
+        hl.exec_cmd(command, { workspace = place })
+    end
 end
 
 -- A small window in the corner that stays on top, on every workspace

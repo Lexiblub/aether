@@ -9,11 +9,11 @@ ColumnLayout {
 
     property string label: ""
     property var items: []
-    property var fields: []         // { key, placeholder, part: how much of the width }
+    property var fields: []         // { key, placeholder, part: how much of the width, number }
 
     signal edited(var list)
 
-    function change(index: int, key: string, value: string): void {
+    function change(index: int, key: string, value): void {
         if ((items[index]?.[key] ?? "") !== value)
             edited(items.map((item, i) => i === index ? Object.assign({}, item, { [key]: value }) : item));
     }
@@ -41,7 +41,7 @@ ColumnLayout {
                     Layout.preferredWidth: 1000 * (modelData.part ?? 1)
                     text: root.items[row.index]?.[modelData.key] ?? ""
                     placeholderText: modelData.placeholder
-                    onEditingFinished: root.change(row.index, modelData.key, text)
+                    onEditingFinished: root.change(row.index, modelData.key, modelData.number ? parseFloat(text) || 0 : text)
                 }
             }
 
@@ -55,6 +55,6 @@ ColumnLayout {
     TextButton {
         text: "Add"
         icon: "add"
-        onClicked: root.edited([...root.items, Object.fromEntries(root.fields.map(f => [f.key, ""]))])
+        onClicked: root.edited([...root.items, {}])
     }
 }

@@ -14,9 +14,20 @@ Singleton {
 
     property alias appearance: appearanceJson
     property alias bar: barJson
+    property alias controlcenter: controlcenterJson
     property alias launcher: launcherJson
     property alias apps: appsJson
+    property alias windows: windowsJson
+    property alias dock: dockJson
+    property alias corners: cornersJson
     property alias notifs: notifsJson
+    property alias sound: soundJson
+    property alias media: mediaJson
+    property alias time: timeJson
+    property alias agenda: agendaJson
+    property alias todo: todoJson
+    property alias notes: notesJson
+    property alias updates: updatesJson
     property alias osd: osdJson
     property alias wallpaper: wallpaperJson
     property alias weather: weatherJson
@@ -30,7 +41,15 @@ Singleton {
     property alias rotation: rotationJson
 
     function save(): void {
-        view.writeAdapter();
+        if (!view.broken)
+            view.writeAdapter();
+    }
+
+    Timer {
+        id: complain
+        interval: 3000
+        onTriggered: Quickshell.execDetached(["notify-send", "--app-name=Aether", "--icon=dialog-warning", "--urgency=critical",
+            "A typing mistake in config.json", "Changes in the settings are not saved until it is repaired. Run aether doctor to see the line."])
     }
 
     FileView {
@@ -39,7 +58,23 @@ Singleton {
         path: `${Paths.config}/config.json`
         watchChanges: true
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        Component.onCompleted: waitForJob()     // so that nothing starts with the defaults
+
+        // With a typing mistake in the file nothing gets saved, or the rest of it would be lost
+        property bool broken: false
+        onLoaded: {
+            try {
+                JSON.parse(text());
+                broken = false;
+            } catch (e) {
+                broken = true;
+            }
+        }
+        onBrokenChanged: complain.running = broken
+        onAdapterUpdated: {
+            if (!broken)
+                writeAdapter();
+        }
         onLoadFailed: err => {
             // First run without installer: create the file from defaults.
             if (err === FileViewError.FileNotFound)
@@ -64,7 +99,17 @@ Singleton {
                 id: barJson
                 property string position: "left"          // left | right | top | bottom
                 property bool floating: false
+                property bool islands: false              // three separate pieces instead of one
+                property string hide: "never"             // never | always (until the pointer touches the edge)
                 property int size: 44
+                property list<string> screens: []         // names such as "eDP-1", none = on every screen
+                // What is where, see services/BarModules.qml for all of them
+                property list<string> start: ["launcher", "workspaces"]
+                property list<string> center: ["window"]
+                property list<string> end: ["privacy", "recording", "timers", "updates", "media", "tray", "keyboard", "status", "clock", "power"]
+                property list<var> buttons: []            // your own: { name, icon, command, right, text, every }
+                property string workspaceStyle: "dots"    // dots | numbers | icons
+                property bool showDate: false
                 property bool showWorkspaces: true
                 property int workspaceCount: 5
                 property bool showActiveWindow: true
@@ -74,6 +119,14 @@ Singleton {
                 property bool clock24h: true
                 property bool showStatusIcons: true
                 property bool showBattery: true
+            }
+
+            property JsonObject controlcenter: JsonObject {
+                id: controlcenterJson
+                // Which tiles, in this order. See services/Tiles.qml, or the pencil in the control center
+                property list<string> tiles: ["wifi", "bluetooth", "dnd", "keepAwake", "nightLight", "darkMode", "autoRotate", "gameMode"]
+                // The parts below them, in this order: sliders, battery, media, weather, stats, notifications
+                property list<string> cards: ["sliders", "battery", "media", "weather", "stats", "notifications"]
             }
 
             property JsonObject launcher: JsonObject {
@@ -94,11 +147,99 @@ Singleton {
                 property string terminal: ""              // "" = the first one found
             }
 
+            property JsonObject windows: JsonObject {
+                id: windowsJson
+                property bool switcherPictures: true      // Alt + Tab shows what is in the windows
+                property bool overviewLive: false         // moving pictures in the overview. Costs battery
+                property real dropdownHeight: 0.5         // the terminal that drops down, part of the screen
+                property list<var> scratchpads: []        // { name, command }
+            }
+
+            property JsonObject dock: JsonObject {
+                id: dockJson
+                property bool enabled: false
+                property string position: "bottom"        // bottom | left | right | top
+                property string hide: "windows"           // never | windows (when there are some) | always
+                property int iconSize: 46
+                property bool launcher: true
+                property bool badges: true                // unread notifications
+            }
+
+            property JsonObject corners: JsonObject {
+                id: cornersJson
+                // An action for each corner of the screen, see 'aether actions'. "" = nothing
+                property string topLeft: ""
+                property string topRight: ""
+                property string bottomLeft: ""
+                property string bottomRight: ""
+            }
+
             property JsonObject notifs: JsonObject {
                 id: notifsJson
                 property int popupTimeout: 5000
                 property bool actionOnClick: true
                 property int maxVisible: 4
+                property string position: "top-right"     // top-left | top | top-right | bottom-left | bottom | bottom-right
+                property bool group: true                 // by app, in the control center
+                property int past: 30                     // remembered after they are gone, until you log out. 0 = none
+                property string sound: ""                 // "" = silent, "default" or a sound file
+                property bool quietHours: false
+                property string quietFrom: "22:00"
+                property string quietTo: "07:00"
+                property bool quietWhileSharing: true     // no popups while others see your screen
+                property bool quietInFullscreen: false
+                property list<var> rules: []              // { app, show: quiet | never, sound: false }
+            }
+
+            property JsonObject sound: JsonObject {
+                id: soundJson
+                property int step: 5                      // percent, for the volume keys
+                property bool boost: false                // up to 150 %
+            }
+
+            property JsonObject media: JsonObject {
+                id: mediaJson
+                property bool lyrics: false               // privacy: opt-in, asks lrclib.net for each song
+            }
+
+            property JsonObject time: JsonObject {
+                id: timeJson
+                property string sound: "alarm"            // of timers and alarms: "" = silent, or a sound file
+                property int snooze: 5                    // minutes
+                property int work: 25                     // pomodoro, in minutes
+                property int rest: 5
+                property int longRest: 15
+                property bool pomodoroQuiet: true         // do not disturb while you focus
+                property list<string> places: []          // world clocks: "Asia/Tokyo"
+                property int breakEvery: 0                // minutes until you should look away, 0 = never
+                property bool screenTime: false           // privacy: opt-in, how long you use which app
+            }
+
+            property JsonObject agenda: JsonObject {
+                id: agendaJson
+                property int remind: 10                   // minutes before an appointment, 0 = no reminders
+                property list<string> folders: ["~/.local/share/vdirsyncer", "~/.calendars", "~/.local/share/khal/calendars"]
+                property list<var> links: []              // privacy: opt-in, asks these addresses: { name, url }
+                property int weekStart: 1                 // 0 = Sunday, 1 = Monday, 6 = Saturday
+                property bool weekNumbers: false
+            }
+
+            property JsonObject todo: JsonObject {
+                id: todoJson
+                property string file: "~/.local/share/aether/todo.md"
+            }
+
+            property JsonObject notes: JsonObject {
+                id: notesJson
+                property string folder: "~/Documents/Notes"
+            }
+
+            property JsonObject updates: JsonObject {
+                id: updatesJson
+                property bool check: false                // privacy: opt-in, asks the package servers
+                property int every: 6                     // hours
+                property bool news: true                  // from archlinux.org, if there is something to know before an update
+                property int tell: 25                     // a notification from this many on, 0 = never
             }
 
             property JsonObject osd: JsonObject {

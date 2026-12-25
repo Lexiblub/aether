@@ -5,6 +5,7 @@ import qs.widgets
 
 RowLayout {
     id: root
+    opacity: enabled ? 1 : 0.4
 
     property string label: ""
     property string desc: ""

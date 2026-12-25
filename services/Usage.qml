@@ -35,9 +35,9 @@ Singleton {
 
     FileView {
         path: `${Paths.state}/usage.json`
-        blockLoading: true
         printErrors: false
         onAdapterUpdated: writeAdapter()
+        Component.onCompleted: waitForJob()     // before anyone changes a value
 
         adapter: JsonAdapter {
             id: memory

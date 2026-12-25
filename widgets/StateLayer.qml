@@ -11,8 +11,11 @@ Rectangle {
     property color layerColor: Theme.overSurface
     property alias cursorShape: mouse.cursorShape
     property alias enabled: mouse.enabled
+    property alias buttons: mouse.acceptedButtons
 
     signal clicked()
+    signal rightClicked()
+    signal middleClicked()
 
     anchors.fill: parent
     radius: parent?.radius ?? 0
@@ -31,6 +34,6 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onClicked: event => event.button === Qt.RightButton ? root.rightClicked() : event.button === Qt.MiddleButton ? root.middleClicked() : root.clicked()
     }
 }

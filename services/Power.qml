@@ -57,9 +57,9 @@ Singleton {
     // Survives a restart, so a reboot on battery still returns to your profile
     FileView {
         path: `${Paths.state}/power.json`
-        blockLoading: true
         printErrors: false
         onAdapterUpdated: writeAdapter()
+        Component.onCompleted: waitForJob()     // before anyone changes a value
 
         adapter: JsonAdapter {
             id: memory

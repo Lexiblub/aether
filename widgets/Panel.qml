@@ -17,6 +17,27 @@ PanelWindow {
     property int padding: Appearance.padding.large
     default property alias content: inner.data
 
+    // Next to the bar, beside what it was opened from
+    property bool nextToBar: false
+    readonly property string side: Config.bar.position
+    readonly property bool upright: side === "left" || side === "right"
+    readonly property real offset: {
+        const room = upright ? screen?.height ?? 0 : screen?.width ?? 0;
+        const size = upright ? implicitHeight : implicitWidth;
+        const gap = Appearance.padding.normal;
+        const at = Visibilities.along < 0 ? room : Visibilities.along - size / 2;
+        return Math.max(gap, Math.min(room - size - gap, at));
+    }
+
+    anchors.left: nextToBar && side !== "right"
+    anchors.right: nextToBar && side === "right"
+    anchors.top: nextToBar && side !== "bottom"
+    anchors.bottom: nextToBar && side === "bottom"
+    margins.left: !nextToBar ? 0 : upright ? Appearance.padding.normal : offset
+    margins.right: !nextToBar ? 0 : Appearance.padding.normal
+    margins.top: !nextToBar ? 0 : upright ? offset : Appearance.padding.normal
+    margins.bottom: !nextToBar ? 0 : Appearance.padding.normal
+
     visible: Visibilities.current === name
     color: "transparent"
     WlrLayershell.namespace: `aether-${name}`

@@ -9,7 +9,7 @@ Item {
 
     property string name: ""            // icon name, path or URL
     property real size: Appearance.font.larger
-    property alias symbol: symbol.text
+    property string symbol: "select_window_2"
 
     implicitWidth: size
     implicitHeight: size
@@ -21,12 +21,13 @@ Item {
         asynchronous: true
     }
 
-    MaterialIcon {
-        id: symbol
+    Loader {
         anchors.centerIn: parent
-        visible: image.source.toString() === "" || image.status === Image.Error
-        text: "select_window_2"
-        font.pixelSize: root.size
-        color: Theme.overSurfaceVariant
+        active: image.source.toString() === "" || image.status === Image.Error
+        sourceComponent: MaterialIcon {
+            text: root.symbol
+            font.pixelSize: Math.round(root.size)
+            color: Theme.overSurfaceVariant
+        }
     }
 }

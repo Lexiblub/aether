@@ -17,7 +17,8 @@ Singleton {
     property real lastIdle: 0
     property int samples: 0
 
-    readonly property bool watching: Visibilities.controlcenter
+    property int watchers: 0         // others that show them: the bar, the task manager
+    readonly property bool watching: (Visibilities.controlcenter || watchers > 0) && !Visibilities.locked
     onWatchingChanged: samples = lastTotal = 0
 
     Timer {

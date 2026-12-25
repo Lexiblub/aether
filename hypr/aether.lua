@@ -11,4 +11,6 @@
 
 require("aether-startup")
 require("aether-rules")
+require("aether-layouts")
 require("aether-binds")
+require("aether-settings")

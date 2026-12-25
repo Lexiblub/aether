@@ -9,45 +9,6 @@ ColumnLayout {
     spacing: Appearance.padding.large
 
     SettingsGroup {
-        title: "NOTIFICATIONS"
-
-        OptionSlider {
-            label: "Popup timeout"
-            value: Config.notifs.popupTimeout
-            from: 2000; to: 15000; stepSize: 500
-            fmt: v => `${(v / 1000).toFixed(1)}s`
-            onMoved: v => Config.notifs.popupTimeout = Math.round(v)
-        }
-
-        OptionSlider {
-            label: "Popups at once"
-            value: Config.notifs.maxVisible
-            from: 1; to: 8; stepSize: 1
-            fmt: v => `${Math.round(v)}`
-            onMoved: v => Config.notifs.maxVisible = Math.round(v)
-        }
-
-        OptionToggle {
-            label: "Click opens the app"
-            desc: "For notifications that support it"
-            checked: Config.notifs.actionOnClick
-            onToggled: v => Config.notifs.actionOnClick = v
-        }
-    }
-
-    SettingsGroup {
-        title: "ON-SCREEN DISPLAY"
-
-        OptionSlider {
-            label: "OSD timeout"
-            value: Config.osd.timeout
-            from: 500; to: 4000; stepSize: 100
-            fmt: v => `${(v / 1000).toFixed(1)}s`
-            onMoved: v => Config.osd.timeout = Math.round(v)
-        }
-    }
-
-    SettingsGroup {
         title: "LOCK SCREEN"
 
         OptionToggle {

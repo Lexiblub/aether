@@ -13,7 +13,16 @@
   "bar": {
     "position": "left",
     "floating": false,
+    "islands": false,
+    "hide": "never",
     "size": 44,
+    "screens": [],
+    "start": ["launcher", "workspaces"],
+    "center": ["window"],
+    "end": ["privacy", "recording", "timers", "updates", "media", "tray", "keyboard", "status", "clock", "power"],
+    "buttons": [],
+    "workspaceStyle": "dots",
+    "showDate": false,
     "showWorkspaces": true,
     "workspaceCount": 5,
     "showActiveWindow": true,
@@ -23,6 +32,10 @@
     "clock24h": true,
     "showStatusIcons": true,
     "showBattery": true
+  },
+  "controlcenter": {
+    "tiles": ["wifi", "bluetooth", "dnd", "keepAwake", "nightLight", "darkMode", "autoRotate", "gameMode"],
+    "cards": ["sliders", "battery", "media", "weather", "stats", "notifications"]
   },
   "launcher": {
     "maxResults": 8,
@@ -38,10 +51,77 @@
     "pinned": [],
     "terminal": ""
   },
+  "windows": {
+    "switcherPictures": true,
+    "overviewLive": false,
+    "dropdownHeight": 0.5,
+    "scratchpads": []
+  },
+  "dock": {
+    "enabled": false,
+    "position": "bottom",
+    "hide": "windows",
+    "iconSize": 46,
+    "launcher": true,
+    "badges": true
+  },
+  "corners": {
+    "topLeft": "",
+    "topRight": "",
+    "bottomLeft": "",
+    "bottomRight": ""
+  },
   "notifs": {
     "popupTimeout": 5000,
     "actionOnClick": true,
-    "maxVisible": 4
+    "maxVisible": 4,
+    "position": "top-right",
+    "group": true,
+    "past": 30,
+    "sound": "",
+    "quietHours": false,
+    "quietFrom": "22:00",
+    "quietTo": "07:00",
+    "quietWhileSharing": true,
+    "quietInFullscreen": false,
+    "rules": []
+  },
+  "sound": {
+    "step": 5,
+    "boost": false
+  },
+  "media": {
+    "lyrics": false
+  },
+  "time": {
+    "sound": "alarm",
+    "snooze": 5,
+    "work": 25,
+    "rest": 5,
+    "longRest": 15,
+    "pomodoroQuiet": true,
+    "places": [],
+    "breakEvery": 0,
+    "screenTime": false
+  },
+  "agenda": {
+    "remind": 10,
+    "folders": ["~/.local/share/vdirsyncer", "~/.calendars", "~/.local/share/khal/calendars"],
+    "links": [],
+    "weekStart": 1,
+    "weekNumbers": false
+  },
+  "todo": {
+    "file": "~/.local/share/aether/todo.md"
+  },
+  "notes": {
+    "folder": "~/Documents/Notes"
+  },
+  "updates": {
+    "check": false,
+    "every": 6,
+    "news": true,
+    "tell": 25
   },
   "osd": {
     "timeout": 1500

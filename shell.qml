@@ -3,6 +3,7 @@
 
 import QtQuick
 import Quickshell
+import qs.config
 import qs.services
 import qs.widgets
 import qs.modules.background
@@ -16,27 +17,53 @@ import qs.modules.shortcuts
 import qs.modules.assistant
 import qs.modules.capture
 import qs.modules.controlcenter
+import qs.modules.dashboard
+import qs.modules.dock
+import qs.modules.edges
+import qs.modules.keys
 import qs.modules.launcher
+import qs.modules.media
+import qs.modules.overview
 import qs.modules.session
 import qs.modules.settings
+import qs.modules.switcher
 
 ShellRoot {
     Background {}
     Bar {}
-    NotificationPopups {}
-    Osd {}
+    Dock {}
+    HotCorners {}
     LockScreen {}
     Shortcuts {}
     IpcHandlers {}
 
     // Everything below is only loaded while it is in use
+    LazyLoader {
+        active: Notifs.popups.length > 0 && !Visibilities.controlcenter     // it lists them, too
+        NotificationPopups {}
+    }
+    LazyLoader {
+        active: Indicator.visible
+        Osd {}
+    }
+    LazyLoader {
+        active: Switcher.shown
+        SwitcherPanel {}
+    }
     PanelLoader { name: "launcher"; file: "launcher/Launcher.qml" }
     PanelLoader { name: "controlcenter"; file: "controlcenter/ControlCenter.qml" }
+    PanelLoader { name: "dashboard"; file: "dashboard/Dashboard.qml" }
     PanelLoader { name: "session"; file: "session/SessionMenu.qml" }
+    PanelLoader { name: "media"; file: "media/MediaPanel.qml" }
     PanelLoader { name: "capture"; file: "capture/CapturePanel.qml" }
     PanelLoader { name: "assistant"; file: "assistant/Assistant.qml" }
+    PanelLoader { name: "overview"; file: "overview/Overview.qml" }
+    PanelLoader { name: "keys"; file: "keys/Keys.qml"; remember: 5 }
     PanelLoader { name: "settings"; file: "settings/SettingsWindow.qml"; remember: 0 }
 
     // These work in the background. Nothing on screen would start them.
-    Component.onCompleted: [Power, Idle, KeyboardLight, ScreenRotation]
+    property var background: [Power, Idle, KeyboardLight, ScreenRotation,
+        Config.agenda.remind > 0 ? Agenda : null,
+        Config.time.breakEvery > 0 ? Breaks : null,
+        Config.time.screenTime ? ScreenTime : null]
 }

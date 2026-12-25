@@ -6,6 +6,7 @@ import qs.services
 import qs.utils
 import "../../utils/Calc.js" as Calc
 import "../../utils/Fuzzy.js" as Fuzzy
+import "../../utils/When.js" as When
 
 /**
  * Where the launcher's results come from.
@@ -35,6 +36,7 @@ Scope {
         { key: "=", symbol: "calculate", name: "Calculator", hint: "2 + 2,  5 km in miles,  15% of 80,  days until 24 dec" },
         { key: ">", symbol: "bolt", name: "Actions", hint: "Everything Aether can do" },
         { key: "#", symbol: "select_window", name: "Windows", hint: "Go to an open window" },
+        { key: "%", symbol: "web_asset", name: "This window", hint: thisWindow.target?.title || "What to do with this window" },
         { key: "?", symbol: "travel_explore", name: "Web", hint: "Search the web, or for example:  yt cats" },
         { key: "$", symbol: "terminal", name: "Command", hint: "Run a command" },
         { key: ",", symbol: "text_snippet", name: "Snippets", hint: "Insert a text you saved" },
@@ -48,7 +50,7 @@ Scope {
     onActiveChanged: {
         if (!active)
             return;
-        Windows.refresh();
+        Windows.refresh(() => thisWindow.find());
         ClipboardSvc.refresh();
         commands.running = true;
     }
@@ -63,6 +65,7 @@ Scope {
         case "=": return calculate(needle, true);
         case ">": return ranked(Actions.usable(), a => [a.name, a.words, a.desc], actionResult, 0);
         case "#": return ranked(Windows.clients, w => [w.title, w.app], windowResult, 0);
+        case "%": return ranked(thisWindow.all, a => [a.name, a.desc], a => a, 0);
         case "?": return searchWeb(needle);
         case "$": return runCommand();
         case ",": return ranked(Config.launcher.snippets, s => [s.name, s.text], snippetResult, 0);
@@ -121,7 +124,7 @@ Scope {
         last.push(...searchWeb(needle).slice(0, 1));
         if (Config.ai.enabled)
             last.push({ name: `Ask the assistant: ${needle}`, symbol: "smart_toy", run: () => Visibilities.open("assistant", needle), later: true });
-        return [...calculate(needle, false), ...colors(), ...found.slice(0, 40), ...last];
+        return [...writeDown(needle), ...calculate(needle, false), ...colors(), ...found.slice(0, 40), ...last];
     }
 
     function appResult(app): var {
@@ -156,6 +159,32 @@ Scope {
                 { name: "Force it to quit", desc: "What is not saved gets lost", symbol: "dangerous", later: true, run: () => Windows.kill(w.address) }
             ]
         };
+    }
+
+    WindowActions {
+        id: thisWindow
+    }
+
+    // ----- "timer 10m tea", "todo buy milk", "event tomorrow 15:00 dentist" -----
+
+    function writeDown(text: string): list<var> {
+        const words = text.match(/^(timer|alarm|wake me|remind(?: me)?|event|todo|to do|note)\s+(\S.*)$/i);
+        if (!words)
+            return [];
+        const kind = words[1].toLowerCase(), what = words[2];
+        if (/^to ?do$/.test(kind))
+            return [{ name: what, desc: "Add to the to-do list", symbol: "add_task", big: true, run: () => Todo.add(what) }];
+        if (kind === "note")
+            return [{ name: what, desc: "Write it down", symbol: "note_add", big: true, run: () => { Notes.create(); Notes.edit(what); Notes.save(); } }];
+        const t = When.parse(what);
+        if (!t)
+            return [{ name: "When? For example: 10m tea, or at 15:30 call Kim", symbol: "schedule", stay: true, run: () => {} }];
+        const when = t.length ? `in ${When.duration(t.length)}` : t.day && kind === "event" ? `${When.describe(t.at).split(",")[0]}, all day` : When.describe(t.day ? t.at + 9 * 3600000 : t.at);
+        const often = t.days.length ? `, ${When.dayNames(t.days)}` : "";
+        if (kind === "event")
+            return [{ name: t.label || "What is it?", desc: `Into the calendar: ${when}${often}`, symbol: "event", big: true, stay: !t.label,
+                run: () => { if (t.label) Agenda.add(what, new Date().setHours(0, 0, 0, 0)); } }];
+        return [{ name: t.label || (t.length ? "Timer" : "Alarm"), desc: `Rings ${when}${often}`, symbol: t.length ? "timer" : "alarm", big: true, run: () => { Timers.start(what); Indicator.say("timer", when); } }];
     }
 
     // ----- sums -----
@@ -248,7 +277,9 @@ Scope {
         stdout: StdioCollector {
             onStreamFinished: root.ownCommands = text.split(/^=/m).slice(1).map(block => {
                 const [file, ...lines] = block.trim().split("\n");
-                const said = Object.fromEntries(lines.map(l => [l.slice(0, l.indexOf(":")), l.slice(l.indexOf(":") + 1).trim()]));
+                const said = {};
+                for (const l of lines)
+                    said[l.slice(0, l.indexOf(":"))] = l.slice(l.indexOf(":") + 1).trim();
                 return { path: `${Paths.config}/commands/${file}`, name: said.name || file.replace(/\.\w+$/, "").replace(/[-_]/g, " "),
                     desc: said.desc ?? "", icon: said.icon ?? "", words: said.words ?? "", terminal: /^(yes|true)$/i.test(said.terminal ?? "") };
             })
@@ -411,7 +442,7 @@ Scope {
 
     FileView {
         id: hosts
-        readonly property list<string> list: loaded ? [...text().matchAll(/^\s*Host\s+(.+)$/gim)].flatMap(m => m[1].trim().split(/\s+/)).filter(h => !/[*?!]/.test(h)) : []
+        readonly property list<string> list: loaded ? (text().match(/^\s*Host\s+.+$/gim) ?? []).join(" ").split(/\s+/).filter(h => h && !/^host$/i.test(h) && !/[*?!]/.test(h)) : []
         path: root.mode.key === "@" ? `${Paths.home}/.ssh/config` : ""
         printErrors: false
     }

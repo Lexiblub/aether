@@ -1,7 +1,9 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Wayland
 import QtQuick
+import qs.config
 
 /**
  * The open windows, and what can be done with them. The list is not kept up to date all
@@ -14,6 +16,24 @@ Singleton {
     property list<var> clients: []
 
     readonly property string hiddenPlace: "special:minimized"
+
+    /** The screen in use. */
+    readonly property var screen: [...Quickshell.screens].find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0] ?? null
+
+    /** A window covers the whole screen in use. */
+    readonly property bool fullscreen: ToplevelManager.activeToplevel?.fullscreen ?? false
+
+    // The window in use, or the last one while a panel has the keyboard
+    property string last: ""
+
+    Connections {
+        target: Hyprland
+        function onActiveToplevelChanged(): void {
+            const address = Hyprland.activeToplevel?.address;
+            if (address)
+                root.last = `0x${address}`;
+        }
+    }
 
     function refresh(done): void {
         Hypr.json("clients", list => {
@@ -86,6 +106,38 @@ Singleton {
             if (last)
                 focus(last.address);
         });
+    }
+
+    /** How a workspace arranges its windows: "dwindle", "master", "lua:grid"... For good. */
+    function setLayout(workspace: string, layout: string): void {
+        const place = /^\d+$/.test(workspace) || workspace.startsWith("special:") ? workspace : `name:${workspace}`;
+        HyprConf.changeNow("workspaces", Object.assign({}, HyprConf.workspaces, { [place]: Object.assign({}, HyprConf.workspaces[place], { layout }) }));
+        layoutChanged();
+    }
+
+    signal layoutChanged()
+
+    readonly property list<string> layouts: ["dwindle", "master", "scrolling", "monocle", "lua:grid", "lua:center"]
+
+    function nextLayout(): void {
+        Hypr.json("activeworkspace", ws => {
+            const next = layouts[(layouts.indexOf(ws.tiledLayout) + 1) % layouts.length];
+            setLayout(ws.name, next);
+            Indicator.say("auto_awesome_mosaic", next.replace("lua:", ""));
+        });
+    }
+
+    /**
+     * Shows or hides a workspace that lies on top of the others. If nothing is on it, it
+     * starts the command there. 'part' is how much of the screen's height it covers.
+     */
+    function scratchpad(name: string, command: string, part: real): void {
+        Hypr.run(`require("aether-tools").scratchpad(${Hypr.lua(name)}, ${Hypr.lua(command)}, ${part})`, null);
+    }
+
+    function openScratchpad(name: string): void {
+        const pad = Config.windows.scratchpads.find(p => p.name === name);
+        scratchpad(pad ? pad.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "scratchpad", pad?.command ?? "", 1);
     }
 
     function close(address: string): void {

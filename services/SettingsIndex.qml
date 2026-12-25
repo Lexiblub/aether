@@ -15,10 +15,14 @@ Singleton {
     readonly property list<var> pages: [
         { id: "appearance", icon: "palette", label: "Appearance", file: "AppearancePage.qml" },
         { id: "bar", icon: "space_dashboard", label: "Bar", file: "BarPage.qml" },
+        { id: "windows", icon: "select_window_2", label: "Windows and dock", words: "overview switcher corners scratchpad rules", file: "WindowsPage.qml" },
+        { id: "notifications", icon: "notifications", label: "Notifications", words: "popups do not disturb quiet hours osd", file: "NotificationsPage.qml" },
+        { id: "sound", icon: "volume_up", label: "Sound", words: "volume speakers microphone mixer lyrics", file: "SoundPage.qml" },
         { id: "launcher", icon: "search", label: "Launcher", words: "snippets commands terminal currency", file: "LauncherPage.qml" },
         { id: "modules", icon: "tune", label: "Modules", file: "ModulesPage.qml" },
         { id: "power", icon: "battery_android_bolt", label: "Power", file: "PowerPage.qml" },
         { id: "ai", icon: "smart_toy", label: "AI", file: "AiPage.qml" },
+        { id: "time", icon: "calendar_today", label: "Time and calendar", words: "clock alarm timer pomodoro agenda todo notes world screen", file: "TimePage.qml" },
         { id: "weather", icon: "partly_cloudy_day", label: "Weather", file: "WeatherPage.qml" },
         { id: "security", icon: "shield", label: "Security", file: "SecurityPage.qml" },
         { id: "about", icon: "info", label: "About", file: "AboutPage.qml" }
