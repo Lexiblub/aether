@@ -69,6 +69,9 @@ fi
 
 echo ":: Removing files..."
 rm -f "$HOME/.local/bin/aether"
+for link in "${XDG_DATA_HOME:-$HOME/.local/share}"/{bash-completion/completions/aether,fish/vendor_completions.d/aether.fish}; do
+    [[ ! -L "$link" ]] || rm -f "$link"
+done
 rm -f "$QS_LINK"
 rm -rf "$DATA_DIR" "${XDG_CACHE_HOME:-$HOME/.cache}/aether"
 

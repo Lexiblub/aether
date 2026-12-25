@@ -97,6 +97,9 @@ package() {
 
     # CLI
     install -Dm755 bin/aether "$pkgdir/usr/bin/aether"
+    install -Dm644 completions/aether.bash "$pkgdir/usr/share/bash-completion/completions/aether"
+    install -Dm644 completions/_aether "$pkgdir/usr/share/zsh/site-functions/_aether"
+    install -Dm644 completions/aether.fish "$pkgdir/usr/share/fish/vendor_completions.d/aether.fish"
 
     # Clipboard history
     install -Dm644 scripts/aether-clipboard.service "$pkgdir/usr/lib/systemd/user/aether-clipboard.service"

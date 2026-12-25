@@ -79,7 +79,8 @@ StyledRect {
                             { icon: "notifications_active", text: "Ring", run: () => Phone.ring(row.modelData) },
                             { icon: "upload_file", text: "Send a file", run: () => picker.choose(`Send to ${row.modelData.name}`, [], file => Phone.sendFile(row.modelData, file)) },
                             { icon: "content_paste_go", text: "Send what I copied", run: () => Phone.sendClipboard(row.modelData) },
-                            { icon: "folder_open", text: "Its files", run: () => Phone.browse(row.modelData) }
+                            { icon: "folder_open", text: "Its files", run: () => Phone.browse(row.modelData) },
+                            ...(Plugins.mains.phonescreen ? [{ icon: "mobile_screen_share", text: "Its screen", run: () => Plugins.mains.phonescreen.start("screen") }] : [])
                         ]
 
                         TextButton {

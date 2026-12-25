@@ -176,17 +176,57 @@ do_action() {
     esac
 }
 
+# What could come next, for the completion of your shell: one per line, then <tab> and what it does.
+# It gets the words that are already there
+candidates() {
+    local line spec name
+    names() { printf '%s\n' "$@"; }
+    case "$#:${1:-}" in
+        0:)
+            usage | sed -n 's/^  aether \([a-z].*[^ ]\)   *\([^ ].*\)$/\1\t\2/p' | while IFS=$'\t' read -r spec line; do
+                [[ "$spec" =~ ^[a-z-]+(\ \|\ [a-z-]+)*$ ]] || spec="${spec%% *}"
+                for name in ${spec//|/ }; do printf '%s\t%s\n' "$name" "$line"; done
+            done | sort -u -t $'\t' -k 1,1 ;;
+        1:do) ! running || ipc "do" list | sed 's/^\([^\t]*\)\t\([^\t]*\).*/\1\t\2/' ;;
+        1:toggle) sed -n 's/.*PanelLoader { name: "\([a-z]*\)".*/\1/p' "$SHELL_DIR/shell.qml" ;;
+        1:shot) names region window screen text code pin ;;
+        1:record) names toggle part ;;
+        1:brightness) names up down ;;
+        1:light) names up down toggle ;;
+        1:rotate) names auto normal left-up right-up bottom-up ;;
+        1:scheme) { names dynamic color; find "$SHELL_DIR/themes" "$CONF_DIR/themes" -name '*.json' -printf '%f\n' 2>/dev/null | sed 's/\.json$//'; } | sort -u ;;
+        1:get | 1:set | 1:reset) ! running || ipc options get "" | sed '1s/^=//' |
+            jq -r 'paths(type != "object") as $p | select($p | all(type == "string")) | "\($p | join("."))\t\(getpath($p) | tojson | .[0:60])"' ;;
+        2:set) [[ "$(running && ipc options get "$2")" != @(=true|=false) ]] || names true false toggle ;;
+        1:plugin) names list add on off remove update ;;
+        2:plugin) find "$SHELL_DIR/plugins" "$CONF_DIR/plugins" -mindepth 2 -maxdepth 2 -name plugin.json 2>/dev/null | while IFS= read -r line; do
+                name="${line%/plugin.json}"
+                printf '%s\t%s\n' "${name##*/}" "$(jq -r '.name // ""' "$line" 2>/dev/null)"
+            done | sort -u -t $'\t' -k 1,1 ;;
+        1:webapp) names add list remove ;;
+        1:login-screen) names install remove status sync ;;
+        *:extras) sed -n '/^[^#]/p' "$SHELL_DIR/data/extras.tsv" | awk -F '\t' '$2 ~ /^[a-z0-9]/ { split($2, p, " "); print p[1] "\t" $3 }' ;;
+    esac
+}
+
 # A menu for your own scripts. Fails if nothing was chosen.
 #   choice="$(printf '%s\n' Work Home | aether menu -p 'Which profile?')" || exit
 menu() {
     local question="" choice
     [[ "${1:-}" == -p ]] && question="${2:-}"
-    MENU="$(mktemp -d "${XDG_RUNTIME_DIR:?}/aether-menu.XXXXXX")"
-    trap 'rm -rf "$MENU"' EXIT
+    MENU="$(mktemp -d "${XDG_RUNTIME_DIR:?}/aether-menu.XXXXXX")" WATCH=""
+    trap '[[ -z "$WATCH" ]] || kill "$WATCH" 2>/dev/null || true; rm -rf "$MENU"' EXIT
     cat > "$MENU/items"
     printf '%s' "$question" > "$MENU/prompt"
     mkfifo "$MENU/answer"
     [[ "$(ipc launcher open "menu:$MENU")" == ok ]] || { echo "EE The screen is locked." >&2; exit 1; }
+    # If the shell ends in the meantime, nobody else would answer
+    local shell
+    shell="$(qs "${INSTANCE[@]}" list --json 2>/dev/null | jq -r '.[0].pid // empty' 2>/dev/null || true)"
+    if [[ "$shell" ]]; then
+        while kill -0 "$shell" 2>/dev/null; do sleep 1; done && : > "$MENU/answer" &
+        WATCH=$!
+    fi </dev/null >/dev/null 2>&1
     choice="$(cat "$MENU/answer")"
     [[ -n "$choice" ]] || exit 1
     printf '%s\n' "$choice"
@@ -549,6 +589,7 @@ case "$cmd" in
     dnd)           ensure_running; ipc notifs toggleDnd ;;
     extras)        shift; if (($#)); then "$SHELL_DIR/scripts/extras.sh" install "$@"; else "$SHELL_DIR/scripts/extras.sh" ask; fi ;;
     keys)          keys "${2:-}" ;;
+    complete)      shift; candidates "$@" ;;
     doctor)        doctor ;;
     update)        update ;;
     uninstall)

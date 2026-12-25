@@ -346,6 +346,44 @@ ColumnLayout {
             color: Theme.error
             text: Vpn.error
         }
+        OptionSelect {
+            visible: Vpn.list.length > 0 || Config.network.vpn !== ""
+            label: "Switch on by itself"
+            desc: "In every network that you do not trust"
+            entries: [{ name: "None", value: "" }, ...Vpn.list.map(v => ({ name: v.name, value: v.id }))]
+            current: Config.network.vpn
+            onSelected: v => Config.network.vpn = v
+        }
+        OptionToggle {
+            visible: Config.network.vpn !== "" && Vpn.place !== ""
+            label: Vpn.place === "Cable" ? "Trust networks with a cable" : `Trust this network: ${Vpn.place}`
+            desc: "Here it stays off, unless you switch it on"
+            checked: Config.network.trusted.includes(Vpn.place)
+            onToggled: v => Config.network.trusted = v ? [...Config.network.trusted, Vpn.place] : Config.network.trusted.filter(p => p !== Vpn.place)
+        }
+        Flow {
+            id: trusted
+            readonly property var others: [...Config.network.trusted].filter(p => p !== Vpn.place)
+            Layout.fillWidth: true
+            visible: Config.network.vpn !== "" && others.length > 0
+            spacing: Appearance.padding.small
+            StyledText {
+                height: 36
+                verticalAlignment: Text.AlignVCenter
+                text: "You also trust"
+                color: Theme.overSurfaceVariant
+            }
+            Repeater {
+                model: trusted.others
+                TextButton {
+                    required property string modelData
+                    kind: "tonal"
+                    icon: "close"
+                    text: modelData
+                    onClicked: Config.network.trusted = Config.network.trusted.filter(p => p !== modelData)
+                }
+            }
+        }
         TextButton {
             icon: "add"
             text: "Add one from a file"

@@ -9,6 +9,8 @@ file:/usr/lib/NetworkManager/VPN/nm-openvpn-service.name	networkmanager-openvpn	
 cmd:fprintd-list	fprintd	Fingerprint	If this laptop has a reader. Then switch it on in Settings, Security	fingerprint		
 cmd:fwupdmgr	fwupd	New firmware	For the mainboard, the disk and more, together with the other updates	memory		
 cmd:timeshift snapper	timeshift	Go back in time	Snapshots of the system before each update. Set it up once with: sudo timeshift --create	history		
+cmd:reflector	reflector	Fast package servers	Looks for the best ones once a week	speed	reflector.timer	
+cmd:gnome-disks	gnome-disk-utility	Disks	Formats sticks, writes images to them, and checks disks	hard_drive		
 cmd:ufw firewall-cmd	ufw	Firewall	Keeps others in the same network out. Then switch it on in Settings, Security	shield		
 cmd:lpstat	cups system-config-printer avahi nss-mdns	Printers	Also finds those in your network	print	cups.socket avahi-daemon.service	
 cmd:ddcutil	ddcutil	Other screens	The brightness of screens that you plug in	monitor		
@@ -17,6 +19,8 @@ cmd:magick	imagemagick poppler	Convert files	Pictures and PDFs, from the launche
 cmd:mpv	mpv	Internet radio	And calm sounds, and a mirror with the camera. Plays videos, too	radio		radio
 file:/usr/lib/ladspa/librnnoise_ladspa.so	noise-suppression-for-voice	Microphone without noise	Others only hear your voice. Then switch it on in Settings, Sound	record_voice_over		
 cmd:restic	restic fuse3	Backups	Encrypted copies of your files, on another disk or a server	settings_backup_restore		backups
+cmd:tailscale	tailscale	Tailscale	Reach your other devices from everywhere. Afterwards once: sudo tailscale up --operator=$USER	hub	tailscaled.service	tailscale
+cmd:scrcpy	scrcpy	Phone in a window	Use an Android phone with the mouse and the keyboard	mobile_screen_share		phonescreen
 cmd:wayvnc	wayvnc	A tablet as a second screen	Or a phone, or another laptop	tablet_android		secondscreen
 cmd:yt-dlp	yt-dlp ffmpeg	Download videos	And their sound, from very many pages	download		download
 cmd:openrgb	openrgb	Lights in the color of the theme	Keyboard, mouse and more	keyboard_external_input		rgb
@@ -34,3 +38,4 @@ app:files	nautilus	A file manager	Files	folder
 app:pictures	loupe	A program for pictures	Image Viewer	image		
 app:pdf	papers	A program for PDFs	Papers	picture_as_pdf		
 app:text	gnome-text-editor	A text editor		edit_note		
+cmd:fcitx5	fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool	Chinese, Japanese, Korean	Then add the one for your language: fcitx5-chinese-addons, fcitx5-mozc or fcitx5-hangul	translate		

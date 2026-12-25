@@ -34,9 +34,11 @@ This document is the contract.
   yours, never logged, and never appear in `ps` output (a pipe passes them to `curl`).
 - The passwords of Wi-Fi and VPN connections go to NetworkManager through stdin, never
   through a command line, which other users could read. NetworkManager keeps them.
-- The extension `passwords` reads from `pass` or `rbw`. It never writes a password down. One
-  that it copied is marked as a secret, so that no clipboard history keeps it, and is gone
-  after 45 seconds.
+- The extension `passwords` reads from `pass`, `gopass`, `rbw` or `op`. It never writes a
+  password down. One that it copied is marked as a secret, so that no clipboard history keeps
+  it, and is gone after 45 seconds.
+- The extension `phonescreen` lets a phone listen in the Wi-Fi only if you switch on "Also
+  without the cable". The phone still asks before it obeys a new computer.
 - `aether backup` writes only settings. There are no passwords and no keys in the file.
   Before `aether restore` changes anything, it lists every command and program in the file.
 - Links to calendars often work like a password. They are in `config.json`, so they are

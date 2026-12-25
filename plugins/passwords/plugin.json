@@ -1,7 +1,7 @@
 {
     "name": "Passwords",
-    "description": "Copies or types passwords from pass or Bitwarden. Type \"pw\" and a name in the launcher.",
+    "description": "Copies or types passwords from pass, Bitwarden or 1Password. Type \"pw\" and a name in the launcher.",
     "icon": "password",
-    "needs": "pass, or rbw for Bitwarden",
+    "needs": "pass or gopass, rbw for Bitwarden, or op for 1Password",
     "main": "Main.qml"
 }

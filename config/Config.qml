@@ -456,6 +456,8 @@ Singleton {
                 property string hotspotName: ""           // "" = the name of this laptop
                 property bool count: false                // privacy: opt-in, writes down how much data each network used
                 property int limit: 0                     // GB a month on a limited network when to say so, 0 = never
+                property string vpn: ""                   // the VPN that switches itself on: its UUID, or tailscale, mullvad, warp-cli, nordvpn
+                property list<string> trusted: []         // but not in these networks: names of Wi-Fis, or "Cable"
             }
 
             property JsonObject drives: JsonObject {

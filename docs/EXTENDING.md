@@ -155,7 +155,8 @@ Settings → Extensions or with `aether plugin on <name>`:
 | `graphics` | which graphics card works, for laptops with two of them | `supergfxctl` or `envycontrol`, both from the AUR |
 | `home` | lights, scenes, heating and more of Home Assistant. Favorites become tiles, keys and corners | a key from Home Assistant |
 | `mail` | how many mails are unread, and from whom. For every service with IMAP | `python`, and a keyring for the password |
-| `passwords` | copies or types passwords: `pw github` in the launcher | `pass`, or `rbw` for Bitwarden |
+| `passwords` | copies or types passwords: `pw github` in the launcher | `pass` or `gopass`, `rbw` for Bitwarden, or `op` for 1Password |
+| `phonescreen` | the screen of an Android phone in a window, to use it with the mouse and the keyboard. And its camera as a webcam | `scrcpy`, for the webcam also `v4l2loopback-dkms` |
 | `prayer` | the Islamic prayer times of your place, calculated here, with a call if you like, the Islamic date and the direction to Makkah | |
 | `projects` | the launcher finds the projects of VS Code, Zed, JetBrains and their relatives, and folders with git in them | |
 | `radio` | internet radio | `mpv` |
@@ -165,6 +166,7 @@ Settings → Extensions or with `aether plugin on <name>`:
 | `share` | files to and from a phone, with a QR code | `python` |
 | `song` | what song is this? | `songrec` |
 | `seasons` | snow, rain, leaves, petals or fireflies on the desktop: with the season, or like outside. Rests on battery and behind windows | |
+| `tailscale` | your other devices: copy their addresses, log in, send files, go into the internet through one of them. `ts nas` in the launcher | `tailscale` |
 | `translate` | selected text, text on the screen, or `tl good morning` in the launcher | `translate-shell` |
 | `waves` | bars that dance to the music | `cava` |
 

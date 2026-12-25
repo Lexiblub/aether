@@ -11,8 +11,9 @@
 #   * Nothing outside ~/.local/share/aether, ~/.local/bin, ~/.config/quickshell,
 #     ~/.config/aether, ~/.config/systemd/user and ~/.local/state/aether is
 #     written, apart from the empty folders ~/Pictures/Screenshots and
-#     ~/Videos/Recordings, and with one exception: a marked block at the top of
-#     your hyprland.lua, added ONLY if you say yes.
+#     ~/Videos/Recordings, two links for the tab key in bash and fish, and with
+#     one exception: a marked block at the top of your hyprland.lua, added ONLY
+#     if you say yes.
 #   * Existing files are backed up with a timestamp suffix, never overwritten.
 #   * Use --dry-run to see every action without executing anything.
 #
@@ -294,6 +295,11 @@ run mkdir -p "$QS_DIR" "$BIN_DIR"
 [[ -d "$QS_DIR/aether" && ! -L "$QS_DIR/aether" ]] && set_aside "$QS_DIR/aether"
 run ln -sfn "$DATA_DIR" "$QS_DIR/aether"
 run ln -sf "$DATA_DIR/bin/aether" "$BIN_DIR/aether"
+# So that the tab key knows what 'aether' can do. For zsh, docs/CONFIGURING.md tells how
+SHARE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
+run mkdir -p "$SHARE_DIR/bash-completion/completions" "$SHARE_DIR/fish/vendor_completions.d"
+run ln -sf "$DATA_DIR/completions/aether.bash" "$SHARE_DIR/bash-completion/completions/aether"
+run ln -sf "$DATA_DIR/completions/aether.fish" "$SHARE_DIR/fish/vendor_completions.d/aether.fish"
 
 case ":$PATH:" in
     *":$BIN_DIR:"*) ;;

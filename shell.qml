@@ -117,6 +117,7 @@ ShellRoot {
         Config.filters.gray > 0 || Config.filters.invert || Config.filters.blind || Config.filters.soft > 0 ? Filters : null,
         Config.drives.watch || Config.drives.health || Config.drives.lowSpace > 0 ? Drives : null,
         Config.network.count ? Traffic : null,
+        Config.network.vpn ? Vpn : null,
         Config.agenda.remind > 0 ? Agenda : null,
         Config.time.breakEvery > 0 ? Breaks : null,
         Config.sound.equalizer || Config.sound.cleanMicrophone ? SoundEffects : null,

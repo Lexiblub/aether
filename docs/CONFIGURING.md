@@ -26,6 +26,9 @@ aether set bar.showClock toggle   # on or off
 aether reset bar.position         # back to the default
 ```
 
+The tab key completes all of this in bash and fish. For zsh, put this into your `.zshrc`, above
+`compinit`: `fpath+=(~/.local/share/aether/completions)`
+
 Your calendar, your to-do list, the pictures of web apps and the speech model for dictation are
 in `~/.local/share/aether-data`. What Aether remembers, such as the wallpaper, is in
 `~/.local/state/aether`.
@@ -437,6 +440,8 @@ to lock the screen before the laptop sleeps.
 | `network.hotspotName` | `""` | empty: the name of this laptop |
 | `network.count` | `false` | counts how much data each network needs in a month |
 | `network.limit` | `0` | says so when a network that you marked as limited has used that many GB in a month, `0` = never |
+| `network.vpn` | `""` | the VPN that switches itself on in every network that you do not trust: its UUID (`nmcli connection` shows it), or `tailscale`, `mullvad`, `warp-cli`, `nordvpn` |
+| `network.trusted` | `[]` | the networks where it stays off: names of Wi-Fis, or `"Cable"` |
 | `drives.watch` | `true` | USB sticks, cards and disks |
 | `drives.tell` | `true` | a notification for a new one |
 | `drives.automount` | `false` | makes them readable at once |
