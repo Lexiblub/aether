@@ -193,6 +193,6 @@ Scope {
     ]
     readonly property var tiles: [
         { id: "backups", name: "Backup", icon: () => "settings_backup_restore", sub: () => opened ? "Open. A click closes it" : state, on: () => running || opened,
-            run: () => opened ? close() : running ? worker.running = false : place ? start(true) : Visibilities.open("settings", "extensions") }
+            run: () => opened ? close() : running ? worker.running = false : place ? start(true) : Plugins.settings("backups") }
     ]
 }

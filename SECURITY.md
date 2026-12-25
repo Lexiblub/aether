@@ -142,6 +142,7 @@ the complete list:
 | Extension `backups` | the disk or the server that you choose, through `restic` | once you chose one. Everything is encrypted before it leaves this laptop |
 | Extension `download` | the page behind the link, through `yt-dlp` | when you download something |
 | Extension `feeds` | the pages that you enter | every hour, or as often as you choose. Pictures in them are not fetched |
+| Extension `mail` | the mail servers that you enter, encrypted | every 5 minutes, or as often as you choose. It reads who wrote and the subject, and changes nothing unless you mark a mail as read |
 | Extension `radio` | `all.api.radio-browser.info` for the search, and the stations | when you search or listen |
 | Extension `translate` | Google Translate, through `translate-shell` | when you ask for a translation. It gets the text |
 | Extension `song` | Shazam, through `songrec` | when you ask. It gets a fingerprint of a few seconds of sound, not the sound |

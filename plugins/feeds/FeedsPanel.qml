@@ -42,7 +42,7 @@ Panel {
             }
             IconButton {
                 icon: "settings"
-                onClicked: Visibilities.open("settings", "extensions")
+                onClicked: Plugins.settings("feeds")
                 Hint { text: "Choose the feeds" }
             }
         }
@@ -143,10 +143,15 @@ Panel {
             Layout.fillWidth: true
             visible: text !== ""
             wrapMode: Text.Wrap
-            text: !win.main.addresses.length ? "There are no feeds yet. Add the address of a page in the settings, for example lwn.net."
-                : win.main.problems.map(f => `${win.main.nameOf(f)}: ${f.problem}`).join("\n")
-            color: win.main.addresses.length ? Theme.error : Theme.overSurfaceVariant
+            text: win.main.problems.map(f => `${win.main.nameOf(f)}: ${f.problem}`).join("\n")
+            color: Theme.error
             font.pixelSize: Appearance.font.small
+        }
+        TextButton {
+            visible: !win.main.addresses.length
+            icon: "add"
+            text: "Add pages"
+            onClicked: Plugins.settings("feeds")
         }
     }
 

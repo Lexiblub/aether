@@ -147,6 +147,7 @@ Settings → Extensions or with `aether plugin on <name>`:
 | `download` | saves videos, or only their sound, from the pages that yt-dlp knows | `yt-dlp`, `ffmpeg` |
 | `feeds` | headlines of the pages that you choose, in the bar, on the desktop and with `news` in the launcher | `python` |
 | `games` | the launcher finds games from Steam, Lutris and Heroic | |
+| `mail` | how many mails are unread, and from whom. For every service with IMAP | `python`, and a keyring for the password |
 | `passwords` | copies or types passwords: `pw github` in the launcher | `pass`, or `rbw` for Bitwarden |
 | `projects` | the launcher finds the projects of VS Code, Zed, JetBrains and their relatives, and folders with git in them | |
 | `radio` | internet radio | `mpv` |
@@ -302,6 +303,9 @@ Useful things to call:
 |---|---|
 | `Plugins.option(id, key, otherwise)`, `Plugins.setOption(id, key, value)` | what it remembers |
 | `Plugins.path(id, file)` | the path of a file in its folder, for scripts |
+| `Plugins.settings(id)` | opens its options |
+| `Regularly { minutes: 60; onDue: … }` from `qs.services` | says when it is time to ask a server again. Not without a network, with limited data or while the screen is locked |
+| `OptionSecret { name: "…" }` from `qs.modules.settings` | a password that goes into the keyring. `scripts/secret.sh get <name>` prints it |
 | `Apps.copy(text)`, `Apps.insert(text)`, `Apps.openWith(address)`, `Apps.terminal([command])` | |
 | `Indicator.say(symbol, text)` | a short message at the lower edge |
 | `Theme.primary`, `Theme.overSurface`, `Appearance.padding.normal`, … from `qs.config` | colors and sizes. They change with the settings |

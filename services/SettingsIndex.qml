@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.config
 import qs.utils
 import "../utils/Fuzzy.js" as Fuzzy
 
@@ -49,9 +50,13 @@ Singleton {
     function search(text: string): var {
         if (!reader.running && options.length === 0)
             reader.running = true;
+        if (!Plugins.looked)
+            Plugins.look();
+        const extensions = pages.find(p => p.id === "extensions");
         const found = [
             ...Fuzzy.rank(text, pages, p => [p.label, p.words]).map(r => ({ page: r.item, label: r.item.label, desc: "Settings", score: r.score - 30 })),
-            ...Fuzzy.rank(text, options, o => [o.label, o.desc]).map(r => ({ page: r.item.page, label: r.item.label, desc: `Settings  ·  ${r.item.page.label}`, option: r.item.label, score: r.score - 70 }))
+            ...Fuzzy.rank(text, options, o => [o.label, o.desc]).map(r => ({ page: r.item.page, label: r.item.label, desc: `Settings  ·  ${r.item.page.label}`, option: r.item.label, score: r.score - 70 })),
+            ...Fuzzy.rank(text, Plugins.list, p => [p.name, p.description]).map(r => ({ page: extensions, label: r.item.name, desc: `Settings  ·  Extensions${Config.plugins.on.includes(r.item.id) ? "" : "  ·  off"}`, option: r.item.name, score: r.score - 80 }))
         ];
         return found.filter(f => f.score > 480).sort((a, b) => b.score - a.score).map(f => ({
             name: f.label, desc: f.desc, symbol: f.page.icon, score: f.score, page: f.page, option: f.option ?? "", later: true,

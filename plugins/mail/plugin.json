@@ -1,0 +1,8 @@
+{
+    "name": "Mail",
+    "description": "How many unread mails there are, and who wrote them. For every mail service that speaks IMAP.",
+    "icon": "mail",
+    "main": "Main.qml",
+    "bar": "Bar.qml",
+    "settings": "Settings.qml"
+}

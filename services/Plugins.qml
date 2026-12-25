@@ -64,6 +64,11 @@ Singleton {
         return Config.plugins.options[id]?.[key] ?? otherwise;
     }
 
+    /** Opens its options in the settings app. */
+    function settings(id: string): void {
+        Visibilities.open("settings", `extensions/${find(id)?.name ?? ""}`);
+    }
+
     function setOption(id: string, key: string, value: var): void {
         Config.plugins.options = Object.assign({}, Config.plugins.options, { [id]: Object.assign({}, Config.plugins.options[id], { [key]: value }) });
     }
@@ -141,8 +146,8 @@ Singleton {
         }
         const wrong = {};
         for (const p of active) {
-            // Look for mistakes in all of its parts, to be able to tell about them
-            for (const file of [p.bar, p.widget, p.settings, p.main]) {
+            // Look for mistakes in its parts, to be able to tell about them. The settings follow when somebody opens them
+            for (const file of [p.bar, p.widget, p.main]) {
                 const part = file ? Qt.createComponent(file) : null;
                 if (part?.status === Component.Error)
                     wrong[p.id] = part.errorString().replace(/file:\/\/\S*\//g, "").trim();
