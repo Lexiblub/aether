@@ -22,7 +22,7 @@ BarButton {
 
     function start(command: string): void {
         if (command)
-            Quickshell.execDetached(["sh", "-c", command]);
+            Apps.run(["sh", "-c", command], {}, "");
         if (button.text)
             soon.restart();
     }

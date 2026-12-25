@@ -17,7 +17,7 @@ Scope {
 
     Process {
         running: true
-        command: ["sh", "-c", 'd=$(xdg-user-dir DESKTOP 2>/dev/null); [ -n "$d" ] && [ "$d" != "$HOME" ] && [ "$d" != "$HOME/" ] || d="$HOME/Desktop"; [ -d "$d" ] && echo "$d"']
+        command: ["sh", "-c", 'd=$(xdg-user-dir DESKTOP 2>/dev/null); [ -n "$d" ] && [ "$d" != "$HOME" ] && [ "$d" != "$HOME/" ] || d="$HOME/Desktop"; mkdir -p "$d" && echo "$d"']
         stdout: StdioCollector {
             onStreamFinished: root.folder = text.trim()
         }
@@ -25,7 +25,7 @@ Scope {
 
     FolderListModel {
         id: files
-        folder: Paths.url(root.folder)
+        folder: Paths.folderUrl(root.folder)
         showDirsFirst: true
         nameFilters: ["*"]
         sortField: FolderListModel.Name

@@ -10,9 +10,8 @@ Item {
     property real gap: 3
     property color color: Theme.primary
     readonly property var main: Plugins.mains.waves
-    property bool watching: visible
+    property bool watching: false       // whether someone could see it now
 
-    visible: main?.on ?? Players.isPlaying
     Component.onCompleted: watch(watching)
     Component.onDestruction: watch(false)
     onWatchingChanged: watch(watching)

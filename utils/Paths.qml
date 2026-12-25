@@ -30,4 +30,9 @@ Singleton {
     function url(path: string): string {
         return path ? `file://${path.split("/").map(encodeURIComponent).join("/").replace(/'/g, "%27")}` : "";
     }
+
+    /** The same for the folder of a FolderListModel, which decodes it twice. */
+    function folderUrl(path: string): string {
+        return url(path).replace(/%/g, "%25");
+    }
 }

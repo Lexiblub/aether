@@ -43,7 +43,7 @@ Singleton {
         // "hyprctl dispatch exit" was the default before Hyprland 0.55. It no longer works.
         const own = Config.session.logoutCommand;
         if (own && own !== "hyprctl dispatch exit")
-            Quickshell.execDetached(["sh", "-c", own]);
+            Apps.run(["sh", "-c", own], {}, "");
         else
             Hyprland.dispatch("hl.dsp.exit()");
     }
@@ -101,7 +101,7 @@ Singleton {
     // ends this if Aether is gone, so the button always does something.
     Process {
         running: Config.power.button !== "system"
-        command: ["systemd-inhibit", "--what=handle-power-key", "--mode=block", "--who=Aether", "--why=Decides what the power button does", "cat"]
+        command: ["systemd-inhibit", "--no-ask-password", "--what=handle-power-key", "--mode=block", "--who=Aether", "--why=Decides what the power button does", "cat"]
         stdinEnabled: true
     }
 

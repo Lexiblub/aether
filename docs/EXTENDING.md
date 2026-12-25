@@ -302,8 +302,8 @@ What `main` may have:
 | `tiles` | a list of `{ id, name, icon(), sub(), on(), run() }` for the control center |
 | `results(text)` | returns rows for the launcher, see below |
 | `forFile(path)` | returns rows for a file that the launcher found |
-| `media` | a `Component` that the music panel shows |
-| `playing` | `true` while it plays something itself |
+| `media` | a `Component` that the music panel shows while something plays |
+| `playing` | `true` while it plays something itself. If it has this, `media` is only shown then |
 
 A row for the launcher is `{ name, desc, symbol, run() }`. It may also have:
 

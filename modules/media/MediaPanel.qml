@@ -13,6 +13,7 @@ Panel {
     implicitHeight: Math.min(layout.implicitHeight + padding * 2, room * 0.86)
     nextToBar: true
 
+    readonly property bool busy: Players.active !== null || Plugins.active.some(p => Plugins.mains[p.id]?.playing)
     readonly property bool singing: Config.media.lyrics && win.visible
     onSingingChanged: Lyrics.wanted = singing
     Component.onCompleted: Lyrics.wanted = singing
@@ -36,12 +37,13 @@ Panel {
             Loader {
                 required property string modelData
                 Layout.fillWidth: true
+                visible: (Plugins.mains[modelData]?.playing ?? win.busy) && item?.implicitHeight > 0
                 sourceComponent: Plugins.mains[modelData]?.media ?? null
             }
         }
 
         StyledText {
-            visible: Players.active === null && !Plugins.active.some(p => Plugins.mains[p.id]?.playing)
+            visible: !win.busy
             Layout.alignment: Qt.AlignHCenter
             Layout.margins: Appearance.padding.large
             text: "Nothing plays right now"

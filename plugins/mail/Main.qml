@@ -145,7 +145,7 @@ Scope {
         if (/^https?:/.test(how))
             Apps.openWith(how);
         else if (how)
-            Quickshell.execDetached(how.split(/\s+/));
+            Apps.run(how.split(/\s+/), {}, "");
         else if (page && !program.found)
             Apps.openWith(page);
         else

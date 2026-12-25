@@ -316,7 +316,7 @@ ColumnLayout {
             visible: paper.ready
             icon: "add"
             text: "Add a printer, and more settings"
-            onClicked: Quickshell.execDetached(["sh", "-c", "command -v system-config-printer >/dev/null && exec system-config-printer; exec xdg-open http://localhost:631/admin"])
+            onClicked: Apps.run(["sh", "-c", "command -v system-config-printer >/dev/null && exec system-config-printer; exec xdg-open http://localhost:631/admin"], {}, "")
         }
         Note {
             text: !paper.ready ? "Needs the package cups, and its service: systemctl enable --now cups.socket" : paper.printers.length ? "Most printers in the same network appear by themselves." : "There is none yet. Most printers in the same network appear by themselves, if avahi and nss-mdns are installed."

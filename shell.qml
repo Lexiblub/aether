@@ -78,7 +78,7 @@ ShellRoot {
     PanelLoader { name: "session"; file: "session/SessionMenu.qml" }
     PanelLoader { name: "media"; file: "media/MediaPanel.qml" }
     PanelLoader { name: "capture"; file: "capture/Selector.qml"; remember: 5 }
-    PanelLoader { name: "share"; file: "capture/SharePicker.qml"; remember: 0 }
+    PanelLoader { name: "sharing"; file: "capture/SharePicker.qml"; remember: 0 }
     PanelLoader { name: "assistant"; file: "assistant/Assistant.qml" }
     PanelLoader { name: "overview"; file: "overview/Overview.qml" }
     PanelLoader { name: "keys"; file: "keys/Keys.qml"; remember: 5 }

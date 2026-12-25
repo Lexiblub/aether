@@ -3,7 +3,6 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import qs.config
-import qs.utils
 
 /** Your own commands for when something happens. They find out more in $AETHER_VALUE. */
 Singleton {
@@ -37,7 +36,7 @@ Singleton {
     function fire(event: string, value: string): void {
         for (const hook of Config.hooks.commands)
             if (hook.event === event && hook.command)
-                Quickshell.execDetached({ command: ["sh", "-c", hook.command], environment: { AETHER_EVENT: event, AETHER_VALUE: value }, workingDirectory: Paths.home });
+                Apps.run(["sh", "-c", hook.command], { AETHER_EVENT: event, AETHER_VALUE: value }, "");
     }
 
     // While Aether starts, everything seems to change. That does not count.

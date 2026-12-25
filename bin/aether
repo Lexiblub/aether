@@ -45,6 +45,15 @@ patience() {
     fi
 }
 
+# Halves the memory on systems like Arch, where the kernel hands out memory in pieces of 2 MB:
+# without this, half of each piece stays empty. Read by jemalloc, which Quickshell uses.
+# Paths.clean takes it away again for the programs that Aether starts.
+thrift() {
+    case "${MALLOC_CONF:-}" in
+        "" | narenas:2,*) export MALLOC_CONF="narenas:2,thp:never,background_thread:true,dirty_decay_ms:3000,muzzy_decay_ms:0" ;;
+    esac
+}
+
 # Keeps the shell running. It is the lock screen too: if it disappeared while the
 # screen was locked, nothing but a new shell could unlock it. Quickshell restarts
 # itself after a crash, but not when the system kills it to free up memory.
@@ -54,6 +63,7 @@ supervise() {
     icons="$(jq -r '.appearance.iconTheme // empty' "$CONF_DIR/config.json" 2>/dev/null || true)"
     [[ -z "$icons" ]] || export QS_ICON_THEME="$icons"
     patience
+    thrift
     while :; do
         started=$SECONDS code=0
         qs -p "$SHELL_DIR" --no-duplicate || code=$?
@@ -556,7 +566,7 @@ update() {
 
 cmd="${1:-}"
 case "$cmd" in
-    "")            folders; patience; exec qs -p "$SHELL_DIR" --no-duplicate ;;
+    "")            folders; patience; thrift; exec qs -p "$SHELL_DIR" --no-duplicate ;;
     daemon)        if running; then echo ":: already running"; else start; echo ":: started"; fi ;;
     autostart)     exec "$SHELL_DIR/scripts/autostart.sh" login ;;
     restart)       quit; start; echo ":: restarted" ;;

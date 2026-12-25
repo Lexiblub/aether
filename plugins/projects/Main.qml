@@ -48,13 +48,13 @@ Scope {
     function open(project: var): void {
         const command = editor || project.command;
         if (/^vscode-remote:/.test(project.address))            // on another computer
-            return Quickshell.execDetached([project.command, "--folder-uri", project.address]);
+            return Apps.run([project.command, "--folder-uri", project.address], {}, "");
         if (command)
-            return Quickshell.execDetached([...command.split(" "), project.path]);
+            return Apps.run([...command.split(" "), project.path], {}, "");
         // A folder with git that no editor knows: the one that knows the latest project, or a terminal
         const other = list.find(p => p.command)?.command;
         if (other)
-            Quickshell.execDetached([other, project.path]);
+            Apps.run([other, project.path], {}, "");
         else
             Apps.terminalIn(project.path);
     }

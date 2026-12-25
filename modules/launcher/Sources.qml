@@ -269,7 +269,7 @@ Scope {
             return ownCommands.map(commandResult);
         return [
             { name: needle, desc: "Run in a terminal", symbol: "terminal", run: () => Apps.terminal(["bash", "-c", needle], true) },
-            { name: needle, desc: "Run without a window", symbol: "play_arrow", run: () => Quickshell.execDetached({ command: ["bash", "-c", needle], workingDirectory: Paths.home }) }
+            { name: needle, desc: "Run without a window", symbol: "play_arrow", run: () => Apps.run(["bash", "-c", needle], {}, "") }
         ];
     }
 
@@ -279,7 +279,7 @@ Scope {
 
     function commandResult(c): var {
         return { key: `command:${c.path}`, name: c.name, desc: c.desc || "Your own command", symbol: c.icon || "code", later: true,
-            run: () => c.terminal ? Apps.terminal([c.path], true) : Quickshell.execDetached({ command: [c.path], workingDirectory: Paths.home }) };
+            run: () => c.terminal ? Apps.terminal([c.path], true) : Apps.run([c.path], {}, "") };
     }
 
     Process {
@@ -400,7 +400,7 @@ Scope {
                 more: () => [
                     ...(program ? [
                         { name: "Add it to the apps", desc: "Moves it to ~/Applications, and the launcher shows it like the others", symbol: "library_add", run: () => Apps.addAppImage(path) },
-                        { name: "Only start it", desc: "This is a program. Start it if you know where it comes from", symbol: "play_arrow", run: () => Quickshell.execDetached(["sh", "-c", 'chmod u+x -- "$1" && exec "$1"', "sh", path]) }
+                        { name: "Only start it", desc: "This is a program. Start it if you know where it comes from", symbol: "play_arrow", run: () => Apps.run(["sh", "-c", 'chmod u+x -- "$1" && exec "$1"', "sh", path], {}, "") }
                     ] : []),
                     ...Plugins.forFile(path),
                     { name: "Open its folder", symbol: "folder_open", run: () => Apps.openWith(folder) },

@@ -25,8 +25,8 @@ Singleton {
             .map(m => ({ id: m[1], app: m[2], title: m[3], address: `0x${parseInt(m[4]).toString(16)}` }));
         workspaces = places(workspaceList.text());
         Windows.refresh(null);          // for the pictures of them
-        Visibilities.open("share", "");
-        if (Visibilities.current === "share")
+        Visibilities.open("sharing", "");
+        if (Visibilities.current === "sharing")
             return `${Quickshell.processId}`;
         root.folder = "";
         return "locked";
@@ -64,20 +64,20 @@ Singleton {
             return;
         Quickshell.execDetached(["timeout", "2", "sh", "-c", '[ -p "$1" ] && printf "%s\\n" "$2" > "$1"', "sh", `${folder}/answer`, what ? `[SELECTION]${remember ? "r" : ""}/${what}` : "nothing"]);
         folder = "";
-        Visibilities.close("share");
+        Visibilities.close("sharing");
     }
 
     /** Lets you drag over the part that may be seen. */
     function choosePart(): void {
         const kept = folder;
         folder = "";            // closing the panel is no answer this time
-        Visibilities.close("share");
+        Visibilities.close("sharing");
         Capture.choosePart(part => {
             folder = kept;
             if (part)
                 answer(`region:${part.screen}@${part.x},${part.y},${part.w},${part.h}`);
             else
-                Visibilities.open("share", "");
+                Visibilities.open("sharing", "");
         });
     }
 

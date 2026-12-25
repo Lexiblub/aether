@@ -22,7 +22,7 @@ Panel {
     readonly property int columns: Math.max(1, Math.floor((area.width + Appearance.padding.normal) / (210 + Appearance.padding.normal)))
     readonly property real cell: (area.width + Appearance.padding.normal) / columns - Appearance.padding.normal
 
-    name: "share"
+    name: "sharing"
     implicitWidth: Math.min((screen?.width ?? 1200) * 0.9, 740)
     implicitHeight: Math.min(all.implicitHeight + padding * 2, room * 0.85)
 

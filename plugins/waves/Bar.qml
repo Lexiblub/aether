@@ -15,7 +15,6 @@ BarItem {
             id: waves
             anchors.fill: parent
             anchors.margins: 5
-            visible: true
             watching: Players.isPlaying
             count: 6
             gap: 2

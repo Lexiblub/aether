@@ -14,7 +14,8 @@ Scope {
         && (Battery.pluggedIn || !Battery.present || Plugins.option("waves", "onBattery", false))
 
     property Component media: Waves {
-        implicitHeight: 48
+        implicitHeight: root.on ? 48 : 0
+        watching: Players.isPlaying && Visibilities.current === "media"
     }
 
     onOnChanged: {

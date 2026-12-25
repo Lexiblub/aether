@@ -13,7 +13,6 @@ Item {
 
     Waves {
         anchors.fill: parent
-        visible: true
         opacity: main?.on ? 1 : 0
         watching: Players.isPlaying && !(Hyprland.focusedWorkspace?.toplevels.values.length)
         color: Theme.alpha(Theme.primary, 0.85)

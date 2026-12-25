@@ -62,8 +62,16 @@ Singleton {
         if (app.runInTerminal)
             terminal(command, false);
         else
-            Quickshell.execDetached({ command, workingDirectory: app.workingDirectory || Paths.home, environment: fast && fastCard ? fastCard.env : {} });
+            run(command, fast && fastCard ? fastCard.env : {}, app.workingDirectory);
         Usage.count(`app:${app.id}`);
+    }
+
+    // What bin/aether sets to save memory is only meant for Aether itself
+    readonly property var clean: /^narenas:2,/.test(Quickshell.env("MALLOC_CONF") ?? "") ? ({ MALLOC_CONF: null }) : ({})
+
+    /** Starts a program of yours, in your home folder if you do not name another one. */
+    function run(command: var, env: var, folder: string): void {
+        Quickshell.execDetached({ command, workingDirectory: folder || Paths.home, environment: Object.assign({}, clean, env) });
     }
 
     // ----- laptops with two graphics cards -----
@@ -174,11 +182,7 @@ Singleton {
 
     /** Runs a command in a terminal. 'hold' leaves the window open when it is done. */
     function terminal(command, hold: bool): void {
-        Quickshell.execDetached({
-            command: [`${Paths.scripts}/terminal.sh`, ...(hold ? ["--hold"] : []), ...command],
-            environment: Config.apps.terminal ? { AETHER_TERMINAL: Config.apps.terminal } : {},
-            workingDirectory: Paths.home
-        });
+        run([`${Paths.scripts}/terminal.sh`, ...(hold ? ["--hold"] : []), ...command], Config.apps.terminal ? { AETHER_TERMINAL: Config.apps.terminal } : {}, "");
     }
 
     function terminalIn(folder: string): void {
@@ -187,7 +191,7 @@ Singleton {
 
     /** Opens a file, a folder or a web address with the program that is set for it. */
     function openWith(target: string): void {
-        Quickshell.execDetached(["xdg-open", target]);
+        run(["xdg-open", target], {}, "");
     }
 
     /** Starts the program that is set for a kind of file or address, such as x-scheme-handler/https. */

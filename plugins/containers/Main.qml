@@ -52,7 +52,7 @@ Scope {
         if (what === "logs" || what === "shell") {
             const command = [Plugins.path("containers", "containers.sh"), what, one.kind, one.id, one.name];
             if (one.kind.startsWith("vm-"))
-                Quickshell.execDetached(command);
+                Apps.run(command, {}, "");
             else
                 Apps.terminal(command, what === "logs");
             return;

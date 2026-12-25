@@ -116,7 +116,7 @@ Singleton {
 
     function run(command): void {
         if (command)
-            Quickshell.execDetached({ command: ["sh", "-c", command], workingDirectory: Paths.home });
+            Apps.run(["sh", "-c", command], {}, "");
     }
 
     // ----- by themselves -----

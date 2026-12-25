@@ -76,7 +76,7 @@ FloatingWindow {
 
     FolderListModel {
         id: model
-        folder: Paths.url(win.place || "/")
+        folder: Paths.folderUrl(win.place || "/")
         showDirsFirst: true
         showHidden: win.showHidden
         showFiles: !win.folderOnly

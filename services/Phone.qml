@@ -37,7 +37,7 @@ Singleton {
     }
 
     function browse(device): void {
-        Quickshell.execDetached(["sh", "-c", `kdeconnect-cli --device "$1" --mount && xdg-open "$(kdeconnect-cli --device "$1" --get-mount-point)"`, "sh", device.id]);
+        Apps.run(["sh", "-c", `kdeconnect-cli --device "$1" --mount && xdg-open "$(kdeconnect-cli --device "$1" --get-mount-point)"`, "sh", device.id], {}, "");
     }
 
     function pair(device): void {

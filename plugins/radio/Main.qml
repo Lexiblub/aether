@@ -125,7 +125,6 @@ Scope {
     }
 
     property Component media: RowLayout {
-        visible: root.playing
         spacing: Appearance.padding.normal
 
         MaterialIcon {
