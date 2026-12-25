@@ -36,6 +36,7 @@ Singleton {
     property alias lock: lockJson
     property alias session: sessionJson
     property alias security: securityJson
+    property alias capture: captureJson
     property alias power: powerJson
     property alias keyboardLight: keyboardLightJson
     property alias rotation: rotationJson
@@ -294,6 +295,22 @@ Singleton {
                 // Visible notification on every capture. On by default; turning it
                 // off is an explicit, logged choice in the settings app.
                 property bool lockBeforeSuspend: true
+            }
+
+            property JsonObject capture: JsonObject {
+                id: captureJson
+                property string folder: "~/Pictures/Screenshots"
+                property string videos: "~/Videos/Recordings"
+                property bool copy: true                // to the clipboard as well
+                property bool edit: false               // open the editor right away
+                property bool pointer: false            // on pictures
+                property string languages: ""           // for reading text, such as "eng+deu"; "" = all installed
+                property string colorFormat: "hex"      // hex | bare | rgb | hsl
+                property bool sound: false              // record what you hear
+                property bool microphone: false
+                property bool gif: false
+                property int frames: 30                 // per second
+                property int replay: 0                  // seconds to keep all the time, 0 = off (needs gpu-screen-recorder)
             }
 
             property JsonObject power: JsonObject {

@@ -85,7 +85,7 @@ Singleton {
      * Other tags show as they are; <img> would load a picture from the web.
      */
     function body(n): string {
-        return (n?.body ?? "").replace(/<(?!\/?(b|i|u|a|br)\b)/gi, "&lt;").replace(/\n/g, "<br>");
+        return (n?.body ?? "").replace(/&(?!(amp|lt|gt|quot|apos|nbsp|#\d+|#x[\da-f]+);)/gi, "&amp;").replace(/<(?!\/?(b|i|u|a|br)\b)/gi, "&lt;").replace(/\n/g, "<br>");
     }
 
     /** The code to type in somewhere, if this is a message with one. */

@@ -24,6 +24,7 @@ panel("SUPER + Escape", "session",       "Power menu")
 panel("SUPER + L",      "lock",          "Lock the screen")
 panel("SUPER + N",      "dnd",           "Do not disturb")
 panel("SUPER + K",      "keys",          "Show all keys")
+panel("SUPER + D",      "dashboard",     "Calendar, to-do, timers and notes")
 
 -- Windows and workspaces
 panel("SUPER + Tab",       "overview",     "All workspaces at once")
@@ -51,10 +52,15 @@ for side, by in pairs({ left = { -40, 0 }, right = { 40, 0 }, up = { 0, -40 }, d
     direct("SUPER + CTRL + " .. side, "Resize the window " .. side, hl.dsp.window.resize({ x = by[1], y = by[2], relative = true }), { repeating = true })
 end
 
-run("SUPER + SHIFT + S",       "shot region",   "Screenshot of a region")
-run("SUPER + SHIFT + ALT + S", "shot screen",   "Screenshot of the screen")
-run("SUPER + SHIFT + R",       "record toggle", "Start or stop a screen recording")
-run("SUPER + SHIFT + C",       "pick",          "Color picker")
+-- Pictures of the screen
+panel("SUPER + SHIFT + S",       "screenshot",       "Screenshot of a part or a window")
+panel("Print",                   "screenshot",       "Screenshot of a part or a window")
+panel("SUPER + SHIFT + ALT + S", "screenshotScreen", "Screenshot of the screen")
+panel("SHIFT + Print",           "screenshotScreen", "Screenshot of the screen")
+panel("ALT + Print",             "screenshotWindow", "Screenshot of the window")
+panel("SUPER + SHIFT + T",       "readText",         "Copy text from the screen")
+panel("SUPER + SHIFT + R",       "record",           "Start or stop a screen recording")
+panel("SUPER + SHIFT + C",       "pickColor",        "Color picker")
 
 hardware("XF86AudioRaiseVolume",  "volumeUp",       "Volume up",       { repeating = true })
 hardware("XF86AudioLowerVolume",  "volumeDown",     "Volume down",     { repeating = true })

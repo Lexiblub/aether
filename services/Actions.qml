@@ -61,7 +61,6 @@ Singleton {
         { id: "weather", group: "Panels", name: "Weather", desc: "The next hours and days", symbol: "partly_cloudy_day", words: "forecast rain temperature", when: () => Weather.ready, run: () => Visibilities.toggle("dashboard", "weather") },
         { id: "session", group: "Panels", name: "Power menu", desc: "Lock, sleep, restart, shut down", symbol: "power_settings_new", words: "shutdown reboot logout suspend", run: () => Visibilities.toggle("session", "") },
         { id: "assistant", group: "Panels", name: "Assistant", desc: "Ask the AI assistant", symbol: "smart_toy", words: "ai chat", run: arg => Visibilities.toggle("assistant", arg) },
-        { id: "capture", group: "Panels", name: "Capture tools", desc: "Screenshot, recording, color picker", symbol: "screenshot_frame", run: () => Visibilities.toggle("capture", "") },
         { id: "settings", group: "Panels", name: "Settings", desc: "Change how Aether looks and works", symbol: "settings", words: "preferences options", run: arg => arg ? Visibilities.open("settings", arg) : Visibilities.toggle("settings", "") },
 
         { id: "keys", group: "Panels", name: "All keys", desc: "What every key does", symbol: "keyboard", words: "shortcuts keybinds cheat sheet help", run: () => Visibilities.toggle("keys", "") },
@@ -98,10 +97,21 @@ Singleton {
         { id: "lock", group: "Session", name: "Lock", desc: "Lock the screen", symbol: "lock", locked: true, run: () => Visibilities.locked = true },
 
         // ----- capture -----
-        { id: "screenshot", group: "Capture", name: "Screenshot", desc: "Of a part of the screen", symbol: "screenshot_region", words: "capture snip", run: () => root.script("screenshot.sh", "region") },
-        { id: "screenshotScreen", group: "Capture", name: "Screenshot of the screen", desc: "All of it", symbol: "fullscreen", run: () => root.script("screenshot.sh", "screen") },
-        { id: "record", group: "Capture", name: "Record the screen", desc: "Start or stop a recording", symbol: "screen_record", words: "video capture", run: () => root.script("record.sh", "toggle") },
-        { id: "pickColor", group: "Capture", name: "Color picker", desc: "Copy a color from the screen", symbol: "colorize", run: () => root.script("colorpick.sh") },
+        { id: "capture", group: "Capture", name: "Capture tools", desc: "Picture, text, QR code, color, pin or video of a part of the screen", symbol: "screenshot_frame", hidden: true, run: arg => Capture.begin(arg) },
+        { id: "screenshot", group: "Capture", name: "Screenshot", desc: "Of a part of the screen, or a window", symbol: "screenshot_region", words: "capture snip print picture", run: () => Capture.begin("picture") },
+        { id: "screenshotScreen", group: "Capture", name: "Screenshot of the screen", desc: "All of it, at once", symbol: "fullscreen", run: () => Capture.screen() },
+        { id: "screenshotWindow", group: "Capture", name: "Screenshot of the window", desc: "The one in use, at once", symbol: "select_window", run: () => Capture.window() },
+        { id: "readText", group: "Capture", name: "Copy text from the screen", desc: "Also from pictures and videos", symbol: "text_select_start", words: "ocr recognition", run: () => Capture.begin("text") },
+        { id: "scanCode", group: "Capture", name: "Scan a QR code", desc: "One that is on the screen", symbol: "qr_code_scanner", words: "barcode", run: () => Capture.begin("code") },
+        { id: "pinPicture", group: "Capture", name: "Pin a part of the screen", desc: "It stays on top of the windows", symbol: "keep", words: "always on top sticky", run: () => Capture.begin("pin") },
+        { id: "pinClipboard", group: "Capture", name: "Pin the copied picture", desc: "It stays on top of the windows", symbol: "keep", words: "clipboard sticky", run: () => Capture.fromClipboard(file => Capture.pin(file, -1, -1, 0, 0)) },
+        { id: "editPicture", group: "Capture", name: "Edit the copied picture", desc: "Draw on it, cut it, black something out", symbol: "edit", words: "annotate clipboard", run: arg => arg ? Capture.editing = arg : Capture.fromClipboard(file => Capture.editing = file) },
+        { id: "record", group: "Capture", name: "Record the screen", desc: "Start or stop a recording", symbol: "screen_record", words: "video capture", run: () => Recorder.toggle() },
+        { id: "recordPart", group: "Capture", name: "Record a part of the screen", desc: "Or a window, with sound or as a GIF", symbol: "videocam", words: "video capture gif", run: () => Recorder.active ? Recorder.stop() : Capture.begin("record") },
+        { id: "saveReplay", group: "Capture", name: "Save the last seconds", desc: "Instant replay, as a video", symbol: "replay", when: () => Config.capture.replay > 0, run: () => Recorder.saveReplay() },
+        { id: "pickColor", group: "Capture", name: "Color picker", desc: "Copy a color from the screen", symbol: "colorize", run: () => Capture.begin("color") },
+        { id: "drawOnScreen", group: "Capture", name: "Draw on the screen", desc: "To show something to others", symbol: "draw", words: "pen annotate presentation", run: () => Capture.drawing = !Capture.drawing },
+        { id: "camera", group: "Capture", name: "Camera mirror", desc: "Look at yourself before a call", symbol: "photo_camera_front", words: "webcam", run: () => root.script("camera.sh") },
         { id: "wipeClipboard", group: "Capture", name: "Wipe clipboard", desc: "Forget everything you copied", symbol: "delete_sweep", run: () => ClipboardSvc.wipe() },
 
         // ----- looks -----

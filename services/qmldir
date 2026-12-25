@@ -43,3 +43,4 @@ singleton Switcher 1.0 Switcher.qml
 singleton Indicator 1.0 Indicator.qml
 singleton Lyrics 1.0 Lyrics.qml
 singleton Privacy 1.0 Privacy.qml
+singleton Capture 1.0 Capture.qml

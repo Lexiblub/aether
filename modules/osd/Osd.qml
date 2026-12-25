@@ -39,6 +39,15 @@ PanelWindow {
                 color: Theme.primary
                 fill: 1
             }
+            Rectangle {
+                visible: !!win.shown.swatch
+                implicitWidth: 26
+                implicitHeight: 26
+                radius: 13
+                color: win.shown.swatch ?? "transparent"
+                border.width: 1
+                border.color: Theme.outline
+            }
 
             // Track
             Rectangle {

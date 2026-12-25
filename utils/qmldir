@@ -5,3 +5,4 @@ singleton KeyNames 1.0 KeyNames.qml
 StateFile 1.0 StateFile.qml
 When 1.0 When.js
 SafeFile 1.0 SafeFile.qml
+Qr 1.0 Qr.js

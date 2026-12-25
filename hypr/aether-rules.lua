@@ -13,6 +13,13 @@ hl.layer_rule({
     blur = false,
 })
 
+-- What lies over the whole screen is there at once
+hl.layer_rule({
+    name = "aether-still",
+    match = { namespace = "^aether-(region|draw|edge|corners)$" },
+    no_anim = true,
+})
+
 -- Panels slide in from the edge they are attached to
 hl.layer_rule({
     name = "aether-slide",
@@ -32,4 +39,21 @@ hl.window_rule({
     float = true,
     center = true,
     size = "min(1100,monitor_w*0.92) min(720,monitor_h*0.88)",
+})
+
+hl.window_rule({
+    name = "aether-editor",
+    match = { title = "^Edit picture$" },
+    float = true,
+    center = true,
+})
+
+-- Pinned pictures and the camera mirror stay on top, on every workspace
+hl.window_rule({
+    name = "aether-pins",
+    match = { title = "^(Pinned picture [0-9]+|Camera mirror)$" },
+    float = true,
+    pin = true,
+    no_initial_focus = true,
+    keep_aspect_ratio = true,
 })

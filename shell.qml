@@ -50,12 +50,28 @@ ShellRoot {
         active: Switcher.shown
         SwitcherPanel {}
     }
+    LazyLoader {
+        active: Capture.editing !== ""
+        Editor {}
+    }
+    LazyLoader {
+        active: Capture.pins.length > 0
+        Pins {}
+    }
+    LazyLoader {
+        active: Capture.drawing
+        DrawOver {}
+    }
+    LazyLoader {
+        active: Recorder.active && Recorder.region !== ""
+        RecordFrame {}
+    }
     PanelLoader { name: "launcher"; file: "launcher/Launcher.qml" }
     PanelLoader { name: "controlcenter"; file: "controlcenter/ControlCenter.qml" }
     PanelLoader { name: "dashboard"; file: "dashboard/Dashboard.qml" }
     PanelLoader { name: "session"; file: "session/SessionMenu.qml" }
     PanelLoader { name: "media"; file: "media/MediaPanel.qml" }
-    PanelLoader { name: "capture"; file: "capture/CapturePanel.qml" }
+    PanelLoader { name: "capture"; file: "capture/Selector.qml"; remember: 5 }
     PanelLoader { name: "assistant"; file: "assistant/Assistant.qml" }
     PanelLoader { name: "overview"; file: "overview/Overview.qml" }
     PanelLoader { name: "keys"; file: "keys/Keys.qml"; remember: 5 }

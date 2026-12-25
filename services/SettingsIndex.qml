@@ -22,6 +22,7 @@ Singleton {
         { id: "modules", icon: "tune", label: "Modules", file: "ModulesPage.qml" },
         { id: "power", icon: "battery_android_bolt", label: "Power", file: "PowerPage.qml" },
         { id: "ai", icon: "smart_toy", label: "AI", file: "AiPage.qml" },
+        { id: "capture", icon: "photo_camera", label: "Screenshots and video", words: "capture record screenshot ocr text color picker gif", file: "CapturePage.qml" },
         { id: "time", icon: "calendar_today", label: "Time and calendar", words: "clock alarm timer pomodoro agenda todo notes world screen", file: "TimePage.qml" },
         { id: "weather", icon: "partly_cloudy_day", label: "Weather", file: "WeatherPage.qml" },
         { id: "security", icon: "shield", label: "Security", file: "SecurityPage.qml" },

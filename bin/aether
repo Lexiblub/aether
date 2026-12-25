@@ -80,8 +80,10 @@ Usage:
   aether wallpaper <path> | -r    set wallpaper (+ dynamic colors); -r = random
   aether scheme <name>            preset name, or 'dynamic' for Material You
   aether shot [region|window|screen]   screenshot (default: region)
-  aether record [toggle|start|stop]    screen recording (default: toggle)
-  aether pick                     color picker (copies hex to clipboard)
+  aether shot text|code|pin       copy text, read a QR code, or pin a part of the screen
+  aether edit [picture]           draw on a picture (default: the copied one)
+  aether record [toggle|part]     screen recording, of a part if you like
+  aether pick                     color picker
   aether brightness up|down|<percent>       screen brightness
   aether light up|down|toggle|<percent>     keyboard light
   aether rotate auto              automatic rotation on or off
@@ -176,10 +178,8 @@ doctor() {
     fi
     need matugen matugen
     need grim grim
-    need slurp slurp
     need wl-copy wl-clipboard
     need cliphist cliphist
-    need hyprpicker hyprpicker
     need wf-recorder wf-recorder
     need brightnessctl brightnessctl
     need nmcli networkmanager
@@ -317,9 +317,25 @@ case "$cmd" in
             ipc wallpaper set "$(realpath "$2")"
         fi ;;
     scheme)        ensure_running; ipc scheme set "${2:?scheme name required}" ;;
-    shot)          exec "$SHELL_DIR/scripts/screenshot.sh" "${2:-region}" ;;
-    record)        exec "$SHELL_DIR/scripts/record.sh" "${@:2}" ;;
-    pick)          exec "$SHELL_DIR/scripts/colorpick.sh" ;;
+    shot)
+        ensure_running
+        case "${2:-region}" in
+            region) do_action screenshot "" ;;
+            window) do_action screenshotWindow "" ;;
+            screen) do_action screenshotScreen "" ;;
+            text)   do_action readText "" ;;
+            code)   do_action scanCode "" ;;
+            pin)    do_action pinPicture "" ;;
+            *)      usage | grep "aether shot"; exit 1 ;;
+        esac ;;
+    edit)          ensure_running; do_action editPicture "${2:+$(realpath "$2")}" ;;
+    record)
+        case "${2:-toggle}" in
+            toggle) ensure_running; do_action record "" ;;
+            part)   ensure_running; do_action recordPart "" ;;
+            *)      exec "$SHELL_DIR/scripts/record.sh" "${@:2}" ;;
+        esac ;;
+    pick)          ensure_running; do_action pickColor "" ;;
     brightness|light)
         case "${2:-}" in
             up|down|toggle) ensure_running; ipc "$cmd" "$2" ;;

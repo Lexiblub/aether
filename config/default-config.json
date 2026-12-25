@@ -159,6 +159,20 @@
   "security": {
     "lockBeforeSuspend": true
   },
+  "capture": {
+    "folder": "~/Pictures/Screenshots",
+    "videos": "~/Videos/Recordings",
+    "copy": true,
+    "edit": false,
+    "pointer": false,
+    "languages": "",
+    "colorFormat": "hex",
+    "sound": false,
+    "microphone": false,
+    "gif": false,
+    "frames": 30,
+    "replay": 0
+  },
   "power": {
     "saverOnBattery": true,
     "lowBatteryWarnings": true,
