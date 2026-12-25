@@ -114,10 +114,13 @@ Scope {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: thing.app?.name ?? thing.fileName
                                 font.pixelSize: Appearance.font.small
+                                font.weight: Font.Medium
                                 wrapMode: Text.WrapAnywhere
                                 maximumLineCount: 2
-                                style: Text.Raised
-                                styleColor: Theme.alpha("#000000", 0.6)
+                                // On any picture, bright or dark
+                                color: "white"
+                                style: Text.Outline
+                                styleColor: Qt.rgba(0, 0, 0, 0.55)
                             }
                         }
 

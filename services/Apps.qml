@@ -11,7 +11,8 @@ Singleton {
     id: root
 
     function find(id: string): var {
-        return id ? DesktopEntries.byId(id) ?? DesktopEntries.heuristicLookup(id) : null;
+        // Reads the list as well, so that whoever shows an app asks again when it is complete
+        return id && all.length ? DesktopEntries.byId(id) ?? DesktopEntries.heuristicLookup(id) : null;
     }
 
     // Without the ones that you took out
