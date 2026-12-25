@@ -14,7 +14,7 @@ cmd:lpstat	cups system-config-printer avahi nss-mdns	Printers	Also finds those i
 cmd:ddcutil	ddcutil	Other screens	The brightness of screens that you plug in	monitor		
 cmd:gpu-screen-recorder	gpu-screen-recorder	Instant replay	Saves the last seconds. Recording needs less power, too	replay		
 cmd:magick	imagemagick poppler	Convert files	Pictures and PDFs, from the launcher	transform		convert
-cmd:mpv	mpv	Internet radio	And a mirror with the camera. Plays videos, too	radio		radio
+cmd:mpv	mpv	Internet radio	And calm sounds, and a mirror with the camera. Plays videos, too	radio		radio
 file:/usr/lib/ladspa/librnnoise_ladspa.so	noise-suppression-for-voice	Microphone without noise	Others only hear your voice. Then switch it on in Settings, Sound	record_voice_over		
 cmd:restic	restic fuse3	Backups	Encrypted copies of your files, on another disk or a server	settings_backup_restore		backups
 cmd:wayvnc	wayvnc	A tablet as a second screen	Or a phone, or another laptop	tablet_android		secondscreen

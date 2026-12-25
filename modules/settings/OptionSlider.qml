@@ -8,6 +8,7 @@ ColumnLayout {
     opacity: enabled ? 1 : 0.4
 
     property string label: ""
+    property string desc: ""
     property real value: 0
     property real from: 0
     property real to: 1
@@ -33,6 +34,14 @@ ColumnLayout {
         }
     }
 
+    StyledText {
+        Layout.fillWidth: true
+        visible: root.desc !== ""
+        text: root.desc
+        wrapMode: Text.Wrap
+        font.pixelSize: Appearance.font.small
+        color: Theme.overSurfaceVariant
+    }
     StyledSlider {
         Layout.fillWidth: true
         implicitHeight: 24

@@ -140,6 +140,7 @@ Settings → Extensions or with `aether plugin on <name>`:
 |---|---|---|
 | `backups` | encrypted copies of your files on another disk or a server, by themselves. Of each day one copy stays, and all of them open as folders | `restic`, and `fuse3` to open them |
 | `bookmarks` | the launcher finds the bookmarks of Firefox, Chromium and their relatives | `sqlite` for Firefox |
+| `calm` | rain, the sea, a fire and more to mix, and files of yours. Stops by itself if you like | `mpv` |
 | `containers` | starts and stops the containers and virtual machines of Docker, Podman, Distrobox and libvirt, and shows what they say | |
 | `convert` | pictures, videos, sounds and documents into other formats, from the launcher | `imagemagick`, `ffmpeg`, `poppler`, `libreoffice`, depending on what |
 | `crosshair` | a mark in the middle of the screen, for games | |
@@ -151,6 +152,7 @@ Settings → Extensions or with `aether plugin on <name>`:
 | `home` | lights, scenes, heating and more of Home Assistant. Favorites become tiles, keys and corners | a key from Home Assistant |
 | `mail` | how many mails are unread, and from whom. For every service with IMAP | `python`, and a keyring for the password |
 | `passwords` | copies or types passwords: `pw github` in the launcher | `pass`, or `rbw` for Bitwarden |
+| `prayer` | the Islamic prayer times of your place, calculated here, with a call if you like, the Islamic date and the direction to Makkah | |
 | `projects` | the launcher finds the projects of VS Code, Zed, JetBrains and their relatives, and folders with git in them | |
 | `radio` | internet radio | `mpv` |
 | `saver` | a screensaver | |

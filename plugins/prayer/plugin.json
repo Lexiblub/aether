@@ -1,0 +1,8 @@
+{
+    "name": "Prayer times",
+    "description": "The Islamic prayer times of your place, calculated on this laptop. With the next one in the bar, and a call if you like.",
+    "icon": "mosque",
+    "main": "Main.qml",
+    "bar": "Bar.qml",
+    "settings": "Settings.qml"
+}

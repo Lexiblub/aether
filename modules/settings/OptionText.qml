@@ -12,6 +12,7 @@ ColumnLayout {
     property string value: ""
     property string placeholder: ""
     property bool folder: false         // it is the path of a folder, so there is a button to choose one
+    property var files: []              // it is the path of a file: ["Sounds (*.mp3 *.ogg)"]
 
     signal edited(string value)
 
@@ -33,9 +34,12 @@ ColumnLayout {
             onEditingFinished: root.edited(text)
         }
         IconButton {
-            visible: root.folder
+            visible: root.folder || root.files.length > 0
             icon: "folder_open"
-            onClicked: picker.chooseFolder(root.label, path => root.edited(Paths.shortenHome(path)))
+            onClicked: {
+                const done = path => root.edited(Paths.shortenHome(path));
+                root.folder ? picker.chooseFolder(root.label, done) : picker.choose(root.label, root.files, done);
+            }
             FilePicker {
                 id: picker
             }
