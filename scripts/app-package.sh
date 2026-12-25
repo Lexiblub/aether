@@ -79,8 +79,8 @@ remove() {
             echo ":: $title is from the package $name. pacman shows what goes, and asks before it starts."
             sudo pacman -Rs -- "$name" ;;
         flatpak)
-            echo ":: $title is a Flatpak"
-            if ask "Delete its settings and files in ~/.var/app, too?"; then flatpak uninstall --delete-data "$name"; else flatpak uninstall "$name"; fi ;;
+            echo ":: $title is a Flatpak. It asks before it goes, and then whether its settings and files go, too."
+            flatpak uninstall --delete-data "$name" ;;
         web)
             ask "Remove the web app $title?" && "$here/web-app.sh" remove "$(basename "$file")" && echo ":: Done" ;;
         appimage)

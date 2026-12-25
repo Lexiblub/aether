@@ -28,6 +28,21 @@ Singleton {
     ]
     property list<string> found: []     // those that are installed
 
+    // One place for all ways to change it: the settings app, the settings file, 'aether set'
+    readonly property string wanted: Config.appearance.apps.join(" ")
+    property var before: []
+    onWantedChanged: {
+        const now = wanted.split(" ").filter(a => a), gone = before.filter(a => !now.includes(a));
+        before = now;
+        for (const id of gone) {
+            if (id === "hyprland")
+                Hypr.request("reload", null);
+            else
+                worker.later([`${Paths.scripts}/app-colors.sh`, "remove", id]);
+        }
+        applySoon.restart();
+    }
+
     function has(id: string): bool {
         return Config.appearance.apps.includes(id);
     }
@@ -35,12 +50,6 @@ Singleton {
     function set(id: string, on: bool): void {
         const others = Config.appearance.apps.filter(a => a !== id);
         Config.appearance.apps = on ? [...others, id] : others;
-        if (!on && id === "hyprland")
-            Hypr.request("reload", null);
-        else if (!on)
-            worker.later([`${Paths.scripts}/app-colors.sh`, "remove", id]);
-        else
-            applySoon.restart();
     }
 
     function look(): void {

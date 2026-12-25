@@ -404,7 +404,7 @@ doctor() {
     if compgen -G '/usr/lib*/xdg-desktop-portal-hyprland' >/dev/null || have xdg-desktop-portal-hyprland; then ok "sharing the screen"
     else miss "sharing the screen" "sudo pacman -S xdg-desktop-portal-hyprland xdg-desktop-portal-gtk"; fi
     local more
-    more="$("$SHELL_DIR/scripts/extras.sh" missing 2>/dev/null | paste -sd, | sed 's/,/, /g' || true)"
+    more="$("$SHELL_DIR/scripts/extras.sh" missing 2>/dev/null | paste -sd'|' | sed 's/|/, /g' || true)"
     [[ -z "$more" ]] || note "with more programs -> aether extras: $more"
 
     echo ":: Settings"

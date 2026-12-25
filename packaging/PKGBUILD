@@ -36,6 +36,7 @@ depends=(
     'libnotify'
     'jq'
     'curl'
+    'perl'
     'inter-font'
     'ttf-material-symbols-variable'
 )
@@ -76,6 +77,24 @@ optdepends=(
     'adw-gtk-theme: the colors of the theme for GTK 3 apps'
     'qt6ct: the colors of the theme for Qt apps'
     'mpvpaper: videos as wallpaper (AUR)'
+    'fwupd: new firmware, together with the other updates'
+    'timeshift: snapshots of the system before each update'
+    'reflector: looks for the fastest package servers'
+    'gnome-disk-utility: formats sticks and checks disks'
+    'noise-suppression-for-voice: others only hear your voice'
+    'espeak-ng: reads text aloud'
+    'orca: screen reader'
+    'fcitx5: write Chinese, Japanese or Korean'
+    'restic: encrypted backups'
+    'fuse3: open backups as folders'
+    'syncthing: the same folders on all your devices'
+    'ripgrep: search inside files'
+    'tailscale: reach your other devices from everywhere'
+    'scrcpy: an Android phone in a window'
+    'wayvnc: a tablet as a second screen'
+    'yt-dlp: download videos'
+    'openrgb: lights of keyboard and mouse in the color of the theme'
+    'hyprpm: plugins of Hyprland'
 )
 makedepends=('git')
 provides=('aether-shell')

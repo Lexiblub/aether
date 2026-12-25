@@ -55,6 +55,13 @@ Panel {
                         font.pixelSize: Appearance.font.small
                     }
                 }
+                IconButton {
+                    // hyprpm only knows how to remove all that came from one address
+                    visible: win.main.list.findIndex(p => p.from === row.one.from) === row.index
+                    icon: "delete"
+                    onClicked: win.main.run("remove", row.one.from)
+                    Hint { text: `Remove ${row.one.from}, with all its plugins` }
+                }
                 StyledSwitch {
                     on: row.one.on
                     enabled: !row.one.broken
