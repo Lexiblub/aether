@@ -114,8 +114,8 @@ ColumnLayout {
             }
         }
         OptionToggle {
-            label: "Flash instead of a sound"
-            desc: "The edge of the screen lights up when a notification comes"
+            label: "Flash when a notification comes"
+            desc: "The edge of the screen lights up"
             checked: Config.notifs.flash
             onToggled: v => Config.notifs.flash = v
         }
