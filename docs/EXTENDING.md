@@ -147,6 +147,8 @@ Settings → Extensions or with `aether plugin on <name>`:
 | `download` | saves videos, or only their sound, from the pages that yt-dlp knows | `yt-dlp`, `ffmpeg` |
 | `feeds` | headlines of the pages that you choose, in the bar, on the desktop and with `news` in the launcher | `python` |
 | `games` | the launcher finds games from Steam, Lutris and Heroic | |
+| `github` | notifications of GitHub, Codeberg and other servers with Forgejo or Gitea | the program `gh`, or a key |
+| `home` | lights, scenes, heating and more of Home Assistant. Favorites become tiles, keys and corners | a key from Home Assistant |
 | `mail` | how many mails are unread, and from whom. For every service with IMAP | `python`, and a keyring for the password |
 | `passwords` | copies or types passwords: `pw github` in the launcher | `pass`, or `rbw` for Bitwarden |
 | `projects` | the launcher finds the projects of VS Code, Zed, JetBrains and their relatives, and folders with git in them | |
