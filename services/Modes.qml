@@ -10,6 +10,7 @@ Singleton {
 
     property bool game: false       // everything for speed: no animations, blur or gaps
     property bool focus: false      // fewer distractions: other windows dimmed, no popups, no bar
+    property bool cleaning: false   // nothing that you touch does anything, see modules/system/Cleaning.qml
     readonly property bool saving: Config.power.fewerEffects && Battery.present && !Battery.pluggedIn
 
     readonly property var gameOptions: ({

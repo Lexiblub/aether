@@ -30,7 +30,8 @@ Singleton {
         { id: "tablet", name: "Folded into a tablet" },
         { id: "laptop", name: "Back to a laptop" },
         { id: "gameOn", name: "Game mode on" },
-        { id: "gameOff", name: "Game mode off" }
+        { id: "gameOff", name: "Game mode off" },
+        { id: "mode", name: "One of your modes starts or ends", value: "its name, nothing at the end" }
     ]
 
     function fire(event: string, value: string): void {

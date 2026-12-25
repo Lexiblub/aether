@@ -108,7 +108,12 @@
   },
   "sound": {
     "step": 5,
-    "boost": false
+    "boost": false,
+    "equalizer": false,
+    "bands": [],
+    "headphones": "",
+    "cleanMicrophone": false,
+    "pushToTalk": false
   },
   "media": {
     "lyrics": false
@@ -141,7 +146,8 @@
     "check": false,
     "every": 6,
     "news": true,
-    "tell": 25
+    "tell": 25,
+    "snapshot": true
   },
   "osd": {
     "timeout": 1500,
@@ -198,7 +204,8 @@
     "media": true,
     "status": true,
     "power": true,
-    "fingerprint": false
+    "fingerprint": false,
+    "leash": ""
   },
   "session": {
     "confirmActions": true,
@@ -215,13 +222,16 @@
   },
   "network": {
     "portal": true,
-    "hotspotName": ""
+    "hotspotName": "",
+    "count": false,
+    "limit": 0
   },
   "drives": {
     "watch": true,
     "tell": true,
     "automount": false,
-    "lowSpace": 5
+    "lowSpace": 5,
+    "health": true
   },
   "capture": {
     "folder": "~/Pictures/Screenshots",
@@ -235,7 +245,10 @@
     "microphone": false,
     "gif": false,
     "frames": 30,
-    "replay": 0
+    "replay": 0,
+    "lightWithCamera": false,
+    "lightWarmth": 4500,
+    "lightWidth": 120
   },
   "power": {
     "saverOnBattery": true,
@@ -266,6 +279,9 @@
   },
   "hooks": {
     "commands": []
+  },
+  "modes": {
+    "list": []
   },
   "keyboardLight": {
     "offAfter": 60

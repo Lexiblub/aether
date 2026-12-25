@@ -36,6 +36,7 @@ Singleton {
     property var pins: []
     property string editing: ""         // the picture that is open in the editor
     property bool drawing: false        // drawing on the screen itself
+    property bool light: false          // a bright frame around the screen, for video calls
 
     property var tools: ({})            // which of the optional programs there are
 
@@ -69,11 +70,20 @@ Singleton {
         forWhom = done;
     }
 
+    /** Lets you choose a part, and gives { screen, x, y, w, h } to that function, or null. */
+    function choosePart(done): void {
+        begin("part");
+        forWhom = done;
+    }
+
     function cancel(): void {
+        const whom = mode === "part" ? forWhom : null;
         counting.stop();
         delay = 0;
         forWhom = null;
         Visibilities.close("capture");
+        if (whom)
+            whom(null);
     }
 
     Timer {

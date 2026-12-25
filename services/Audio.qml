@@ -14,11 +14,12 @@ Singleton {
     readonly property bool muted: sink?.audio?.muted ?? false
     readonly property bool micMuted: source?.audio?.muted ?? false
 
-    // Speakers and headphones, microphones, and the apps that play or record
-    readonly property list<var> outputs: Pipewire.nodes.values.filter(n => n.audio && n.isSink && !n.isStream)
-    readonly property list<var> inputs: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && !n.isStream)
-    readonly property list<var> players: Pipewire.nodes.values.filter(n => n.audio && n.isSink && n.isStream)
-    readonly property list<var> recorders: Pipewire.nodes.values.filter(n => n.audio && !n.isSink && n.isStream)
+    // Speakers and headphones, microphones, and the apps that play or record. Not the filters of SoundEffects
+    readonly property list<var> nodes: Pipewire.nodes.values.filter(n => n.audio && !n.name.startsWith("aether_"))
+    readonly property list<var> outputs: nodes.filter(n => n.isSink && !n.isStream)
+    readonly property list<var> inputs: nodes.filter(n => !n.isSink && !n.isStream)
+    readonly property list<var> players: nodes.filter(n => n.isSink && n.isStream)
+    readonly property list<var> recorders: nodes.filter(n => !n.isSink && n.isStream)
 
     readonly property real loudest: Config.sound.boost ? 1.5 : 1
 
@@ -68,7 +69,6 @@ Singleton {
     // Volume keys can be bound outside of Aether too. Show every change, except
     // the ones that only come from switching to other speakers or headphones.
     onSinkChanged: switched.restart()
-    onSourceChanged: switched.restart()
     onVolumeChanged: if (!switched.running) volumeAdjusted()
     onMutedChanged: if (!switched.running) volumeAdjusted()
     onMicMutedChanged: if (!switched.running) micAdjusted()
@@ -100,6 +100,21 @@ Singleton {
             sink.audio.muted = !sink.audio.muted;
             volumeAdjusted();
         }
+    }
+
+    // ----- hold a key to talk -----
+
+    readonly property bool hush: Config.sound.pushToTalk
+    onHushChanged: listen(!hush)
+    onSourceChanged: {
+        switched.restart();
+        if (hush)
+            listen(false);
+    }
+
+    function listen(on: bool): void {
+        if (source?.ready && source?.audio && source.audio.muted === on)
+            source.audio.muted = !on;
     }
 
     function toggleMicMute(): void {

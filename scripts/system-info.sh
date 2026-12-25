@@ -15,6 +15,9 @@ if command -v lspci >/dev/null; then
 fi
 say Memory "$(awk '/MemTotal/ { printf "%.1f GiB", $2 / 1048576 }' /proc/meminfo)"
 say Disk "$(df -h --output=used,size,pcent / | awk 'NR == 2 { print $1 "iB of " $2 "iB used (" $3 ")" }')"
+while IFS=$'\t' read -r state model facts; do
+    if [[ $state == good ]]; then say "Disk health" "Good${facts:+, $facts} ($model)"; else say problem "The disk $model may fail soon. Save your files somewhere else"; fi
+done < <("$(dirname "$0")/disk-health.sh")
 say Hyprland "$(hyprctl version -j 2>/dev/null | jq -r '.version // .tag // empty' 2>/dev/null)"
 command -v pacman >/dev/null && say Packages "$(pacman -Qq | wc -l), $(pacman -Qqm | wc -l) of them not from Arch"
 say Running "$(awk '{ d = int($1 / 86400); h = int($1 % 86400 / 3600); m = int($1 % 3600 / 60); printf "%s%s%d min", d ? d " d " : "", h ? h " h " : "", m }' /proc/uptime)"

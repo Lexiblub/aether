@@ -115,6 +115,30 @@ Singleton {
         }
     }
 
+    // ----- a mouse, headphones, a controller: everything else that UPower knows -----
+
+    readonly property var others: UPower.devices.values.filter(d => d.ready && !d.powerSupply && d.isPresent && d.type !== UPowerDeviceType.LinePower && d.percentage > 0)
+        .map(d => ({ id: d.nativePath, name: d.model || UPowerDeviceType.toString(d.type), icon: iconOf(d.type), percent: Math.round(d.percentage * 100), charging: d.state === UPowerDeviceState.Charging }))
+
+    function iconOf(type: int): string {
+        const t = UPowerDeviceType;
+        return new Map([[t.Mouse, "mouse"], [t.Keyboard, "keyboard"], [t.Phone, "smartphone"], [t.Tablet, "tablet"], [t.MediaPlayer, "music_note"], [t.GamingInput, "sports_esports"], [t.Pen, "stylus"],
+            [t.Touchpad, "touchpad_mouse"], [t.Headset, "headset_mic"], [t.Headphones, "headphones"], [t.Speakers, "speaker"], [t.Wearable, "watch"], [t.RemoteControl, "settings_remote"]]).get(type) ?? "battery_full";
+    }
+
+    property list<string> weak: []      // those that you were told about
+    onOthersChanged: {
+        for (const d of others) {
+            if (d.charging || d.percent > 20) {
+                if (weak.includes(d.id))
+                    weak = weak.filter(id => id !== d.id);
+            } else if (d.percent <= 10 && !weak.includes(d.id) && Config.power.lowBatteryWarnings) {
+                weak = [...weak, d.id];
+                Quickshell.execDetached(["notify-send", "--app-name=Battery", "--icon=battery-caution", "--", `${d.name}: ${d.percent}% left`, "Charge it soon"]);
+            }
+        }
+    }
+
     Process {
         id: warning
         property int shownId: 0

@@ -8,11 +8,18 @@ import qs.widgets
 StyledRect {
     id: root
 
+    property bool expanded: false
+    signal clicked()
+
     readonly property color accent: Battery.low ? Theme.error : Theme.primary
 
     implicitHeight: 64
     radius: Appearance.rounding.large
     color: Theme.surfaceContainerHigh
+
+    StateLayer {
+        onClicked: root.clicked()
+    }
 
     RowLayout {
         anchors.fill: parent
@@ -61,6 +68,12 @@ StyledRect {
                 font.pixelSize: Appearance.font.small
                 color: Theme.overSurfaceVariant
             }
+        }
+
+        MaterialIcon {
+            text: root.expanded ? "expand_less" : "expand_more"
+            font.pixelSize: Appearance.font.large
+            color: Theme.overSurfaceVariant
         }
     }
 }

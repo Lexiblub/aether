@@ -140,7 +140,7 @@ Panel {
                 }
                 StyledText {
                     visible: text !== ""
-                    text: ({ aur: "AUR", flatpak: "Flatpak" })[pkg.modelData.source] ?? ""
+                    text: ({ aur: "AUR", flatpak: "Flatpak", firmware: "Firmware" })[pkg.modelData.source] ?? ""
                     font.pixelSize: Appearance.font.small
                     color: Theme.tertiary
                 }
@@ -153,15 +153,30 @@ Panel {
             }
         }
 
-        TextButton {
+        RowLayout {
             Layout.alignment: Qt.AlignRight
-            visible: Updates.count > 0
-            kind: "filled"
-            icon: "deployed_code_update"
-            text: "Update everything"
-            onClicked: {
-                Visibilities.close("updates");
-                Updates.install();
+
+            TextButton {
+                kind: "plain"
+                icon: "undo"
+                text: "Go back"
+                onClicked: {
+                    Visibilities.close("updates");
+                    Updates.undo();
+                }
+                Hint {
+                    text: "If the last update broke something. Asks before it does anything"
+                }
+            }
+            TextButton {
+                visible: Updates.count > 0
+                kind: "filled"
+                icon: "deployed_code_update"
+                text: "Update everything"
+                onClicked: {
+                    Visibilities.close("updates");
+                    Updates.install();
+                }
             }
         }
     }

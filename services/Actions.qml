@@ -11,6 +11,7 @@ import qs.utils
  *   id      its name for keys and scripts. People use them in their configs: never rename one.
  *   words   the launcher finds it by these, too
  *   when    leaves it out on a laptop where it cannot work
+ *   up      when the key is let go again
  *   locked  also works on the lock screen
  *   hidden  not in any list, only for Aether's own keys
  *
@@ -20,7 +21,7 @@ Singleton {
     id: root
 
     function find(id: string): var {
-        return all.find(a => a.id === id) ?? Plugins.actions.find(a => a.id === id) ?? null;
+        return all.find(a => a.id === id) ?? Plugins.actions.find(a => a.id === id) ?? OwnModes.actions.find(a => a.id === id) ?? null;
     }
 
     function run(id: string, arg: string): bool {
@@ -33,7 +34,7 @@ Singleton {
 
     /** The ones that make sense here and now, for lists to choose from. */
     function usable(): var {
-        return [...all, ...Plugins.actions].filter(a => !a.hidden && (!a.when || a.when()));
+        return [...all, ...Plugins.actions, ...OwnModes.actions].filter(a => !a.hidden && (!a.when || a.when()));
     }
 
     function repair(icon: string, text: string, command: string): void {
@@ -120,6 +121,8 @@ Singleton {
         { id: "zoomReset", group: "Windows", name: "Magnifier off", symbol: "search_off", run: () => root.tool("zoom(0)") },
         { id: "rescueWindows", group: "Windows", name: "Rescue lost windows", desc: "Those that are outside of every screen", symbol: "sos", run: () => root.tool("rescue()") },
         { id: "closeAll", group: "Windows", name: "Close all windows of this workspace", symbol: "close", run: () => root.tool("close_all()") },
+        { id: "clean", group: "Laptop", name: "Clean the laptop", desc: "Keys, touchpad and screen do nothing for a minute", symbol: "cleaning_services", words: "wipe keyboard dust lock keys touch", run: () => Modes.cleaning = true },
+        { id: "modes", group: "Panels", name: "Your modes", desc: "Work, evening, presentation: several settings at once", symbol: "tune", words: "mode routine profile focus", run: name => name ? OwnModes.toggle(name) : Visibilities.toggle("controlcenter", "modes") },
         { id: "gameMode", group: "Windows", name: "Game mode", desc: "No animations, gaps or popups", symbol: "sports_esports", words: "performance", run: () => Modes.game = !Modes.game },
         { id: "focusMode", group: "Windows", name: "Focus mode", desc: "Hides what distracts from this window", symbol: "center_focus_strong", words: "concentrate zen quiet", run: () => Modes.focus = !Modes.focus },
         { id: "dock", group: "Windows", name: "Dock on or off", symbol: "dock_to_bottom", run: () => Config.dock.enabled = !Config.dock.enabled },
@@ -130,6 +133,7 @@ Singleton {
 
         // ----- session -----
         { id: "lock", group: "Session", name: "Lock", desc: "Lock the screen", symbol: "lock", locked: true, run: () => Visibilities.locked = true },
+        { id: "screenOff", group: "Session", name: "Turn the screen off", desc: "Until you touch the laptop. Everything goes on", symbol: "desktop_access_disabled", words: "dark monitor display dpms black", locked: true, run: () => Idle.darken() },
         { id: "suspend", group: "Session", name: "Sleep", desc: "Until you open the lid or press a key", symbol: "dark_mode", words: "suspend standby", locked: true, run: () => Session.suspend() },
         { id: "hibernate", group: "Session", name: "Hibernate", desc: "Turns the laptop off, and later everything is as before", symbol: "mode_standby", words: "suspend to disk", run: () => Visibilities.open("session", "hibernate") },
         { id: "logout", group: "Session", name: "Log out", symbol: "logout", words: "sign out exit", run: () => Visibilities.open("session", "logout") },
@@ -151,6 +155,7 @@ Singleton {
         { id: "recordPart", group: "Capture", name: "Record a part of the screen", desc: "Or a window, with sound or as a GIF", symbol: "videocam", words: "video capture gif", run: () => Recorder.active ? Recorder.stop() : Capture.begin("record") },
         { id: "saveReplay", group: "Capture", name: "Save the last seconds", desc: "Instant replay, as a video", symbol: "replay", when: () => Config.capture.replay > 0, run: () => Recorder.saveReplay() },
         { id: "pickColor", group: "Capture", name: "Color picker", desc: "Copy a color from the screen", symbol: "colorize", run: () => Capture.begin("color") },
+        { id: "callLight", group: "Capture", name: "Light for video calls", desc: "A bright frame around the screen that lights up your face", symbol: "wb_iridescent", words: "ring light camera webcam meeting edge", run: () => Capture.light = !Capture.light },
         { id: "drawOnScreen", group: "Capture", name: "Draw on the screen", desc: "To show something to others", symbol: "draw", words: "pen annotate presentation", run: () => Capture.drawing = !Capture.drawing },
         { id: "camera", group: "Capture", name: "Camera mirror", desc: "Look at yourself before a call", symbol: "photo_camera_front", words: "webcam", run: () => root.script("camera.sh") },
         { id: "wipeClipboard", group: "Capture", name: "Wipe clipboard", desc: "Forget everything you copied", symbol: "delete_sweep", run: () => ClipboardSvc.wipe() },
@@ -174,6 +179,8 @@ Singleton {
         { id: "volumeUp", group: "Sound", name: "Louder", symbol: "volume_up", locked: true, run: () => Audio.increment() },
         { id: "volumeDown", group: "Sound", name: "Quieter", symbol: "volume_down", locked: true, run: () => Audio.decrement() },
         { id: "volumeMute", group: "Sound", name: "Mute", symbol: "volume_off", locked: true, run: () => Audio.toggleMute() },
+        { id: "talk", group: "Sound", name: "Talk while you hold the key", desc: "The microphone is only on while you hold it. Switch it on in Settings, Sound", symbol: "record_voice_over", words: "push to talk microphone walkie", when: () => Config.sound.pushToTalk, run: () => Audio.listen(true), up: () => { if (Config.sound.pushToTalk) Audio.listen(false); } },
+        { id: "equalizer", group: "Sound", name: "Equalizer on or off", symbol: "graphic_eq", words: "bass treble sound effects", run: () => Config.sound.equalizer = !Config.sound.equalizer },
         { id: "micMute", group: "Sound", name: "Mute the microphone", symbol: "mic_off", locked: true, run: () => Audio.toggleMicMute() },
         { id: "repairSound", group: "Sound", name: "Restart the sound", desc: "If there is nothing to hear, or it crackles", symbol: "restart_alt", words: "fix repair broken pipewire audio", run: () => repair("volume_up", "The sound starts again", "systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service") },
         { id: "nextOutput", group: "Sound", name: "Switch the speakers", desc: "Or headphones: the next ones in the list", symbol: "speaker_group", words: "output device headphones", locked: true, run: () => Audio.nextOutput() },

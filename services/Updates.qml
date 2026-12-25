@@ -12,7 +12,7 @@ import qs.utils
 Singleton {
     id: root
 
-    property var list: []         // { name, from, to, source: "" | "aur" | "flatpak" }
+    property var list: []         // { name, from, to, source: "" | "aur" | "flatpak" | "firmware" }
     readonly property int count: list.length
     property var news: []         // { title, link, date }, only what is new since the last update
     property bool restartNeeded: false  // the running kernel is gone from the disk
@@ -35,20 +35,25 @@ Singleton {
 
     /** Updates everything, in a terminal where you can watch and type your password. */
     function install(): void {
-        Apps.terminal([`${Paths.scripts}/updates.sh`, "install"], false);   // asks to check again at its end
+        Apps.terminal([`${Paths.scripts}/updates.sh`, "install", ...(Config.updates.snapshot ? ["--snapshot"] : [])], false);   // asks to check again at its end
+    }
+
+    /** Back to the packages from before the last update, if one of them broke something. */
+    function undo(): void {
+        Apps.terminal([`${Paths.scripts}/updates.sh`, "undo"], false);
     }
 
     Timer {
         id: soon
         interval: 45000         // not in the first moments after login
-        onTriggered: root.check()
+        onTriggered: Network.unlessLimited(() => root.check())
     }
 
     Timer {
         interval: Math.max(1, Config.updates.every) * 3600000
         running: root.wanted
         repeat: true
-        onTriggered: root.check()
+        onTriggered: Network.unlessLimited(() => root.check())
     }
 
     Process {

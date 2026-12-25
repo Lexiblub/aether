@@ -57,11 +57,13 @@ ShellRoot {
     LazyPart { file: "capture/Editor.qml"; active: Capture.editing !== "" }
     LazyPart { file: "capture/Pins.qml"; active: Capture.pins.length > 0 }
     LazyPart { file: "capture/DrawOver.qml"; active: Capture.drawing }
+    LazyPart { file: "capture/CallLight.qml"; active: Capture.light || Config.capture.lightWithCamera && Privacy.camera }
     LazyPart { file: "capture/RecordFrame.qml"; active: Recorder.active && Recorder.region !== "" }
     LazyPart { file: "desktop/DesktopWidgets.qml"; active: Config.desktop.widgets.length > 0 }
     LazyPart { file: "desktop/WidgetEditor.qml"; active: Widgets.arranging }
     LazyPart { file: "desktop/DesktopIcons.qml"; active: Config.desktop.icons }
     LazyPart { file: "system/PasswordDialog.qml"; active: Config.security.passwordDialog && Auth.active }
+    LazyPart { file: "system/Cleaning.qml"; active: Modes.cleaning }
     LazyPart { file: "system/KeepDialog.qml"; active: Screens.trial !== null }
 
     PanelLoader { name: "launcher"; file: "launcher/Launcher.qml" }
@@ -71,6 +73,7 @@ ShellRoot {
     PanelLoader { name: "session"; file: "session/SessionMenu.qml" }
     PanelLoader { name: "media"; file: "media/MediaPanel.qml" }
     PanelLoader { name: "capture"; file: "capture/Selector.qml"; remember: 5 }
+    PanelLoader { name: "share"; file: "capture/SharePicker.qml"; remember: 0 }
     PanelLoader { name: "assistant"; file: "assistant/Assistant.qml" }
     PanelLoader { name: "overview"; file: "overview/Overview.qml" }
     PanelLoader { name: "keys"; file: "keys/Keys.qml"; remember: 5 }
@@ -91,6 +94,7 @@ ShellRoot {
     // These work in the background. Nothing on screen would start them.
     property var background: [Power, Idle, Modes, LoginLook, KeyboardLight, ScreenRotation, Hooks,
         Config.plugins.on.length ? Plugins : null,
+        Config.modes.list.length ? OwnModes : null,
         Config.security.passwordDialog ? Auth : null,
         Config.appearance.apps.length || Config.appearance.templates.length ? AppThemes : null,
         Config.apps.restore ? Restore : null,
@@ -98,8 +102,10 @@ ShellRoot {
         Config.power.autoBrightness ? AutoBrightness : null,
         Config.nightLight.when !== "off" ? NightLight : null,
         Config.filters.gray > 0 || Config.filters.invert || Config.filters.blind || Config.filters.soft > 0 ? Filters : null,
-        Config.drives.watch ? Drives : null,
+        Config.drives.watch || Config.drives.health || Config.drives.lowSpace > 0 ? Drives : null,
+        Config.network.count ? Traffic : null,
         Config.agenda.remind > 0 ? Agenda : null,
         Config.time.breakEvery > 0 ? Breaks : null,
+        Config.sound.equalizer || Config.sound.cleanMicrophone ? SoundEffects : null,
         Config.time.screenTime ? ScreenTime : null]
 }

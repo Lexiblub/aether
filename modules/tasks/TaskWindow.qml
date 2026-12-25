@@ -45,28 +45,7 @@ FloatingWindow {
         if (look) {
             list = list.filter(p => p.name.toLowerCase().includes(look) || `${p.pid}` === look || (commands[p.pid] ?? "").toLowerCase().includes(look));
         } else if (together) {
-            const parents = {}, groups = {};
-            for (const p of list)
-                parents[p.pid] = p;
-            const top = p => {
-                // Up to the program that was started by the session, a shell or the launcher
-                let at = p;
-                for (let i = 0; i < 30; i++) {
-                    const up = parents[at.parent];
-                    if (!up || up.pid === 1 || /^(systemd|Hyprland|\.?quickshell.*|qs|uwsm|init|login|\(sd-pam\))$/.test(up.name))
-                        break;
-                    at = up;
-                }
-                return at;
-            };
-            for (const p of list) {
-                const head = top(p);
-                const g = groups[head.pid] = groups[head.pid] ?? { pid: head.pid, name: head.name, cpu: 0, mem: 0, count: 0, state: head.state };
-                g.cpu += p.cpu;
-                g.mem += p.mem;
-                g.count++;
-            }
-            list = Object.keys(groups).map(k => groups[k]);
+            list = Procs.byApp(list);
         }
         return order === "name" ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : [...list].sort((a, b) => b[order] - a[order] || b.mem - a.mem);
     }

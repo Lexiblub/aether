@@ -71,6 +71,12 @@ Variants {
         function choose(part): void {
             const all = part ?? { x: 0, y: 0, w: width, h: height };
             const mode = Capture.mode;
+            if (mode === "part") {
+                const done = Capture.forWhom;
+                Capture.forWhom = null;
+                Capture.cancel();
+                return done({ screen: screen.name, x: Math.round(all.x), y: Math.round(all.y), w: Math.round(all.w), h: Math.round(all.h) });
+            }
             if (mode === "record") {
                 const monitor = Hyprland.monitorFor(screen), wait = Capture.delay;
                 Capture.cancel();
@@ -323,6 +329,8 @@ Variants {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: 4
 
+                    visible: Capture.mode !== "part"
+
                     Repeater {
                         model: Capture.modes
 
@@ -357,9 +365,16 @@ Variants {
                         Layout.rightMargin: Appearance.padding.small
                         readonly property var need: Capture.modes.find(m => m.id === Capture.mode)?.needs ?? ""
                         text: need && !Capture.tools[need] ? `This needs ${need === "zbarimg" ? "zbar" : need}, which is not installed`
-                            : Capture.mode === "color" ? "Click a color to copy it" : "Drag over a part, click a window, or press Enter for the whole screen"
+                            : Capture.mode === "color" ? "Click a color to copy it"
+                            : Capture.mode === "part" ? "Drag over the part that the others may see" : "Drag over a part, click a window, or press Enter for the whole screen"
                         font.pixelSize: Appearance.font.small
                         color: Theme.overSurfaceVariant
+                    }
+                    Choice {
+                        visible: Capture.mode === "part"
+                        icon: "arrow_back"
+                        text: "Back"
+                        onClicked: Capture.cancel()
                     }
                     Choice {
                         visible: Capture.mode === "picture"
@@ -400,7 +415,7 @@ Variants {
                         onClicked: Config.capture.gif = !on
                     }
                     Repeater {
-                        model: Capture.mode === "color" ? 0 : [3, 10]
+                        model: Capture.mode === "color" || Capture.mode === "part" ? 0 : [3, 10]
 
                         Choice {
                             required property int modelData

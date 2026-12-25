@@ -197,5 +197,16 @@ StyledRect {
             checked: Config.sound.boost
             onToggled: Config.sound.boost = !Config.sound.boost
         }
+        OptionLine {
+            text: "Equalizer"
+            checked: Config.sound.equalizer
+            onToggled: Config.sound.equalizer = !Config.sound.equalizer
+        }
+        OptionLine {
+            visible: SoundEffects.canClean
+            text: "Microphone without noise"
+            checked: Config.sound.cleanMicrophone
+            onToggled: Config.sound.cleanMicrophone = !Config.sound.cleanMicrophone
+        }
     }
 }

@@ -14,16 +14,39 @@ Item {
     property color otherColor: Theme.tertiary
     property var format: v => `${v}`    // for the label under the pointer
     property real seconds: 2            // between two values
+    property var when: i => `${Math.round((values.length - 1 - i) * seconds)} s ago`
+    property var strip: []              // true where a thin band below the line marks something
 
     readonly property real ceiling: highest || Math.max(1, ...values, ...others) * 1.1
     readonly property real step: width / Math.max(1, length - 1)
 
-    function line(list, closed: bool): var {
-        if (list.length < 2)
-            return [];
-        const start = length - list.length;
-        const points = list.map((v, i) => Qt.point((start + i) * step, height - 1 - Math.min(1, v / ceiling) * (height - 3)));
-        return closed ? [Qt.point(points[0].x, height), ...points, Qt.point(points[points.length - 1].x, height)] : points;
+    /** One line for each part without a gap. null is a gap. */
+    function lines(list, closed: bool): var {
+        const start = length - list.length, parts = [];
+        let part = [];
+        for (let i = 0; i <= list.length; i++) {
+            if (i < list.length && list[i] !== null) {
+                part.push(Qt.point((start + i) * step, height - 1 - Math.min(1, list[i] / ceiling) * (height - 3)));
+            } else {
+                if (part.length > 1)
+                    parts.push(closed ? [Qt.point(part[0].x, height), ...part, Qt.point(part[part.length - 1].x, height)] : part);
+                part = [];
+            }
+        }
+        return parts;
+    }
+
+    /** Where the strip is: [from, to] in values. */
+    readonly property var bands: {
+        const found = [];
+        strip.forEach((on, i) => {
+            const last = found[found.length - 1];
+            if (on && last?.[1] === i - 1)
+                last[1] = i;
+            else if (on)
+                found.push([i, i]);
+        });
+        return found;
     }
 
     implicitHeight: 60
@@ -42,8 +65,8 @@ Item {
         ShapePath {
             strokeWidth: -1
             fillColor: Theme.alpha(root.color, 0.12)
-            PathPolyline {
-                path: root.others.length ? [] : root.line(root.values, true)
+            PathMultiline {
+                paths: root.others.length ? [] : root.lines(root.values, true)
             }
         }
         ShapePath {
@@ -52,8 +75,8 @@ Item {
             fillColor: "transparent"
             joinStyle: ShapePath.RoundJoin
             capStyle: ShapePath.RoundCap
-            PathPolyline {
-                path: root.line(root.values, false)
+            PathMultiline {
+                paths: root.lines(root.values, false)
             }
         }
         ShapePath {
@@ -62,9 +85,23 @@ Item {
             fillColor: "transparent"
             joinStyle: ShapePath.RoundJoin
             capStyle: ShapePath.RoundCap
-            PathPolyline {
-                path: root.line(root.others, false)
+            PathMultiline {
+                paths: root.lines(root.others, false)
             }
+        }
+    }
+
+    Repeater {
+        model: root.bands
+
+        Rectangle {
+            required property var modelData
+            x: (root.length - root.strip.length + modelData[0]) * root.step
+            y: root.height + 3
+            width: Math.max(2, (modelData[1] - modelData[0]) * root.step)
+            height: 3
+            radius: 1.5
+            color: root.otherColor
         }
     }
 
@@ -73,7 +110,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         readonly property int at: containsMouse ? Math.round(mouseX / root.step) - (root.length - root.values.length) : -1
-        readonly property bool found: at >= 0 && at < root.values.length
+        readonly property bool found: at >= 0 && at < root.values.length && root.values[at] !== null
     }
     Rectangle {
         visible: mouse.found
@@ -96,7 +133,7 @@ Item {
             id: label
             anchors.centerIn: parent
             font.pixelSize: Appearance.font.small
-            text: mouse.found ? `${root.format(root.values[mouse.at])}${root.others.length ? `  /  ${root.format(root.others[mouse.at] ?? 0)}` : ""}   ${Math.round((root.values.length - 1 - mouse.at) * root.seconds)} s ago` : ""
+            text: mouse.found ? `${root.format(root.values[mouse.at])}${root.others.length ? `  /  ${root.format(root.others[mouse.at] ?? 0)}` : ""}   ${root.when(mouse.at)}` : ""
         }
     }
 }

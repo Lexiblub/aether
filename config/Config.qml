@@ -48,6 +48,7 @@ Singleton {
     property alias touch: touchJson
     property alias plugins: pluginsJson
     property alias hooks: hooksJson
+    property alias modes: modesJson
     property alias keyboardLight: keyboardLightJson
     property alias rotation: rotationJson
 
@@ -219,6 +220,11 @@ Singleton {
                 id: soundJson
                 property int step: 5                      // percent, for the volume keys
                 property bool boost: false                // up to 150 %
+                property bool equalizer: false
+                property list<real> bands: []             // ten numbers from -12 to 12, see services/SoundEffects.qml
+                property string headphones: ""            // a file with a profile for them, as AutoEq writes it. Instead of the bands
+                property bool cleanMicrophone: false      // takes out the noise around you, with noise-suppression-for-voice
+                property bool pushToTalk: false           // the microphone is off, except while you hold the key for "talk"
             }
 
             property JsonObject media: JsonObject {
@@ -264,6 +270,7 @@ Singleton {
                 property int every: 6                     // hours
                 property bool news: true                  // from archlinux.org, if there is something to know before an update
                 property int tell: 25                     // a notification from this many on, 0 = never
+                property bool snapshot: true              // of the system before an update, if snapper or Timeshift is set up
             }
 
             property JsonObject osd: JsonObject {
@@ -339,6 +346,7 @@ Singleton {
                 property bool status: true                // battery, network and how many notifications wait
                 property bool power: true                 // sleep, restart and shut down
                 property bool fingerprint: false          // next to the password, with fprintd
+                property string leash: ""                 // locks when this Bluetooth device goes away, by its address
             }
 
             property JsonObject session: JsonObject {
@@ -366,6 +374,8 @@ Singleton {
                 id: networkJson
                 property bool portal: true                // say so when a network wants a login, as in hotels
                 property string hotspotName: ""           // "" = the name of this laptop
+                property bool count: false                // privacy: opt-in, writes down how much data each network used
+                property int limit: 0                     // GB a month on a limited network when to say so, 0 = never
             }
 
             property JsonObject drives: JsonObject {
@@ -374,6 +384,7 @@ Singleton {
                 property bool tell: true                  // a notification for a new one
                 property bool automount: false            // make them readable at once
                 property int lowSpace: 5                  // GiB left on the disk when to warn, 0 = never
+                property bool health: true                // warns when a disk says that it may fail
             }
 
             property JsonObject capture: JsonObject {
@@ -390,6 +401,9 @@ Singleton {
                 property bool gif: false
                 property int frames: 30                 // per second
                 property int replay: 0                  // seconds to keep all the time, 0 = off (needs gpu-screen-recorder)
+                property bool lightWithCamera: false    // the light around the screen comes on with the camera
+                property int lightWarmth: 4500          // kelvin: 3000 like a lamp, 6500 like the sky
+                property int lightWidth: 120
             }
 
             property JsonObject power: JsonObject {
@@ -430,6 +444,11 @@ Singleton {
             property JsonObject hooks: JsonObject {
                 id: hooksJson
                 property list<var> commands: []           // { event, command }: for when something happens, see services/Hooks.qml
+            }
+            property JsonObject modes: JsonObject {
+                id: modesJson
+                // { name, symbol, does: { quiet: true, volume: 30 }, when: { from, to, days, wifi, screens, plugged, app } }, see services/OwnModes.qml
+                property list<var> list: []
             }
             property JsonObject keyboardLight: JsonObject {
                 id: keyboardLightJson

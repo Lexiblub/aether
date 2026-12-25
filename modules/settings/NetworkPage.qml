@@ -90,42 +90,94 @@ ColumnLayout {
         Repeater {
             model: Network.saved
 
-            RowLayout {
-                id: row
+            ColumnLayout {
+                id: entry
                 required property var modelData
+                property var more: null         // { limited, secret } once it is unfolded
                 Layout.fillWidth: true
                 spacing: Appearance.padding.small
 
-                StyledText {
+                RowLayout {
+                    id: row
+                    readonly property var modelData: entry.modelData
                     Layout.fillWidth: true
-                    text: row.modelData.name
-                    color: row.modelData.name === Network.ssid ? Theme.primary : Theme.overSurface
-                }
-                TextButton {
-                    implicitHeight: 30
-                    kind: row.modelData.auto ? "tonal" : "plain"
-                    icon: row.modelData.auto ? "check" : ""
-                    text: "Connect by itself"
-                    onClicked: Network.setAuto(row.modelData, !row.modelData.auto)
-                }
-                IconButton {
-                    icon: "qr_code_2"
-                    active: page.shared?.name === row.modelData.name
-                    onClicked: {
-                        if (active)
-                            page.shared = null;
-                        else
-                            Network.secret(row.modelData.id, password => page.shared = { name: row.modelData.name, password });
+                    spacing: Appearance.padding.small
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: row.modelData.name
+                        color: row.modelData.name === Network.ssid ? Theme.primary : Theme.overSurface
                     }
-                    Hint {
-                        text: "Show a code that a phone can scan to join"
+                    TextButton {
+                        implicitHeight: 30
+                        kind: row.modelData.auto ? "tonal" : "plain"
+                        icon: row.modelData.auto ? "check" : ""
+                        text: "Connect by itself"
+                        onClicked: Network.setAuto(row.modelData, !row.modelData.auto)
+                    }
+                    IconButton {
+                        icon: "qr_code_2"
+                        active: page.shared?.name === row.modelData.name
+                        onClicked: {
+                            if (active)
+                                page.shared = null;
+                            else
+                                Network.secret(row.modelData.id, password => page.shared = { name: row.modelData.name, password });
+                        }
+                        Hint {
+                            text: "Show a code that a phone can scan to join"
+                        }
+                    }
+                    IconButton {
+                        icon: "tune"
+                        active: entry.more !== null
+                        onClicked: {
+                            if (active)
+                                entry.more = null;
+                            else
+                                Network.ask(row.modelData, facts => entry.more = facts);
+                        }
+                        Hint {
+                            text: "More about this network"
+                        }
+                    }
+                    IconButton {
+                        icon: "delete"
+                        onClicked: Network.remove(row.modelData)
+                        Hint {
+                            text: "Forget it"
+                        }
                     }
                 }
-                IconButton {
-                    icon: "delete"
-                    onClicked: Network.remove(row.modelData)
-                    Hint {
-                        text: "Forget it"
+                ColumnLayout {
+                    visible: entry.more !== null
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Appearance.padding.larger
+                    Layout.bottomMargin: Appearance.padding.normal
+
+                    OptionToggle {
+                        label: "Prefer it"
+                        desc: "If the laptop knows several networks at one place, it takes this one"
+                        checked: entry.modelData.first
+                        onToggled: v => Network.prefer(entry.modelData, v)
+                    }
+                    OptionToggle {
+                        label: "Limited"
+                        desc: "Its data costs money, as on a phone. Aether and other programs hold back with downloads that can wait"
+                        checked: entry.more?.limited ?? false
+                        onToggled: v => {
+                            Network.setLimited(entry.modelData, v);
+                            entry.more = Object.assign({}, entry.more, { limited: v });
+                        }
+                    }
+                    OptionToggle {
+                        label: "Hide the real hardware address"
+                        desc: "This network sees another one than all others do, so nobody can follow the laptop around. From the next time on that you connect"
+                        checked: entry.more?.secret ?? false
+                        onToggled: v => {
+                            Network.setPrivate(entry.modelData, v);
+                            entry.more = Object.assign({}, entry.more, { secret: v });
+                        }
                     }
                 }
             }
@@ -177,6 +229,90 @@ ColumnLayout {
             onEdited: v => {
                 if (v)
                     Network.setDns(v);
+            }
+        }
+    }
+
+    SettingsGroup {
+        title: "DATA"
+        Component.onCompleted: Traffic.read()
+
+        OptionToggle {
+            label: "Count how much data each network uses"
+            desc: "Stays on this laptop"
+            checked: Config.network.count
+            onToggled: v => {
+                Config.network.count = v;
+                Traffic.read();
+            }
+        }
+        OptionSlider {
+            visible: Config.network.count
+            label: "Tell me when a limited network used"
+            value: Config.network.limit
+            from: 0; to: 100; stepSize: 1
+            fmt: v => v > 0 ? `${Math.round(v)} GB in a month` : "Never"
+            onMoved: v => Config.network.limit = Math.round(v)
+        }
+        RowLayout {
+            visible: Config.network.count && Traffic.list.length > 0
+            StyledText {
+                Layout.fillWidth: true
+                text: "This month"
+                font.pixelSize: Appearance.font.small
+                color: Theme.overSurfaceVariant
+            }
+            StyledText {
+                Layout.preferredWidth: 110
+                horizontalAlignment: Text.AlignRight
+                text: "Received"
+                font.pixelSize: Appearance.font.small
+                color: Theme.overSurfaceVariant
+            }
+            StyledText {
+                Layout.preferredWidth: 110
+                horizontalAlignment: Text.AlignRight
+                text: "Sent"
+                font.pixelSize: Appearance.font.small
+                color: Theme.overSurfaceVariant
+            }
+            StyledText {
+                Layout.preferredWidth: 130
+                horizontalAlignment: Text.AlignRight
+                text: "Month before"
+                font.pixelSize: Appearance.font.small
+                color: Theme.overSurfaceVariant
+            }
+        }
+        Repeater {
+            model: Config.network.count ? Traffic.list : []
+
+            RowLayout {
+                id: used
+                required property var modelData
+                Layout.fillWidth: true
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: used.modelData.name
+                    color: used.modelData.name === Traffic.network ? Theme.primary : Theme.overSurface
+                }
+                StyledText {
+                    Layout.preferredWidth: 110
+                    horizontalAlignment: Text.AlignRight
+                    text: SystemStats.fmtBytes(used.modelData.down)
+                }
+                StyledText {
+                    Layout.preferredWidth: 110
+                    horizontalAlignment: Text.AlignRight
+                    text: SystemStats.fmtBytes(used.modelData.up)
+                }
+                StyledText {
+                    Layout.preferredWidth: 130
+                    horizontalAlignment: Text.AlignRight
+                    text: used.modelData.before ? SystemStats.fmtBytes(used.modelData.before) : "–"
+                    color: Theme.overSurfaceVariant
+                }
             }
         }
     }

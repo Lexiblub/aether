@@ -163,12 +163,34 @@ Singleton {
 
     Timer {
         interval: 3600000
-        running: Config.drives.lowSpace > 0
+        running: Config.drives.lowSpace > 0 || Config.drives.health
         repeat: true
-        triggeredOnStart: false
-        onTriggered: spaceCheck.running = true
+        onTriggered: {
+            if (Config.drives.lowSpace > 0)
+                spaceCheck.running = true;
+            if (Config.drives.health && Date.now() - root.asked > 864e5) {
+                root.asked = Date.now();
+                healthCheck.running = true;
+            }
+        }
     }
     property real warned: 0
+    property real asked: 0          // how the disks are, once a day
+
+    Process {
+        id: healthCheck
+        command: [`${Paths.scripts}/disk-health.sh`]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                for (const line of text.split("\n")) {
+                    const [state, model] = line.split("\t");
+                    if (state === "failing")
+                        Quickshell.execDetached(["notify-send", "--app-name=Drives", "--icon=drive-harddisk", "--urgency=critical", "--", "Your disk may fail soon",
+                            `${model} says so itself. Save your files somewhere else today.`]);
+                }
+            }
+        }
+    }
 
     Process {
         id: spaceCheck

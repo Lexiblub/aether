@@ -29,7 +29,7 @@ Singleton {
         Quickshell.execDetached(["systemctl", "suspend"]);
     }
 
-    readonly property bool screenOff: unused.isIdle || unusedLocked.isIdle
+    readonly property bool screenOff: unused.isIdle || unusedLocked.isIdle || byHand.isIdle
     onScreenOffChanged: Hyprland.dispatch(`hl.dsp.dpms({ action = "${screenOff ? "off" : "on"}" })`)
 
     IdleTimer {
@@ -55,6 +55,25 @@ Singleton {
         respectInhibitors: false
     }
 
+    /** Turns the screen off until somebody touches the laptop again. */
+    function darken(): void {
+        dark = false;
+        dark = true;
+    }
+    property bool dark: false
+
+    IdleTimer {
+        // The key that asked for it is still going up, so wait a second
+        id: byHand
+        active: root.dark
+        after: 1
+        respectInhibitors: false
+        onIsIdleChanged: {
+            if (!isIdle)
+                root.dark = false;
+        }
+    }
+
     IdleTimer {
         id: away
         // Music keeps playing with the screen off
@@ -73,6 +92,31 @@ Singleton {
         running: away.isIdle
         repeat: true
         onTriggered: root.sleep()
+    }
+
+    // ----- lock when something with Bluetooth goes away, such as your phone -----
+
+    readonly property var leash: Config.lock.leash ? BluetoothSvc.devices.find(d => d.address === Config.lock.leash) ?? null : null
+    readonly property bool near: leash?.connected ?? false
+    property bool wasNear: false
+    onNearChanged: {
+        if (near)
+            wasNear = true;
+        else if (wasNear)
+            gone.restart();
+    }
+
+    Timer {
+        // It may only have been a short break. If you switched Bluetooth off, that says nothing
+        id: gone
+        interval: 15000
+        onTriggered: {
+            if (root.near)
+                return;
+            root.wasNear = false;
+            if (BluetoothSvc.powered && Config.lock.leash)
+                Visibilities.locked = true;
+        }
     }
 
     // ----- hypridle: yours or ours -----

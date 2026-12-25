@@ -21,6 +21,7 @@ Singleton {
         { id: "access", icon: "accessibility_new", label: "Accessibility", words: "color blind invert gray contrast zoom magnifier mono large pointer motion", file: "AccessibilityPage.qml" },
         { group: "Desktop", id: "bar", icon: "space_dashboard", label: "Bar", file: "BarPage.qml" },
         { id: "windows", icon: "select_window_2", label: "Windows and dock", words: "overview switcher corners scratchpad rules", file: "WindowsPage.qml" },
+        { id: "modes", icon: "tune", label: "Modes", words: "work evening presentation focus routine automation profile schedule wifi", file: "ModesPage.qml" },
         { id: "launcher", icon: "search", label: "Launcher", words: "snippets commands terminal currency", file: "LauncherPage.qml" },
         { id: "notifications", icon: "notifications", label: "Notifications", words: "popups do not disturb quiet hours osd", file: "NotificationsPage.qml" },
         { id: "modules", icon: "content_paste", label: "Clipboard and session", words: "history session logout modules", file: "ModulesPage.qml" },

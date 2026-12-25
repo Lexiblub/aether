@@ -118,6 +118,7 @@ BarItem {
                 text: root.vertical ? `${Battery.percent}` : `${Battery.percent}%`
                 color: Battery.low ? Theme.error : Battery.charging ? Theme.primary : Theme.overSurfaceVariant
                 hint: Battery.status
+                opens: "battery"
                 onScrolled: by => by > 0 ? Brightness.increment() : Brightness.decrement()
             }
         }

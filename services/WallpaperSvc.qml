@@ -315,11 +315,13 @@ Singleton {
             if (root.today === "" || root.today === root.gotDaily)
                 return;
             start();            // look again later, in case it does not work now
-            search.then = () => {
-                if (root.found.length)
-                    root.download(root.found[0], true);
-            };
-            root.searchBing();
+            Network.unlessLimited(() => {
+                search.then = () => {
+                    if (root.found.length)
+                        root.download(root.found[0], true);
+                };
+                root.searchBing();
+            });
         }
     }
 }

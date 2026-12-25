@@ -1,12 +1,17 @@
+import Quickshell
+import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.utils
 import qs.widgets
 
 ColumnLayout {
     id: page
     spacing: Appearance.padding.large
+
+    property bool picker: false     // whether the portal asks Aether
 
     SettingsGroup {
         title: "PICTURES"
@@ -87,6 +92,53 @@ ColumnLayout {
                 text: "Forget them"
                 onClicked: Capture.forgetColors()
             }
+        }
+    }
+
+    SettingsGroup {
+        title: "SHARING THE SCREEN"
+
+        OptionToggle {
+            label: "Choose from pictures"
+            desc: "When a program wants to see your screen, Aether shows your screens and windows as pictures. Changes xdph.conf, the settings of Hyprland's portal"
+            checked: page.picker
+            onToggled: v => {
+                page.picker = v;
+                Quickshell.execDetached([`${Paths.scripts}/share-picker.sh`, v ? "on" : "off"]);
+            }
+
+            Process {
+                running: true
+                command: [`${Paths.scripts}/share-picker.sh`, "state"]
+                stdout: StdioCollector {
+                    onStreamFinished: page.picker = text.trim() === "on"
+                }
+            }
+        }
+        OptionToggle {
+            label: "Light around the screen"
+            desc: "Lights up your face for the camera, as long as this is on"
+            checked: Capture.light
+            onToggled: v => Capture.light = v
+        }
+        OptionToggle {
+            label: "Light up while the camera is in use"
+            checked: Config.capture.lightWithCamera
+            onToggled: v => Config.capture.lightWithCamera = v
+        }
+        OptionSlider {
+            label: "Color of the light"
+            value: Config.capture.lightWarmth
+            from: 3000; to: 6500; stepSize: 100
+            fmt: v => v < 3600 ? "warm" : v < 5200 ? "neutral" : "cold"
+            onMoved: v => Config.capture.lightWarmth = Math.round(v)
+        }
+        OptionSlider {
+            label: "Width of the light"
+            value: Config.capture.lightWidth
+            from: 40; to: 300; stepSize: 10
+            fmt: v => `${Math.round(v)}`
+            onMoved: v => Config.capture.lightWidth = Math.round(v)
         }
     }
 

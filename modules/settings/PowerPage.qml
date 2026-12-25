@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.widgets
 
 ColumnLayout {
     spacing: Appearance.padding.large
@@ -48,6 +49,9 @@ ColumnLayout {
                 : "This laptop cannot do that, or its driver does not offer it"
             checked: Battery.limited
             onToggled: v => Battery.setLimit(v)
+        }
+        BatteryChart {
+            Layout.fillWidth: true
         }
         Note {
             visible: text !== ""

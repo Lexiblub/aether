@@ -364,6 +364,7 @@ doctor() {
     if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
         local list changed
         list="$(list_keys)"
+        [[ -n "$list" ]] || { sleep 2; list="$(list_keys)"; }     # Hyprland may have been too busy to answer
         if [[ -z "$list" ]]; then warn "Aether's keys are not active -> hyprctl configerrors"
         else
             changed="$(awk -F'\t' '$2 != $3' <<<"$list" | wc -l)"

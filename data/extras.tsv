@@ -7,12 +7,15 @@ cmd:kdeconnect-cli	kdeconnect	Phone	Files, notifications and the battery of an A
 cmd:dnsmasq	dnsmasq	Hotspot	Other devices use the internet of this laptop	wifi_tethering		
 file:/usr/lib/NetworkManager/VPN/nm-openvpn-service.name	networkmanager-openvpn	OpenVPN	WireGuard works without it	vpn_key		
 cmd:fprintd-list	fprintd	Fingerprint	If this laptop has a reader. Then switch it on in Settings, Security	fingerprint		
+cmd:fwupdmgr	fwupd	New firmware	For the mainboard, the disk and more, together with the other updates	memory		
+cmd:timeshift snapper	timeshift	Go back in time	Snapshots of the system before each update. Set it up once with: sudo timeshift --create	history		
 cmd:ufw firewall-cmd	ufw	Firewall	Keeps others in the same network out. Then switch it on in Settings, Security	shield		
 cmd:lpstat	cups system-config-printer avahi nss-mdns	Printers	Also finds those in your network	print	cups.socket avahi-daemon.service	
 cmd:ddcutil	ddcutil	Other screens	The brightness of screens that you plug in	monitor		
 cmd:gpu-screen-recorder	gpu-screen-recorder	Instant replay	Saves the last seconds. Recording needs less power, too	replay		
 cmd:magick	imagemagick poppler	Convert files	Pictures and PDFs, from the launcher	transform		convert
 cmd:mpv	mpv	Internet radio	And a mirror with the camera. Plays videos, too	radio		radio
+file:/usr/lib/ladspa/librnnoise_ladspa.so	noise-suppression-for-voice	Microphone without noise	Others only hear your voice. Then switch it on in Settings, Sound	record_voice_over		
 cmd:cava	cava	Music waves	Bars that dance to the music	graphic_eq		waves
 cmd:trans	translate-shell	Translate	Text that you select, type or see on the screen. Asks Google Translate	translate		translate
 cmd:songrec	songrec	What song is this?	Listens for a few seconds. Asks Shazam	music_note		song

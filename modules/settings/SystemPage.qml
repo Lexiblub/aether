@@ -194,13 +194,27 @@ ColumnLayout {
             fmt: v => v > 0 ? `from ${Math.round(v)} updates on` : "never"
             onMoved: v => Config.updates.tell = Math.round(v)
         }
-        TextButton {
-            icon: "deployed_code_update"
-            text: "Update now"
-            onClicked: Updates.install()
+        OptionToggle {
+            label: "Snapshot before an update"
+            desc: "If you use snapper or Timeshift. Then the whole system can go back to how it was"
+            checked: Config.updates.snapshot
+            onToggled: v => Config.updates.snapshot = v
+        }
+        RowLayout {
+            TextButton {
+                icon: "deployed_code_update"
+                text: "Update now"
+                onClicked: Updates.install()
+            }
+            TextButton {
+                kind: "plain"
+                icon: "undo"
+                text: "Go back to before the last update"
+                onClicked: Updates.undo()
+            }
         }
         Note {
-            text: "Needs checkupdates from pacman-contrib. With paru or yay it finds AUR updates too, and with Flatpak those apps."
+            text: "Needs checkupdates from pacman-contrib. With paru or yay it finds AUR updates too, with Flatpak those apps, and with fwupd new firmware for the mainboard, disks and docks."
         }
     }
 
@@ -232,6 +246,12 @@ ColumnLayout {
             from: 0; to: 50; stepSize: 1
             fmt: v => v > 0 ? `at ${Math.round(v)} GiB` : "never"
             onMoved: v => Config.drives.lowSpace = Math.round(v)
+        }
+        OptionToggle {
+            label: "Warn when a disk may fail soon"
+            desc: "Disks notice that themselves. Aether asks them once a day"
+            checked: Config.drives.health
+            onToggled: v => Config.drives.health = v
         }
     }
 

@@ -98,7 +98,11 @@ This document is the contract.
 - The bar shows a dot while any program uses the microphone, the camera or your screen.
 - Instant replay is off by default. While it is on, `gpu-screen-recorder` keeps the last
   seconds in memory, not on the disk, and stops while the screen is locked.
-- Text recognition, QR codes and dictation work on this laptop. Nothing leaves it.
+- Text recognition, QR codes and dictation work on this laptop. Nothing leaves it. So does
+  the filter that takes the noise out of your microphone.
+- When a program wants to see your screen, Hyprland's portal asks you first, whether in its own
+  window or in the one of Aether (Settings → Capture). It only sees what you choose there. While
+  the screen is locked, the one of Aether says no.
 - Captures are saved under `~/Pictures/Screenshots` and `~/Videos/Recordings`
   (created 0700).
 
@@ -124,7 +128,7 @@ the complete list:
 | Words of songs | `lrclib.net` | once switched on. It gets artist, title, album and length of what plays while you look at the words |
 | Wallpapers | `wallhaven.cc`, `www.bing.com` | once switched on: when you search, and once a day for the picture of the day |
 | Calendars | the addresses that you enter | once you enter one |
-| Updates | the package servers of pacman, the AUR (`aur.archlinux.org`, through paru or yay), Flatpak's, and `archlinux.org` for the news | once switched on, or when you open the updates |
+| Updates | the package servers of pacman, the AUR (`aur.archlinux.org`, through paru or yay), Flatpak's, those of [LVFS](https://fwupd.org) for firmware if you installed fwupd, and `archlinux.org` for the news | once switched on, or when you open the updates |
 | Assistant | `127.0.0.1` for Ollama, `api.anthropic.com` or `api.openai.com` | once switched on, when you ask it something |
 | A web page as an app | that page, for its picture | when you add one |
 | Searching for programs (`+` in the launcher) | nobody: it searches the list that pacman has already | |
@@ -139,8 +143,9 @@ the complete list:
 - `~/.config/aether` and `~/.local/state/aether` are created `0700`: nobody else can
   open them, whatever the permissions of the files in them.
 - Screenshots, recordings and the clipboard history are readable by you alone.
-- How long you use which app (`time.screenTime`, off by default) is counted in a file in
-  the same folder. Nobody else gets it.
+- How long you use which app (`time.screenTime`) and how much data each network needs
+  (`network.count`) is counted in files in the same folder. Both are off by default. Nobody
+  else gets them.
 
 ## Out of scope
 - Compromise of the user account itself (a process running as you can already do

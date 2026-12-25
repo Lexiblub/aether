@@ -170,6 +170,14 @@ ColumnLayout {
             BatteryCard {
                 Layout.fillWidth: true
                 visible: Battery.present
+                expanded: root.expanded === "battery"
+                onClicked: root.expand("battery")
+            }
+            Loader {
+                Layout.fillWidth: true
+                visible: active
+                active: root.expanded === "battery"
+                sourceComponent: BatteryList {}
             }
             PowerProfileRow {
                 Layout.fillWidth: true

@@ -246,7 +246,7 @@ Singleton {
     }
 
     property var details: ({})        // { address, address6, gateway, dns, ownDns, mac, id } of the connection in use
-    property var saved: []      // { id, name, auto }, the last used one first
+    property var saved: []      // { id, name, auto, first: you prefer it }, the last used one first
 
     /** Reads the details and the saved networks. Pages call it when they show them. */
     function inspect(): void {
@@ -267,6 +267,69 @@ Singleton {
     function setAuto(profile, on: bool): void {
         change.command = ["nmcli", "connection", "modify", "uuid", profile.id, "connection.autoconnect", on ? "yes" : "no"];
         change.running = true;
+    }
+
+    /** Of several known networks, NetworkManager takes the one with the highest number. */
+    function prefer(profile, on: bool): void {
+        change.command = ["nmcli", "connection", "modify", "uuid", profile.id, "connection.autoconnect-priority", on ? "10" : "0"];
+        change.running = true;
+    }
+
+    // ----- networks that cost money, such as the hotspot of a phone -----
+
+    /** Marks a network. Other programs ask NetworkManager for this, too. Counts from now on if it is in use. */
+    function setLimited(profile, on: bool): void {
+        change.command = ["sh", "-c", `nmcli connection modify uuid "$1" connection.metered "$2" || exit
+            device=$(nmcli -g GENERAL.DEVICES connection show uuid "$1")
+            [ -z "$device" ] || nmcli device modify "$device" connection.metered "$2"`, "sh", profile.id, on ? "yes" : "unknown"];
+        change.running = true;
+    }
+
+    /** This network sees another hardware address than all the others, so nobody can follow the laptop around. */
+    function setPrivate(profile, on: bool): void {
+        change.command = ["nmcli", "connection", "modify", "uuid", profile.id, "802-11-wireless.cloned-mac-address", on ? "stable" : ""];
+        change.running = true;
+    }
+
+    /** done({ limited, secret }): what is set for a saved network. */
+    function ask(profile, done): void {
+        asked.done = done;
+        asked.command = ["nmcli", "-g", "connection.metered,802-11-wireless.cloned-mac-address", "connection", "show", "uuid", profile.id];
+        asked.running = true;
+    }
+
+    /** Runs job(), unless this network is limited. For downloads that nobody waits for. */
+    function unlessLimited(job): void {
+        limitLooker.createObject(root, { job });
+    }
+
+    Component {
+        id: limitLooker
+
+        Process {
+            property var job
+            running: true
+            command: ["busctl", "get-property", "org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager", "org.freedesktop.NetworkManager", "Metered"]
+            stdout: StdioCollector { id: answer }
+            onExited: {
+                // 1 = yes, 3 = most likely, such as a phone that shares its internet
+                if (!/^u [13]$/m.test(answer.text))
+                    job();
+                destroy();
+            }
+        }
+    }
+
+    Process {
+        id: asked
+        property var done: null
+        environment: root.untranslated
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const [metered, address] = text.split("\n");
+                asked.done({ limited: metered.startsWith("yes"), secret: /^(stable|random)/.test(address) });
+            }
+        }
     }
 
     function remove(profile): void {
@@ -315,7 +378,7 @@ Singleton {
         id: inspector
         environment: root.untranslated
         command: ["sh", "-c", `
-            nmcli -t -f UUID,TYPE,TIMESTAMP,AUTOCONNECT,NAME connection show; echo ---
+            nmcli -t -f UUID,TYPE,TIMESTAMP,AUTOCONNECT,NAME,AUTOCONNECT-PRIORITY connection show; echo ---
             id=$(nmcli -t -f UUID,TYPE,DEVICE connection show --active | grep -E ':(802-3-ethernet|802-11-wireless|gsm):' | head -1)
             [ -n "$id" ] || exit 0
             echo "$id"; echo ---
@@ -325,7 +388,7 @@ Singleton {
             onStreamFinished: {
                 const [profiles, active, facts, own] = root.sections(text);
                 root.saved = profiles.filter(f => f[1] === "802-11-wireless" && f[4] !== Hotspot.profile)
-                    .sort((a, b) => parseInt(b[2]) - parseInt(a[2])).map(f => ({ id: f[0], name: f[4], auto: f[3] === "yes" }));
+                    .sort((a, b) => parseInt(b[2]) - parseInt(a[2])).map(f => ({ id: f[0], name: f[4], auto: f[3] === "yes", first: parseInt(f[5]) > 0 }));
                 const all = key => facts.filter(f => f[0].startsWith(key)).map(f => f[1]).filter(v => v && v !== "--");
                 root.details = {
                     id: active[0]?.[0] ?? "", mac: all("GENERAL.HWADDR")[0] ?? "", address: all("IP4.ADDRESS").join(", "), gateway: all("IP4.GATEWAY")[0] ?? "",

@@ -19,6 +19,14 @@ ColumnLayout {
             checked: Config.security.lockBeforeSuspend
             onToggled: v => Config.security.lockBeforeSuspend = v
         }
+        OptionSelect {
+            visible: BluetoothSvc.paired.length > 0 || Config.lock.leash !== ""
+            label: "Lock when this goes away"
+            desc: "A phone or a watch that you always carry. A few seconds after its Bluetooth connection ends, the screen locks"
+            entries: [{ name: "Nothing", value: "" }, ...BluetoothSvc.paired.map(d => ({ name: d.name || d.address, value: d.address }))]
+            current: Config.lock.leash
+            onSelected: v => Config.lock.leash = v
+        }
     }
 
     SettingsGroup {
@@ -102,6 +110,72 @@ ColumnLayout {
         FirewallHint {
             Layout.fillWidth: true
             text: "Your phone, files that you share and guests of the hotspot can't get through yet."
+        }
+    }
+
+    SettingsGroup {
+        id: doors
+        property var list: null         // { port, kind, who }, null until it is known
+        title: "WHO LISTENS"
+
+        // What the number of a port usually means, for programs of the system
+        readonly property var usual: ({ 22: "SSH, to log in from another computer", 53: "Name server", 67: "Gives out addresses, for the hotspot", 68: "Gets an address from the router", 80: "Web server", 139: "Shared folders for Windows",
+            443: "Web server", 445: "Shared folders for Windows", 546: "Gets an address from the router", 631: "Printing", 1716: "KDE Connect", 3389: "Remote desktop", 5353: "Finds devices in the network", 5355: "Finds names in the network",
+            5900: "Remote desktop", 8384: "Syncthing", 11434: "Ollama", 22000: "Syncthing", 27036: "Steam" })
+
+        Process {
+            running: true
+            command: ["ss", "-Htulnp"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    const found = {};
+                    for (const line of text.split("\n")) {
+                        const f = line.trim().split(/\s+/);
+                        const at = f[4]?.lastIndexOf(":") ?? -1;
+                        if (at < 0 || /^(127\.|\[::1\]|\[::ffff:127\.)/.test(f[4]))
+                            continue;       // only this laptop itself gets there
+                        const port = parseInt(f[4].slice(at + 1));
+                        const who = line.match(/users:\(\("([^"]+)"/)?.[1] ?? "";
+                        // Many programs ask something and wait for the answer on a high number
+                        if (f[0] === "udp" && port >= 32768 && !who)
+                            continue;
+                        const key = `${port} ${who}`;
+                        found[key] = { port, who: who || found[key]?.who || "", kind: found[key] && found[key].kind !== f[0] ? "tcp, udp" : f[0] };
+                    }
+                    doors.list = Object.keys(found).map(k => found[k]).sort((a, b) => a.port - b.port);
+                }
+            }
+        }
+        Note {
+            text: doors.list === null ? "Looking…" : doors.list.length === 0 ? "No program waits for connections from others."
+                : Firewall.on ? "These programs wait for connections. The firewall keeps others in the network away from most of them." : "Everybody in the same network can reach these programs. If you don't know one, look it up."
+        }
+        Repeater {
+            model: doors.list ?? []
+
+            RowLayout {
+                id: door
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: Appearance.padding.normal
+
+                StyledText {
+                    Layout.preferredWidth: 60
+                    horizontalAlignment: Text.AlignRight
+                    text: door.modelData.port
+                    font.family: Appearance.font.mono
+                }
+                StyledText {
+                    Layout.preferredWidth: 60
+                    text: door.modelData.kind
+                    font.pixelSize: Appearance.font.small
+                    color: Theme.overSurfaceVariant
+                }
+                StyledText {
+                    Layout.fillWidth: true
+                    text: [door.modelData.who, doors.usual[door.modelData.port]].filter(t => t).join(": ") || "A service of the system"
+                }
+            }
         }
     }
 

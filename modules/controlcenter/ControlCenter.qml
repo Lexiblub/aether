@@ -33,7 +33,7 @@ Panel {
 
     function opened(): void {
         editing = false;
-        expand(["wifi", "bluetooth", "sound", "dnd", "drives", "vpn", "hotspot", "phone"].includes(Visibilities.arg) ? Visibilities.arg : "");
+        expand(["wifi", "bluetooth", "sound", "dnd", "drives", "vpn", "hotspot", "phone", "battery", "modes"].includes(Visibilities.arg) ? Visibilities.arg : "");
         flick.contentY = 0;
         if (Visibilities.arg === "notifications")
             scrollSoon.restart();
@@ -122,8 +122,8 @@ Panel {
             Loader {
                 Layout.fillWidth: true
                 visible: active
-                active: win.expanded !== ""
-                sourceComponent: ({ wifi: wifiList, bluetooth: bluetoothList, sound: soundList, dnd: dndList, drives: driveList, vpn: vpnList, hotspot: hotspotCard, phone: phoneList })[win.expanded] ?? null
+                active: win.expanded !== "" && win.expanded !== "battery"      // that one is below its card
+                sourceComponent: ({ wifi: wifiList, bluetooth: bluetoothList, sound: soundList, dnd: dndList, drives: driveList, vpn: vpnList, hotspot: hotspotCard, phone: phoneList, modes: modeList })[win.expanded] ?? null
 
                 Component { id: wifiList; WifiList {} }
                 Component { id: bluetoothList; BluetoothList {} }
@@ -133,6 +133,7 @@ Panel {
                 Component { id: vpnList; VpnList {} }
                 Component { id: hotspotCard; HotspotCard {} }
                 Component { id: phoneList; PhoneList {} }
+                Component { id: modeList; ModeList {} }
             }
 
             Cards {

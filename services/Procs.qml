@@ -57,6 +57,32 @@ Singleton {
         }
     }
 
+    /** Adds up everything that belongs to an app: its windows, tabs and helpers. */
+    function byApp(all): var {
+        const parents = {}, groups = {};
+        for (const p of all)
+            parents[p.pid] = p;
+        const top = p => {
+            // Up to the program that was started by the session, a shell or the launcher
+            let at = p;
+            for (let i = 0; i < 30; i++) {
+                const up = parents[at.parent];
+                if (!up || up.pid === 1 || /^(systemd|Hyprland|\.?quickshell.*|qs|uwsm|init|login|\(sd-pam\))$/.test(up.name))
+                    break;
+                at = up;
+            }
+            return at;
+        };
+        for (const p of all) {
+            const head = top(p);
+            const g = groups[head.pid] = groups[head.pid] ?? { pid: head.pid, name: head.name, cpu: 0, mem: 0, count: 0, state: head.state };
+            g.cpu += p.cpu;
+            g.mem += p.mem;
+            g.count++;
+        }
+        return Object.keys(groups).map(k => groups[k]);
+    }
+
     function add(name: string, value: real): void {
         root[name] = [...root[name], value].slice(-length);
     }

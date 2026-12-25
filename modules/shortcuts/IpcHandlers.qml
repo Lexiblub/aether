@@ -82,6 +82,13 @@ Scope {
     }
 
     IpcHandler {
+        target: "share"
+        function ask(folder: string, remember: string): string {
+            return Sharing.ask(folder, remember);
+        }
+    }
+
+    IpcHandler {
         target: "lock"
         function lock(): void {
             Visibilities.locked = true;

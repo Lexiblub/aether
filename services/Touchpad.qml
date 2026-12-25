@@ -16,7 +16,7 @@ Singleton {
 
     property var manual: undefined      // you switched it. Counts until a mouse comes or goes
     onMouseChanged: manual = undefined
-    readonly property bool on: manual ?? !(Config.input.touchpadOffWithMouse && mouse)
+    readonly property bool on: !Modes.cleaning && (manual ?? !(Config.input.touchpadOffWithMouse && mouse))
     onOnChanged: apply()
 
     function toggle(): void {

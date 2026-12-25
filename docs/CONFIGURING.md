@@ -262,6 +262,11 @@ Apps are written as in their desktop files, for example `"org.mozilla.firefox"`.
 |---|---|---|
 | `sound.step` | `5` | percent, for the volume keys |
 | `sound.boost` | `false` | up to 150 % |
+| `sound.equalizer` | `false` | changes how everything sounds |
+| `sound.bands` | `[]` | its ten levels, from 31 Hz to 16 kHz. Each from `-12` to `12` |
+| `sound.headphones` | `""` | instead of the levels: a profile for your headphones, a `… ParametricEQ.txt` of [AutoEq](https://github.com/jaakkopasanen/AutoEq) |
+| `sound.cleanMicrophone` | `false` | takes out the noise around you. Needs `noise-suppression-for-voice` |
+| `sound.pushToTalk` | `false` | the microphone is off, except while you hold the key for the [action](EXTENDING.md#actions) `talk` |
 | `media.lyrics` | `false` | **asks the internet:** the words of a song, from lrclib.net |
 | `time.sound` | `"alarm"` | for timers and alarms. A sound file, or empty for silence |
 | `time.snooze` | `5` | minutes |
@@ -320,6 +325,9 @@ input.
 | `capture.microphone` | `false` | |
 | `capture.gif` | `false` | record a GIF instead of a video |
 | `capture.frames` | `30` | per second |
+| `capture.lightWithCamera` | `false` | a bright frame around the screen lights up your face while the camera is in use |
+| `capture.lightWarmth` | `4500` | kelvin, from `3000` (like a lamp) to `6500` (like the sky) |
+| `capture.lightWidth` | `120` | |
 | `capture.replay` | `0` | keep the last seconds all the time, to save them afterwards. Needs `gpu-screen-recorder` |
 | `clipboard.maxItems` | `200` | [cliphist](https://github.com/sentriz/cliphist) keeps the history. What password managers copy is never in it |
 
@@ -333,6 +341,7 @@ input.
 | `lock.media` | `true` | what plays, with its buttons |
 | `lock.status` | `true` | battery, network and how many notifications wait |
 | `lock.power` | `true` | buttons for sleep, restart and shut down |
+| `lock.leash` | `""` | the address of a Bluetooth device, such as your phone. Locks the screen when it goes away |
 | `lock.fingerprint` | `false` | next to the password. Needs `fprintd` |
 | `session.confirmActions` | `true` | shut down and the like need a second click |
 | `session.logoutCommand` | `""` | what "Log out" runs. Empty: leave Hyprland. If you start Hyprland with uwsm, set `"uwsm stop"` |
@@ -386,14 +395,40 @@ to lock the screen before the laptop sleeps.
 |---|---|---|
 | `network.portal` | `true` | says so when a network wants a login, as in hotels |
 | `network.hotspotName` | `""` | empty: the name of this laptop |
+| `network.count` | `false` | counts how much data each network needs in a month |
+| `network.limit` | `0` | says so when a network that you marked as limited has used that many GB in a month, `0` = never |
 | `drives.watch` | `true` | USB sticks, cards and disks |
 | `drives.tell` | `true` | a notification for a new one |
 | `drives.automount` | `false` | makes them readable at once |
 | `drives.lowSpace` | `5` | warns when fewer GiB are left on the disk, `0` = never |
+| `drives.health` | `true` | looks at the disk once a day, and warns before it fails |
 | `updates.check` | `false` | **asks the internet:** the package servers, for updates |
 | `updates.every` | `6` | hours |
 | `updates.news` | `true` | with `check`: tells what archlinux.org wants you to know before an update |
 | `updates.tell` | `25` | a notification from this many updates on, `0` = never |
+| `updates.snapshot` | `true` | a snapshot of the system before an update, if Snapper or Timeshift is set up |
+
+## `modes`
+
+A mode changes several things at once and puts them back when it ends. Settings → Modes makes
+them; `modes.list` is what it saves:
+
+```json
+"modes": { "list": [ {
+    "name": "Work", "symbol": "work",
+    "does": { "quiet": true, "volume": 20, "start": "thunderbird" },
+    "when": { "days": [1, 2, 3, 4, 5], "from": "09:00", "to": "17:00" }
+} ] }
+```
+
+`does` can have `quiet`, `awake`, `dark`, `night`, `gray`, `focus`, `bar` (hide it), `dock`,
+`microphone`, `wifi` and `bluetooth` (all `true` or `false`), `volume` and `brightness` (percent),
+`power` (`"power-saver"`, `"balanced"` or `"performance"`), and commands for its `start` and `end`.
+
+`when` starts it by itself, if all of this is true: `from` and `to`, `days` (`0` = Sunday), `wifi`
+(the name of a network), `screens` (another one is connected), `plugged` (`"in"` or `"out"`), `app`
+(is open). Without `when` it starts from the control center, the launcher, or with a key for
+the [action](EXTENDING.md#actions) `mode:Work`.
 
 ## `plugins` and `hooks`
 
