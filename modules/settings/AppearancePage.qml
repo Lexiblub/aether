@@ -54,7 +54,6 @@ ColumnLayout {
                 if (!/^#?[0-9a-fA-F]{6}$/.test(v))
                     return;
                 Config.appearance.color = `#${v.replace("#", "")}`;
-                Schemes.generate();
             }
         }
         OptionChoice {
@@ -63,10 +62,7 @@ ColumnLayout {
             options: Object.keys(Schemes.styles)
             names: Schemes.styles
             current: Config.appearance.style
-            onSelected: v => {
-                Config.appearance.style = v;
-                Schemes.generate();
-            }
+            onSelected: v => Config.appearance.style = v
         }
         OptionSlider {
             visible: Schemes.made
@@ -74,10 +70,7 @@ ColumnLayout {
             value: Config.appearance.contrast
             from: -1; to: 1; stepSize: 0.1
             fmt: v => v === 0 ? "Normal" : v > 0 ? `+${Math.round(v * 100)}%` : `${Math.round(v * 100)}%`
-            onMoved: v => {
-                Config.appearance.contrast = v;
-                Schemes.generate();
-            }
+            onMoved: v => Config.appearance.contrast = v
         }
     }
 

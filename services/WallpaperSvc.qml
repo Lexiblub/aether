@@ -24,11 +24,6 @@ Singleton {
     readonly property string current: pictureOf(wanted)
     property var stills: memory.value.stills ?? ({})
 
-    onCurrentChanged: {
-        if (current && Config.appearance.scheme === "dynamic")
-            Schemes.generate();
-    }
-
     function ending(path: string): string {
         return path.split(".").pop().toLowerCase();
     }

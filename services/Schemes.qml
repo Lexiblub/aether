@@ -45,7 +45,6 @@ Singleton {
             return;
         if (name === "dynamic" || name === "color") {
             Config.appearance.scheme = name;
-            generate();
             return;
         }
         copy.name = name;
@@ -64,7 +63,7 @@ Singleton {
             return;
         Config.appearance.darkMode = on;
         if (made)
-            return generate();
+            return;
         const next = Config.appearance.partner || Theme.scheme.pair;
         if (!next)
             return;
@@ -82,14 +81,32 @@ Singleton {
 
     // ----- made from a picture or a color -----
 
+    // What the colors are made from. If the file with the colors was made from something else,
+    // they are made again: after another wallpaper, another style, or a change in config.json
+    readonly property string source: current === "color" ? Config.appearance.color : current === "dynamic" ? WallpaperSvc.current : ""
+    readonly property string recipe: source ? [Config.appearance.style, Config.appearance.contrast.toFixed(2), Config.appearance.darkMode ? "dark" : "light", source].join(" ") : ""
+    readonly property bool stale: Theme.loaded && recipe !== "" && recipe !== Theme.scheme.recipe
+    onRecipeChanged: soon.restart()
+    onStaleChanged: soon.restart()
+
+    Timer {
+        id: soon
+        interval: 60
+        onTriggered: {
+            if (root.stale)
+                root.generate();
+        }
+    }
+
     function generate(): void {
-        if (!made || current === "dynamic" && !WallpaperSvc.current)
+        if (!source)
             return;
         if (maker.running) {
             maker.again = true;
             return;
         }
-        const from = current === "color" ? ["color", "hex", Config.appearance.color] : ["image", WallpaperSvc.current, "--source-color-index", "0"];     // 0 is the main color of the picture
+        maker.recipe = recipe;
+        const from = current === "color" ? ["color", "hex", source] : ["image", source, "--source-color-index", "0"];     // 0 is the main color of the picture
         maker.command = ["matugen", ...from, "--type", `scheme-${Config.appearance.style}`, "--contrast", Config.appearance.contrast.toFixed(2), "--json", "hex", "--dry-run"];
         maker.running = true;
     }
@@ -97,6 +114,7 @@ Singleton {
     Process {
         id: maker
         property bool again: false
+        property string recipe
         onExited: code => {
             if (code !== 0)
                 console.warn("aether: matugen failed:", errors.text);
@@ -115,7 +133,7 @@ Singleton {
                 try {
                     const colors = JSON.parse(text).colors;
                     const flavor = Config.appearance.darkMode ? "dark" : "light";
-                    const out = { name: root.current, flavor };
+                    const out = { name: root.current, flavor, recipe: maker.recipe };
                     for (const role of ["primary", "on_primary", "primary_container", "on_primary_container", "secondary", "on_secondary", "secondary_container", "on_secondary_container",
                         "tertiary", "on_tertiary", "error", "on_error", "surface", "on_surface", "on_surface_variant", "surface_container_low", "surface_container",
                         "surface_container_high", "surface_container_highest", "outline", "outline_variant"])

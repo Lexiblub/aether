@@ -86,10 +86,7 @@ Flickable {
                     implicitHeight: 30
                     kind: Config.appearance.style === modelData ? "tonal" : "plain"
                     text: Schemes.styles[modelData]
-                    onClicked: {
-                        Config.appearance.style = modelData;
-                        Schemes.generate();
-                    }
+                    onClicked: Config.appearance.style = modelData
                 }
             }
         }
