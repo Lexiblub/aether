@@ -116,8 +116,12 @@ Scope {
             }
             found.push(...others);
         }
-        // What an extension found goes to the top, or, with a score, to where it belongs
+        // What an extension found goes to the top, or, with a score, to where it belongs.
+        // After a word of its own, such as "pw", nothing else is wanted
         const extra = Plugins.results(needle);
+        const alone = extra.filter(r => r.alone);
+        if (alone.length)
+            return alone;
         found.push(...extra.filter(r => r.score));
         found.sort((a, b) => (b.score + often(b)) - (a.score + often(a)));
 

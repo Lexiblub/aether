@@ -31,7 +31,7 @@ Scope {
         if (question !== wanted)
             Qt.callLater(() => ask(question));
         const known = question === answered;
-        return [{ name: known ? answer || "No translation" : "…", desc: known ? `In ${to}  ·  Enter copies it` : `Into ${to}`, symbol: "translate", big: true, stay: !known || !answer, run: () => {
+        return [{ name: known ? answer || "No translation" : "…", desc: known ? `In ${to}  ·  Enter copies it` : `Into ${to}`, symbol: "translate", big: true, alone: true, stay: !known || !answer, run: () => {
             if (known && answer)
                 Apps.copy(answer);
         } }];

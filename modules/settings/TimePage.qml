@@ -41,6 +41,7 @@ ColumnLayout {
         environment: ({ SYSTEMD_BUS_TIMEOUT: "180" })
         onExited: code => {
             looker.running = true;
+            Daytime.find();         // the sun sets at another time there
             if (code !== 0)
                 Indicator.say("error", "Nothing was changed");
         }

@@ -46,10 +46,12 @@ Scope {
             Qt.callLater(() => reader.running = true);
         }
         if (!list.length)
-            return [{ name: problem || "One moment…", symbol: "password", stay: true, run: () => {} }];
+            return [{ name: problem || "One moment…", symbol: "password", alone: true, stay: true, run: () => {} }];
         const found = words[1] ? Plugins.rank(words[1], list, p => [p.name.split("/").pop(), p.name, p.user]).map(r => r.item) : list;
+        if (!found.length)
+            return [{ name: "No password is called that", symbol: "password", alone: true, stay: true, run: () => {} }];
         return found.slice(0, 40).map(p => ({
-            name: p.name.split("/").pop(), desc: p.user || p.name, symbol: "password", run: () => get("copy", p, "password"),
+            name: p.name.split("/").pop(), desc: p.user || p.name, symbol: "password", alone: true, run: () => get("copy", p, "password"),
             more: () => [
                 { name: "Type it", desc: "Into the window behind the launcher", symbol: "keyboard", later: true, run: () => get("type", p, "password") },
                 { name: "Copy the user name", symbol: "person", run: () => get("copy", p, "user") },

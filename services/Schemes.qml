@@ -74,7 +74,7 @@ Singleton {
     }
 
     // What the time of day asks for, once it is known. If you switch by hand, that counts until it changes
-    readonly property string plan: Config.appearance.dayNight === "off" || Config.appearance.dayNight === "sun" && !Daytime.place ? "" : Daytime.night(Config.appearance.dayNight) ? "dark" : "light"
+    readonly property string plan: !Theme.loaded || Config.appearance.dayNight === "off" || Config.appearance.dayNight === "sun" && !Daytime.place ? "" : Daytime.night(Config.appearance.dayNight) ? "dark" : "light"
     onPlanChanged: {
         if (plan)
             setDark(plan === "dark");

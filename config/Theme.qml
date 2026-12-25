@@ -61,13 +61,18 @@ Singleton {
 
     property alias scheme: schemeAdapter
 
+    property bool loaded: false
     signal changed()
 
     FileView {
         path: Paths.schemeFile
         watchChanges: true
         onFileChanged: reload()
-        onLoaded: root.changed()
+        onLoaded: {
+            root.loaded = true;
+            root.changed();
+        }
+        onLoadFailed: root.loaded = true
 
         adapter: JsonAdapter {
             id: schemeAdapter
