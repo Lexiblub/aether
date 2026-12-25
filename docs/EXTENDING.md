@@ -141,24 +141,30 @@ Settings → Extensions or with `aether plugin on <name>`:
 | `backups` | encrypted copies of your files on another disk or a server, by themselves. Of each day one copy stays, and all of them open as folders | `restic`, and `fuse3` to open them |
 | `bookmarks` | the launcher finds the bookmarks of Firefox, Chromium and their relatives | `sqlite` for Firefox |
 | `calm` | rain, the sea, a fire and more to mix, and files of yours. Stops by itself if you like | `mpv` |
+| `cat` | a cat in the bar. The more the processor works, the faster it runs | |
 | `containers` | starts and stops the containers and virtual machines of Docker, Podman, Distrobox and libvirt, and shows what they say | |
 | `convert` | pictures, videos, sounds and documents into other formats, from the launcher | `imagemagick`, `ffmpeg`, `poppler`, `libreoffice`, depending on what |
+| `cover` | while music plays, Aether takes its colors from the cover | `matugen` |
 | `crosshair` | a mark in the middle of the screen, for games | |
 | `dictate` | speak, and the text appears where the cursor is. Works on this laptop | `whisper.cpp`, and a model that it can load for you |
+| `dictionary` | what a word means: `define serendipity` in the launcher, or a word that you selected | |
 | `download` | saves videos, or only their sound, from the pages that yt-dlp knows | `yt-dlp`, `ffmpeg` |
 | `feeds` | headlines of the pages that you choose, in the bar, on the desktop and with `news` in the launcher | `python` |
 | `games` | the launcher finds games from Steam, Lutris and Heroic | |
 | `github` | notifications of GitHub, Codeberg and other servers with Forgejo or Gitea | the program `gh`, or a key |
+| `graphics` | which graphics card works, for laptops with two of them | `supergfxctl` or `envycontrol`, both from the AUR |
 | `home` | lights, scenes, heating and more of Home Assistant. Favorites become tiles, keys and corners | a key from Home Assistant |
 | `mail` | how many mails are unread, and from whom. For every service with IMAP | `python`, and a keyring for the password |
 | `passwords` | copies or types passwords: `pw github` in the launcher | `pass`, or `rbw` for Bitwarden |
 | `prayer` | the Islamic prayer times of your place, calculated here, with a call if you like, the Islamic date and the direction to Makkah | |
 | `projects` | the launcher finds the projects of VS Code, Zed, JetBrains and their relatives, and folders with git in them | |
 | `radio` | internet radio | `mpv` |
+| `rgb` | the lights of keyboard and mouse take the color of the theme | `openrgb`, or `asusctl` |
 | `saver` | a screensaver | |
 | `secondscreen` | a tablet, a phone or another laptop as a second screen, or to see and control this one | `wayvnc`, and a VNC app on the other device |
 | `share` | files to and from a phone, with a QR code | `python` |
 | `song` | what song is this? | `songrec` |
+| `seasons` | snow, rain, leaves, petals or fireflies on the desktop: with the season, or like outside. Rests on battery and behind windows | |
 | `translate` | selected text, text on the screen, or `tl good morning` in the launcher | `translate-shell` |
 | `waves` | bars that dance to the music | `cava` |
 

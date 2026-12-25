@@ -171,7 +171,7 @@ Scope {
         })) : [];
     }
     readonly property var actions: [
-        { id: "mail", name: "Unread mails", desc: unread ? `${unread}, the newest from ${mails[0]?.from}` : "None", symbol: "mail", words: "email inbox imap", run: () => Visibilities.toggle("mail", "") },
+        { id: "mails", name: "Unread mails", desc: unread ? `${unread}, the newest from ${mails[0]?.from}` : "None", symbol: "mail", words: "email inbox imap", run: () => Visibilities.toggle("mail", "") },
         { id: "mailLook", name: "Look for new mails", symbol: "sync", words: "email inbox check", run: () => look(true) }
     ]
     readonly property var tiles: [

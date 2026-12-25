@@ -1,0 +1,7 @@
+{
+    "name": "Graphics card",
+    "description": "For laptops with two of them: which one works. Without the strong one, the battery lasts much longer.",
+    "icon": "memory",
+    "needs": "supergfxctl or envycontrol",
+    "main": "Main.qml"
+}

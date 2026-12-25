@@ -19,6 +19,7 @@ file:/usr/lib/ladspa/librnnoise_ladspa.so	noise-suppression-for-voice	Microphone
 cmd:restic	restic fuse3	Backups	Encrypted copies of your files, on another disk or a server	settings_backup_restore		backups
 cmd:wayvnc	wayvnc	A tablet as a second screen	Or a phone, or another laptop	tablet_android		secondscreen
 cmd:yt-dlp	yt-dlp ffmpeg	Download videos	And their sound, from very many pages	download		download
+cmd:openrgb	openrgb	Lights in the color of the theme	Keyboard, mouse and more	keyboard_external_input		rgb
 cmd:cava	cava	Music waves	Bars that dance to the music	graphic_eq		waves
 cmd:trans	translate-shell	Translate	Text that you select, type or see on the screen. Asks Google Translate	translate		translate
 cmd:songrec	songrec	What song is this?	Listens for a few seconds. Asks Shazam	music_note		song

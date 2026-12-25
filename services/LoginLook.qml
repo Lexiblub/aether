@@ -23,7 +23,7 @@ Singleton {
 
     readonly property var looks: [Theme.scheme.name, Theme.isDark, Theme.primary, WallpaperSvc.current, Session.faceVersion, Config.bar.clock24h, KeyboardLayout.list.join(",")]
     onLooksChanged: {
-        if (installed)
+        if (installed && !Theme.borrowed)
             soon.restart();
     }
 

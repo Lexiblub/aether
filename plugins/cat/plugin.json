@@ -1,0 +1,7 @@
+{
+    "name": "Cat",
+    "description": "A cat in the bar. The more the processor works, the faster it runs. When there is little to do, it sleeps.",
+    "icon": "pets",
+    "main": "Main.qml",
+    "bar": "Bar.qml"
+}

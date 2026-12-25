@@ -1,0 +1,7 @@
+{
+    "name": "Colors of the music",
+    "description": "While music plays, Aether takes its colors from the cover. When it stops, your theme comes back. Other apps keep their colors.",
+    "icon": "album",
+    "needs": "matugen",
+    "main": "Main.qml"
+}

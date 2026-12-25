@@ -140,6 +140,7 @@ the complete list:
 | Searching for programs (`+` in the launcher) | nobody: it searches the list that pacman has already | |
 | Searching the web | nobody: your browser opens | |
 | Extension `backups` | the disk or the server that you choose, through `restic` | once you chose one. Everything is encrypted before it leaves this laptop |
+| Extension `dictionary` | `en.wiktionary.org` | when you look up a word. It gets the word |
 | Extension `download` | the page behind the link, through `yt-dlp` | when you download something |
 | Extension `feeds` | the pages that you enter | every hour, or as often as you choose. Pictures in them are not fetched |
 | Extension `github` | `api.github.com`, or the server that you enter | every 5 minutes, or as often as you choose |

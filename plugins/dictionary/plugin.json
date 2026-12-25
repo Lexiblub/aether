@@ -1,0 +1,6 @@
+{
+    "name": "Dictionary",
+    "description": "What a word means: \"define serendipity\" in the launcher, or select a word and press a key. Asks Wiktionary, which explains words of many languages in English.",
+    "icon": "dictionary",
+    "main": "Main.qml"
+}

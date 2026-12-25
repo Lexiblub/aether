@@ -62,6 +62,7 @@ Singleton {
     property alias scheme: schemeAdapter
 
     property bool loaded: false
+    property bool borrowed: false       // only for a while, from the cover of the music. Other apps keep their colors
     signal changed()
 
     FileView {
@@ -69,6 +70,15 @@ Singleton {
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
+            // What a file does not mention would stay as the theme before had it
+            try {
+                const has = JSON.parse(text());
+                for (const key of ["label", "pair", "recipe"])
+                    if (!(key in has))
+                        schemeAdapter[key] = "";
+                if (!has.terminal)
+                    schemeAdapter.terminal = [];
+            } catch (e) {}
             root.loaded = true;
             root.changed();
         }

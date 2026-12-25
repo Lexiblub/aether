@@ -87,7 +87,8 @@ Singleton {
     Connections {
         target: Theme
         function onChanged(): void {
-            applySoon.restart();
+            if (!Theme.borrowed)
+                applySoon.restart();
         }
     }
     Component.onCompleted: applySoon.start()
