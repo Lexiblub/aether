@@ -109,7 +109,7 @@ Scope {
         { id: "prayer", name: "Prayer times", desc: next ? `${next.name} at ${clock(next.at)}` : "Choose your place first", symbol: "mosque", words: "salah namaz adhan islam fajr isha qibla", run: () => Visibilities.toggle("prayer", "") }
     ]
     readonly property var tiles: [
-        { id: "prayer", name: next?.name ?? "Prayer times", icon: () => "mosque", sub: () => calling ? "Click for quiet" : next ? clock(next.at) : "No place yet", on: () => calling, run: () => calling ? quiet() : Visibilities.open("prayer", "") }
+        { id: "prayer", name: "Prayer times", icon: () => "mosque", sub: () => calling ? "Click for quiet" : next ? `${next.name}, ${clock(next.at)}` : "No place yet", on: () => calling, run: () => calling ? quiet() : Visibilities.open("prayer", "") }
     ]
 
     LazyLoader {

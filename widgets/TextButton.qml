@@ -8,7 +8,8 @@ StyledRect {
     property alias text: label.text
     property alias icon: symbol.text
     property string kind: "tonal"       // filled | tonal | plain | danger
-    readonly property color content: ({ filled: Theme.overPrimary, tonal: Theme.overSecondaryContainer, plain: Theme.primary, danger: Theme.error })[kind]
+    readonly property string look: enabled || kind !== "filled" ? kind : "tonal"    // faded, its dark text could not be read
+    readonly property color content: ({ filled: Theme.overPrimary, tonal: Theme.overSecondaryContainer, plain: Theme.primary, danger: Theme.error })[look]
 
     signal clicked()
 
@@ -16,7 +17,7 @@ StyledRect {
     implicitHeight: 36
     radius: Appearance.rounding.full
     opacity: enabled ? 1 : 0.4
-    color: ({ filled: Theme.primary, tonal: Theme.secondaryContainer, plain: "transparent", danger: Theme.alpha(Theme.error, 0.15) })[kind]
+    color: ({ filled: Theme.primary, tonal: Theme.secondaryContainer, plain: "transparent", danger: Theme.alpha(Theme.error, 0.15) })[look]
 
     RowLayout {
         id: row

@@ -216,7 +216,7 @@ PanelWindow {
                     Layout.maximumWidth: 320
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
-                    text: "The assistant is off by default — nothing leaves this machine until you turn it on. Local mode (Ollama) keeps it that way even when enabled."
+                    text: "The assistant is off. Nothing leaves this laptop until you switch it on, and with Ollama nothing ever does."
                     color: Theme.overSurfaceVariant
                 }
                 StyledRect {
@@ -229,7 +229,7 @@ PanelWindow {
                     StyledText {
                         id: enableText
                         anchors.centerIn: parent
-                        text: "Enable assistant"
+                        text: "Switch it on"
                         color: Theme.overPrimary
                         font.weight: 600
                     }

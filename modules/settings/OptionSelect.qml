@@ -13,7 +13,7 @@ RowLayout {
     property string desc: ""
     property var entries: []
     property var current: ""
-    property string shown: nameOf(entries) || `${current}` || "None"
+    property string shown: nameOf(entries) || `${current}` || "Not set"
 
     signal selected(var value)
 

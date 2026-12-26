@@ -83,7 +83,6 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: true
             enabled: Config.notifs.quietHours
-            opacity: enabled ? 1 : 0.4
             spacing: Appearance.padding.large
 
             OptionText {
