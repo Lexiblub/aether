@@ -1,0 +1,6 @@
+{
+    "name": "Speed test",
+    "description": "How fast is this network? Measures with the servers of Cloudflare, and remembers the last results.",
+    "icon": "speed",
+    "main": "Main.qml"
+}

@@ -4,49 +4,22 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
-import qs.utils
 import qs.widgets
 
 PanelWindow {
     id: win
 
-    property string kind: "volume"   // volume | brightness
-    readonly property real value: kind === "volume" ? Audio.volume : Brightness.value
-    readonly property string icon: kind === "volume"
-        ? Icons.volume(Audio.volume, Audio.muted)
-        : Icons.brightness(Brightness.value)
+    readonly property var shown: Indicator.what
 
-    visible: false
     color: "transparent"
     WlrLayershell.namespace: "aether-osd"
     WlrLayershell.layer: WlrLayer.Overlay
     exclusionMode: ExclusionMode.Ignore
     anchors.bottom: true
-    margins.bottom: Math.round(screen.height * 0.08)
+    margins.bottom: Math.round((screen?.height ?? 800) * 0.08)
     implicitWidth: 320
     implicitHeight: 56
-
-    function show(which: string): void {
-        kind = which;
-        visible = true;
-        hideTimer.restart();
-    }
-
-    Connections {
-        target: Audio
-        function onVolumeAdjusted(): void { win.show("volume"); }
-    }
-
-    Connections {
-        target: Brightness
-        function onAdjusted(): void { win.show("brightness"); }
-    }
-
-    Timer {
-        id: hideTimer
-        interval: Config.osd.timeout
-        onTriggered: win.visible = false
-    }
+    mask: Region {}
 
     StyledRect {
         anchors.fill: parent
@@ -62,23 +35,34 @@ PanelWindow {
             spacing: Appearance.padding.normal
 
             MaterialIcon {
-                text: win.icon
+                text: win.shown.icon ?? ""
                 color: Theme.primary
                 fill: 1
+            }
+            Rectangle {
+                visible: !!win.shown.swatch
+                implicitWidth: 26
+                implicitHeight: 26
+                radius: 13
+                color: win.shown.swatch ?? "transparent"
+                border.width: 1
+                border.color: Theme.outline
             }
 
             // Track
             Rectangle {
+                visible: !win.shown.text
                 Layout.fillWidth: true
                 implicitHeight: 8
                 radius: Appearance.rounding.full
-                color: Theme.surfaceContainerHighest
+                color: Theme.raised(Theme.surfaceContainerHighest, Theme.surfaceContainer)
 
                 Rectangle {
-                    width: Math.max(parent.height, parent.width * Math.min(1, win.value))
+                    visible: (win.shown.value ?? 0) > 0
+                    width: Math.max(parent.height, parent.width * Math.min(1, win.shown.value ?? 0))
                     height: parent.height
                     radius: parent.radius
-                    color: Theme.primary
+                    color: win.shown.muted ? Theme.outline : Theme.primary
 
                     Behavior on width {
                         NumberAnimation { duration: Appearance.anim.fast }
@@ -87,9 +71,10 @@ PanelWindow {
             }
 
             StyledText {
-                text: `${Math.round(win.value * 100)}%`
+                Layout.fillWidth: !!win.shown.text
+                text: win.shown.text ?? `${Math.round(win.shown.value * 100)}%`
                 font.pixelSize: Appearance.font.small
-                color: Theme.onSurfaceVariant
+                color: Theme.overSurfaceVariant
             }
         }
     }

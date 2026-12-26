@@ -3,6 +3,7 @@ import Quickshell.Wayland
 import QtQuick
 import qs.config
 import qs.services
+import qs.widgets
 
 Variants {
     model: Quickshell.screens
@@ -11,9 +12,6 @@ Variants {
         id: win
 
         required property var modelData
-
-        // Previous wallpaper stays underneath while the new one fades in on top
-        property string prevSource: ""
 
         screen: modelData
         color: Theme.surface
@@ -27,33 +25,59 @@ Variants {
             right: true
         }
 
-        Image {
+        Loader {
             anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: false
-            source: win.prevSource
+            active: picture.path === ""
+            sourceComponent: DrawnWallpaper {
+                kind: WallpaperSvc.drawingFor(win.modelData.name)
+            }
         }
-
-        Image {
-            id: front
+        Wallpaper {
+            id: picture
             anchors.fill: parent
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: false
-            source: WallpaperSvc.current ? "file://" + WallpaperSvc.current : ""
-            opacity: status === Image.Ready ? 1 : 0
-            onStatusChanged: if (status === Image.Ready) settle.restart()
-
-            Behavior on opacity {
-                NumberAnimation { duration: Appearance.anim.slow }
+            path: WallpaperSvc.pictureFor(win.modelData.name)
+            density: win.devicePixelRatio
+        }
+        Loader {
+            anchors.fill: parent
+            active: Config.wallpaper.dim > 0
+            sourceComponent: Rectangle {
+                color: Qt.rgba(0, 0, 0, Config.wallpaper.dim)
             }
         }
 
-        Timer {
-            id: settle
-            interval: Appearance.anim.slow + 100
-            onTriggered: win.prevSource = front.source
+        PressArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton     // a finger counts as the left one
+            onUsed: (button, x, y) => {
+                if (button !== Qt.RightButton)
+                    return;
+                spot.x = x;
+                spot.y = y;
+                menu.open(spot, menu.list);
+            }
+        }
+
+        Item {
+            id: spot
+            width: 1
+            height: 1
+        }
+
+        ContextMenu {
+            id: menu
+            side: Edges.Bottom | Edges.Right
+
+            readonly property var list: [
+                { name: "Wallpaper and colors", symbol: "wallpaper", run: () => Visibilities.open("wallpaper", "") },
+                { name: "Another picture", symbol: "shuffle", run: () => WallpaperSvc.next() },
+                { name: Theme.isDark ? "Light colors" : "Dark colors", symbol: Theme.isDark ? "light_mode" : "dark_mode", run: () => Schemes.toggleDark() },
+                { name: "Widgets", symbol: "widgets", line: true, run: () => Widgets.arranging = true },
+                { name: "Icons on the desktop", symbol: "desktop_windows", checked: Config.desktop.icons, run: () => Config.desktop.icons = !Config.desktop.icons },
+                { name: "Displays", symbol: "monitor", line: true, run: () => Visibilities.open("settings", "displays") },
+                { name: "Terminal", symbol: "terminal", run: () => Apps.terminal([], false) },
+                { name: "Settings", symbol: "settings", run: () => Visibilities.open("settings", "") }
+            ]
         }
     }
 }

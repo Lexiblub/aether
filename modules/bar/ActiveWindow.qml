@@ -1,31 +1,45 @@
-import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.services
 import qs.widgets
 
-RowLayout {
+/** The window in use. */
+BarItem {
     id: root
 
-    property bool vertical: true
     readonly property var toplevel: ToplevelManager.activeToplevel
-    readonly property var entry: toplevel?.appId ? DesktopEntries.heuristicLookup(toplevel.appId) : null
 
-    spacing: Appearance.padding.small
-    visible: toplevel !== null
+    shown: !!toplevel
+    hint: toplevel?.title ?? ""
 
-    IconImage {
-        Layout.alignment: Qt.AlignCenter
-        implicitSize: Appearance.font.larger
-        source: Quickshell.iconPath(root.entry?.icon, "application-x-executable")
+    RowLayout {
+        width: root.vertical ? implicitWidth : Math.min(implicitWidth, 340)
+        spacing: Appearance.padding.small
+
+        AppIcon {
+            Layout.margins: 4
+            name: Windows.icon(root.toplevel?.appId ?? "")
+        }
+        StyledText {
+            visible: !root.vertical
+            Layout.fillWidth: true
+            text: root.toplevel?.title ?? ""
+            color: Theme.overSurfaceVariant
+        }
     }
 
-    StyledText {
-        visible: !root.vertical
-        Layout.fillWidth: true
-        text: root.toplevel?.title ?? ""
-        color: Theme.onSurfaceVariant
+    PressArea {
+        width: root.implicitWidth
+        height: root.implicitHeight
+        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+        cursorShape: Qt.PointingHandCursor
+        onUsed: button => {
+            if (button === Qt.MiddleButton)
+                Windows.close(Windows.active());
+            else
+                Visibilities.toggle(button === Qt.RightButton ? "launcher" : "overview", button === Qt.RightButton ? "%" : "");
+        }
     }
 }

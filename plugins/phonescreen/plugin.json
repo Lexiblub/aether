@@ -1,0 +1,8 @@
+{
+    "name": "Phone in a window",
+    "description": "The screen of an Android phone in a window, to use it with the mouse and the keyboard. And its camera as a webcam.",
+    "icon": "mobile_screen_share",
+    "needs": "scrcpy",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

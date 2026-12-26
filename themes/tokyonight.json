@@ -1,6 +1,8 @@
 {
   "name": "tokyonight",
+  "label": "Tokyo Night",
   "flavor": "dark",
+  "pair": "tokyonight-day",
   "primary": "#7aa2f7",
   "onPrimary": "#1a1b26",
   "primaryContainer": "#34416b",
@@ -21,5 +23,6 @@
   "surfaceContainerHigh": "#2f334d",
   "surfaceContainerHighest": "#414868",
   "outline": "#565f89",
-  "outlineVariant": "#414868"
+  "outlineVariant": "#414868",
+  "terminal": ["#15161e", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#a9b1d6", "#414868", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#c0caf5"]
 }

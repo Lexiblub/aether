@@ -1,0 +1,6 @@
+{
+    "name": "Containers and virtual machines",
+    "description": "Shows those of Docker, Podman, Distrobox and libvirt, and starts and stops them.",
+    "icon": "deployed_code",
+    "main": "Main.qml"
+}

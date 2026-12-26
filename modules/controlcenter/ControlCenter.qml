@@ -1,23 +1,18 @@
 import Quickshell
-import Quickshell.Wayland
-import Quickshell.Hyprland
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.widgets
 
-PanelWindow {
+Panel {
     id: win
 
-    property string expanded: ""   // "" | "wifi" | "bluetooth"
+    property string expanded: ""        // a list that is unfolded: "wifi", "bluetooth", "sound", "dnd"
+    property bool editing: false
 
-    visible: Visibilities.controlcenter
-    color: "transparent"
-    WlrLayershell.namespace: "aether-controlcenter"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusionMode: ExclusionMode.Normal
+    name: "controlcenter"
     anchors.top: true
     anchors.bottom: true
     anchors.right: true
@@ -25,163 +20,128 @@ PanelWindow {
     margins.bottom: Appearance.padding.normal
     margins.right: Appearance.padding.normal
     implicitWidth: 420
+    implicitHeight: 600         // it reaches from the upper to the lower edge anyway
 
     onVisibleChanged: {
-        if (visible) {
-            expanded = "";
-            Network.refresh();
-        }
+        if (visible)
+            opened();
+    }
+    Component.onCompleted: {
+        if (visible)
+            opened();
     }
 
-    HyprlandFocusGrab {
-        windows: [win]
-        active: win.visible
-        onCleared: Visibilities.close("controlcenter")
+    function opened(): void {
+        editing = false;
+        expand(["wifi", "bluetooth", "sound", "dnd", "drives", "vpn", "hotspot", "phone", "battery", "modes"].includes(Visibilities.arg) ? Visibilities.arg : "");
+        flick.contentY = 0;
+        if (Visibilities.arg === "notifications")
+            scrollSoon.restart();
     }
 
-    StyledRect {
+    Timer {
+        // Once everything has its size
+        id: scrollSoon
+        interval: 60
+        onTriggered: flick.contentY = Math.max(0, Math.min(flick.contentHeight - flick.height, cards.placeOf("notifications")))
+    }
+
+    function expand(which: string): void {
+        expanded = which;
+    }
+
+    Flickable {
+        id: flick
         anchors.fill: parent
-        color: Theme.panel(Theme.surface)
-        radius: Appearance.rounding.large
-        border.width: 1
-        border.color: Theme.outlineVariant
+        contentHeight: col.implicitHeight
+        clip: true
 
-        Flickable {
-            anchors.fill: parent
-            anchors.margins: Appearance.padding.large
-            contentHeight: col.implicitHeight
-            clip: true
+        ColumnLayout {
+            id: col
+            width: parent.width
+            spacing: Appearance.padding.normal
 
-            ColumnLayout {
-                id: col
-                width: parent.width
-                spacing: Appearance.padding.normal
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 0
 
-                // ----- header -----
-                RowLayout {
-                    Layout.fillWidth: true
-
-                    ColumnLayout {
-                        spacing: 0
-                        StyledText {
-                            text: Qt.formatDateTime(clock.date, "dddd")
-                            font.pixelSize: Appearance.font.large
-                            font.weight: 600
-                            color: Theme.primary
-                        }
-                        StyledText {
-                            text: Qt.formatDateTime(clock.date, "d MMMM yyyy")
-                            font.pixelSize: Appearance.font.small
-                            color: Theme.onSurfaceVariant
-                        }
-                    }
-
-                    Item { Layout.fillWidth: true }
-
-                    IconButton {
-                        icon: "settings"
-                        onClicked: {
-                            Visibilities.close("controlcenter");
-                            Visibilities.open("settings", "");
-                        }
-                    }
-                    IconButton {
-                        icon: "lock"
-                        onClicked: {
-                            Visibilities.close("controlcenter");
-                            Visibilities.locked = true;
-                        }
-                    }
-                    IconButton {
-                        icon: "power_settings_new"
-                        iconColor: Theme.error
-                        onClicked: Visibilities.open("session", "")
-                    }
-                }
-
-                Toggles {
-                    Layout.fillWidth: true
-                    expanded: win.expanded
-                    onToggleExpand: which => win.expanded = win.expanded === which ? "" : which
-                }
-
-                WifiList {
-                    Layout.fillWidth: true
-                    visible: win.expanded === "wifi"
-                }
-
-                BluetoothList {
-                    Layout.fillWidth: true
-                    visible: win.expanded === "bluetooth"
-                }
-
-                // ----- sliders -----
-                StyledSlider {
-                    Layout.fillWidth: true
-                    icon: "volume_up"
-                    value: Audio.volume
-                    onMoved: Audio.setVolume(value)
-                }
-
-                StyledSlider {
-                    Layout.fillWidth: true
-                    visible: Brightness.available
-                    icon: "brightness_6"
-                    value: Brightness.value
-                    onMoved: Brightness.set(value)
-                }
-
-                PowerProfileRow {
-                    Layout.fillWidth: true
-                }
-
-                MediaCard {
-                    Layout.fillWidth: true
-                    visible: Players.list.length > 0
-                }
-
-                WeatherCard {
-                    Layout.fillWidth: true
-                    visible: Weather.ready
-                }
-
-                StatsRow {
-                    Layout.fillWidth: true
-                }
-
-                // ----- notifications -----
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.topMargin: Appearance.padding.normal
-
+                ColumnLayout {
+                    spacing: 0
                     StyledText {
-                        text: `Notifications (${Notifs.count})`
+                        text: Qt.formatDateTime(clock.date, "dddd")
+                        font.pixelSize: Appearance.font.large
                         font.weight: 600
+                        color: Theme.primary
                     }
-                    Item { Layout.fillWidth: true }
-                    IconButton {
-                        icon: "clear_all"
-                        iconSize: Appearance.font.large
-                        onClicked: Notifs.clearAll()
+                    StyledText {
+                        text: Qt.formatDateTime(clock.date, "d MMMM yyyy")
+                        font.pixelSize: Appearance.font.small
+                        color: Theme.overSurfaceVariant
                     }
-                }
-
-                Repeater {
-                    model: [...Notifs.all.values].reverse()
-
-                    NotifRow {
-                        required property var modelData
-                        Layout.fillWidth: true
-                        notif: modelData
+                    TapHandler {
+                        onTapped: Visibilities.open("dashboard", "")
                     }
                 }
 
-                StyledText {
-                    visible: Notifs.count === 0
-                    Layout.alignment: Qt.AlignHCenter
-                    text: "All caught up ✦"
-                    color: Theme.onSurfaceVariant
+                Item { Layout.fillWidth: true }
+
+                IconButton {
+                    icon: win.editing ? "check" : "edit"
+                    active: win.editing
+                    onClicked: {
+                        win.editing = !win.editing;
+                        win.expanded = "";
+                    }
+                    Hint {
+                        text: "Choose what is here"
+                    }
                 }
+                IconButton {
+                    icon: "settings"
+                    onClicked: Visibilities.open("settings", "")
+                }
+                IconButton {
+                    icon: "lock"
+                    onClicked: Visibilities.locked = true
+                }
+                IconButton {
+                    icon: "power_settings_new"
+                    iconColor: Theme.error
+                    onClicked: Visibilities.open("session", "")
+                }
+            }
+
+            Toggles {
+                Layout.fillWidth: true
+                expanded: win.expanded
+                editing: win.editing
+                onToggleExpand: which => win.expand(win.expanded === which ? "" : which)
+            }
+
+            // The list that belongs to a tile
+            Loader {
+                Layout.fillWidth: true
+                visible: active
+                active: win.expanded !== "" && win.expanded !== "battery"      // that one is below its card
+                sourceComponent: ({ wifi: wifiList, bluetooth: bluetoothList, sound: soundList, dnd: dndList, drives: driveList, vpn: vpnList, hotspot: hotspotCard, phone: phoneList, modes: modeList })[win.expanded] ?? null
+
+                Component { id: wifiList; WifiList {} }
+                Component { id: bluetoothList; BluetoothList {} }
+                Component { id: soundList; SoundList {} }
+                Component { id: dndList; DndList {} }
+                Component { id: driveList; DriveList {} }
+                Component { id: vpnList; VpnList {} }
+                Component { id: hotspotCard; HotspotCard {} }
+                Component { id: phoneList; PhoneList {} }
+                Component { id: modeList; ModeList {} }
+            }
+
+            Cards {
+                id: cards
+                Layout.fillWidth: true
+                editing: win.editing
+                expanded: win.expanded
+                onExpand: which => win.expand(win.expanded === which ? "" : which)
             }
         }
     }

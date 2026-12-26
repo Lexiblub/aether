@@ -17,7 +17,7 @@ RowLayout {
         Layout.fillWidth: true
         implicitHeight: 56
         radius: Appearance.rounding.normal
-        color: Theme.surfaceContainerHigh
+        color: Theme.raised(Theme.surfaceContainerHigh)
 
         RowLayout {
             anchors.centerIn: parent
@@ -26,7 +26,7 @@ RowLayout {
             MaterialIcon {
                 id: ic
                 font.pixelSize: Appearance.font.large
-                color: stat.value > 0.85 ? Theme.error : Theme.onSurfaceVariant
+                color: stat.value > 0.85 ? Theme.error : Theme.overSurfaceVariant
             }
 
             ColumnLayout {
@@ -41,7 +41,7 @@ RowLayout {
                     visible: text.length > 0
                     text: stat.detail
                     font.pixelSize: Appearance.font.small
-                    color: Theme.onSurfaceVariant
+                    color: Theme.overSurfaceVariant
                 }
             }
         }

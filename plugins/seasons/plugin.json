@@ -1,0 +1,7 @@
+{
+    "name": "Snow and leaves",
+    "description": "Snow, rain, leaves, petals or fireflies on the desktop: with the season, with the weather outside, or what you like. Rests on battery and while windows are in front of it.",
+    "icon": "ac_unit",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

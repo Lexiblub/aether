@@ -1,0 +1,7 @@
+{
+    "name": "Home",
+    "description": "Lights, scenes, heating and more of Home Assistant. Your favorites become tiles in the control center, and actions for keys.",
+    "icon": "home",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

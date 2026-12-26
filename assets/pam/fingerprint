@@ -1,0 +1,2 @@
+# Used by Aether's lock screen next to your password, if you switch it on in the settings.
+auth required pam_fprintd.so max-tries=1

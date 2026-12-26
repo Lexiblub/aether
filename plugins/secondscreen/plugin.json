@@ -1,0 +1,9 @@
+{
+    "name": "Tablet as a second screen",
+    "description": "A tablet, a phone or an old laptop becomes a second screen, or shows and controls this one, in the same Wi-Fi. It needs a VNC app there, such as AVNC.",
+    "icon": "tablet_android",
+    "needs": "wayvnc",
+    "main": "Main.qml",
+    "bar": "Bar.qml",
+    "settings": "Settings.qml"
+}

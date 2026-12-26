@@ -1,0 +1,7 @@
+{
+    "name": "Tailscale",
+    "description": "Your other devices: copy their addresses, log in, send files, and go into the internet through one of them. Type \"ts\" and a name in the launcher.",
+    "icon": "hub",
+    "needs": "tailscale",
+    "main": "Main.qml"
+}

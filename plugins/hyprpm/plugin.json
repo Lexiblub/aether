@@ -1,0 +1,7 @@
+{
+    "name": "Plugins of Hyprland",
+    "description": "Adds plugins to Hyprland itself, such as title bars, and switches them on and off.",
+    "needs": "hyprpm",
+    "icon": "extension",
+    "main": "Main.qml"
+}

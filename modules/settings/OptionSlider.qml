@@ -5,8 +5,10 @@ import qs.widgets
 
 ColumnLayout {
     id: root
+    opacity: enabled ? 1 : 0.4
 
     property string label: ""
+    property string desc: ""
     property real value: 0
     property real from: 0
     property real to: 1
@@ -27,11 +29,19 @@ ColumnLayout {
         }
         StyledText {
             text: root.fmt(root.value)
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
             font.pixelSize: Appearance.font.small
         }
     }
 
+    StyledText {
+        Layout.fillWidth: true
+        visible: root.desc !== ""
+        text: root.desc
+        wrapMode: Text.Wrap
+        font.pixelSize: Appearance.font.small
+        color: Theme.overSurfaceVariant
+    }
     StyledSlider {
         Layout.fillWidth: true
         implicitHeight: 24

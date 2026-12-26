@@ -5,6 +5,7 @@ import qs.widgets
 
 RowLayout {
     id: root
+    opacity: enabled ? 1 : 0.4
 
     property string label: ""
     property string desc: ""
@@ -29,12 +30,12 @@ RowLayout {
             text: root.desc
             wrapMode: Text.Wrap
             font.pixelSize: Appearance.font.small
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
         }
     }
 
     StyledSwitch {
-        checked: root.checked
+        on: root.checked
         onClicked: root.toggled(checked)
     }
 }

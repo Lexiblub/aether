@@ -8,11 +8,14 @@ import qs.config
 Rectangle {
     id: root
 
-    property color layerColor: Theme.onSurface
+    property color layerColor: Theme.overSurface
     property alias cursorShape: mouse.cursorShape
     property alias enabled: mouse.enabled
+    property alias buttons: mouse.acceptedButtons
 
     signal clicked()
+    signal rightClicked()
+    signal middleClicked()
 
     anchors.fill: parent
     radius: parent?.radius ?? 0
@@ -26,11 +29,11 @@ Rectangle {
         }
     }
 
-    MouseArea {
+    PressArea {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        onUsed: button => button === Qt.RightButton ? root.rightClicked() : button === Qt.MiddleButton ? root.middleClicked() : root.clicked()
     }
 }

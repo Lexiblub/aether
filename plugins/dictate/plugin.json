@@ -1,0 +1,8 @@
+{
+    "name": "Dictate",
+    "description": "Speak, and the text appears where the cursor is. whisper.cpp writes it down on this laptop, nothing goes out.",
+    "icon": "mic",
+    "needs": "whisper.cpp",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

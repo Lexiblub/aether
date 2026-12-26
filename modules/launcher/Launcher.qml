@@ -1,7 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
-import Quickshell.Hyprland
 import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
@@ -11,241 +9,374 @@ import qs.utils
 import qs.widgets
 import "../../utils/Fuzzy.js" as Fuzzy
 
-PanelWindow {
+Panel {
     id: win
 
-    visible: Visibilities.launcher
-    color: "transparent"
-    WlrLayershell.namespace: "aether-launcher"
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-    exclusionMode: ExclusionMode.Ignore
+    name: "launcher"
     anchors.top: true
-    margins.top: Math.round(screen.height * 0.18)
-    implicitWidth: Config.launcher.width
-    implicitHeight: content.implicitHeight
+    margins.top: Math.round(room * (ScreenKeyboard.height ? 0.04 : 0.14))
+    implicitWidth: Config.launcher.width + (looksInside ? preview.wide + padding : 0)
+    implicitHeight: Math.min(Math.max(layout.implicitHeight, looksInside ? 440 * Appearance.scale : 0) + padding * 2, room - margins.top - 20)
+    card.color: Theme.panel(Theme.surfaceContainer)
 
-    readonly property string query: field.text
-    readonly property string mode: [":", ";", ">"].includes(query.charAt(0)) ? query.charAt(0) : ""
-    readonly property string needle: mode ? query.slice(1) : query
     property int selected: 0
-    property list<var> results: []
-
-    HyprlandFocusGrab {
-        windows: [win]
-        active: win.visible
-        onCleared: Visibilities.close("launcher")
+    property string typed: ""       // what is searched for: the field's text, see catchUp()
+    property var moreOf: null       // the result whose further actions are shown
+    readonly property bool isMenu: menu.folder !== ""
+    // While you search files, or in what you copied, it shows what is in them
+    readonly property var chosen: moreOf ?? results[selected] ?? null
+    readonly property bool looksInside: Config.launcher.preview && !isMenu && (moreOf ? moreOf.look !== undefined : sources.mode.key === "/" || sources.mode.key === ";")
+        && (screen?.width ?? 0) > Config.launcher.width + preview.wide + 80
+    readonly property var results: {
+        const list = isMenu ? menu.items : moreOf ? moreOf.more() : [];
+        if (!isMenu && !moreOf)
+            return sources.results;
+        return typed ? Fuzzy.filter(typed, list, r => [r.name, "", r.desc], 200) : list;
     }
 
-    onVisibleChanged: {
-        if (visible) {
-            field.text = Visibilities.launcherMode;
-            selected = 0;
-            ClipboardSvc.refresh();
-            field.forceActiveFocus();
-            recompute();
+    onVisibleChanged: visible ? opened() : cleanUp()
+    Component.onCompleted: {
+        if (visible)
+            opened();
+    }
+    Connections {
+        target: Visibilities
+        function onArgChanged(): void {
+            // Opened for something else while it was open
+            if (win.visible && Visibilities.launcher && Visibilities.arg) {
+                win.cleanUp();
+                win.opened();
+            }
         }
     }
+    onResultsChanged: selected = Math.max(0, Math.min(selected, results.length - 1))
 
-    onQueryChanged: {
+    function opened(): void {
+        moreOf = null;
         selected = 0;
-        recompute();
+        menu.folder = Visibilities.arg.startsWith("menu:") ? Visibilities.arg.slice(5) : "";
+        field.text = isMenu ? "" : Visibilities.arg;
+        catchUp();
+        field.forceActiveFocus();
     }
 
-    function recompute(): void {
-        const max = Config.launcher.maxResults;
-        if (mode === ":") {
-            results = Fuzzy.filter(needle, emojiData.list, e => [e.n, e.k], max);
-        } else if (mode === ";") {
-            results = Fuzzy.filter(needle, ClipboardSvc.entries, e => [e.preview], max);
-        } else if (mode === ">") {
-            results = Fuzzy.filter(needle, actions, a => [a.name, a.desc], max);
-        } else {
-            const apps = DesktopEntries.applications.values.filter(a => !a.noDisplay);
-            results = Fuzzy.filter(needle, apps, a => [a.name, a.genericName, a.comment], max);
+    // The search waits until no more letters do. So a slow laptop searches once for all of them, not once for each,
+    // and does not fall behind. Whatever uses the list calls this first: it could still fit to the letters before
+    function catchUp(): void {
+        typed = field.text;
+    }
+
+    function pick(): var {
+        catchUp();
+        return results[selected];
+    }
+
+    function step(by: int): void {
+        catchUp();
+        if (results.length)
+            selected = (selected + by + results.length) % results.length;
+    }
+
+    function cleanUp(): void {
+        if (isMenu)
+            menu.answer("");
+        Quickshell.execDetached(["sh", "-c", 'rm -f "$1"/aether-clip-* "$1"/aether-look-*', "sh", Paths.runtime]);
+    }
+
+    function activate(result): void {
+        if (!result)
+            return;
+        if (result.menu)
+            return showMore(result);
+        if (result.stay) {
+            result.run();
+            moreOf = null;
+            field.text = result.next ?? field.text;
+            return;
+        }
+        if (result.key && !result.key.startsWith("app:"))
+            Usage.count(result.key);
+        if (!result.later) {
+            result.run();
+            Visibilities.close("launcher");
+            return;
+        }
+        // It opens something itself, or needs the launcher out of the way
+        Visibilities.close("launcher");
+        result.run();
+    }
+
+    function showMore(result): void {
+        if (!result?.more || moreOf)
+            return;
+        moreOf = Object.assign(result, { query: field.text, row: selected });
+        field.text = "";
+        catchUp();
+        selected = 0;
+    }
+
+    function back(): void {
+        const { query, row } = moreOf;
+        field.text = query;
+        catchUp();
+        moreOf = null;
+        selected = Math.max(0, Math.min(row, results.length - 1));
+    }
+
+    function leave(): void {
+        moreOf ? back() : Visibilities.close("launcher");
+    }
+
+    Sources {
+        id: sources
+        query: win.moreOf || win.isMenu ? "" : win.typed
+        active: win.visible
+        onSuggest: text => field.text = text
+    }
+
+    // ----- a choice for a script: see 'aether menu' -----
+
+    QtObject {
+        id: menu
+
+        property string folder: ""
+        readonly property string prompt: promptFile.text().trim()
+        readonly property var items: itemsFile.text().split("\n").filter(l => l).map(l => ({ name: l, symbol: "chevron_right", run: () => answer(l) }))
+
+        function answer(text: string): void {
+            Quickshell.execDetached(["sh", "-c", 'printf %s "$1" > "$2/answer"', "sh", text, folder]);
+            folder = "";
         }
     }
-
-    function activate(item): void {
-        if (!item)
-            return;
-        if (mode === ":")
-            Quickshell.execDetached(["wl-copy", item.e]);
-        else if (mode === ";")
-            ClipboardSvc.copy(item.line);
-        else if (mode === ">")
-            item.run();
-        else
-            item.execute();
-        Visibilities.close("launcher");
-    }
-
-    readonly property list<var> actions: [
-        { icon: "lock", name: "Lock", desc: "Lock the session", run: () => Visibilities.locked = true },
-        { icon: "settings", name: "Settings", desc: "Open the Aether settings app", run: () => Visibilities.open("settings", "") },
-        { icon: "wallpaper", name: "Random wallpaper", desc: "Pick a random wallpaper", run: () => WallpaperSvc.random() },
-        { icon: "palette", name: "Dynamic colors", desc: "Generate scheme from wallpaper", run: () => WallpaperSvc.setScheme("dynamic") },
-        { icon: "screenshot_region", name: "Screenshot", desc: "Capture a region", run: () => Quickshell.execDetached([`${Paths.scripts}/screenshot.sh`, "region"]) },
-        { icon: "screen_record", name: "Record screen", desc: "Toggle screen recording", run: () => Quickshell.execDetached([`${Paths.scripts}/record.sh`, "toggle"]) },
-        { icon: "colorize", name: "Color picker", desc: "Pick a color from the screen", run: () => Quickshell.execDetached([`${Paths.scripts}/colorpick.sh`]) },
-        { icon: "notifications_off", name: "Do not disturb", desc: "Toggle notification popups", run: () => Notifs.toggleDnd() },
-        { icon: "smart_toy", name: "Assistant", desc: "Open the AI assistant", run: () => Visibilities.open("assistant", "") },
-        { icon: "delete_sweep", name: "Wipe clipboard", desc: "Clear all clipboard history", run: () => ClipboardSvc.wipe() }
-    ]
 
     FileView {
-        id: emojiFile
-        path: `${Paths.data}/data/emoji.json`
-        property list<var> parsed: []
-        onLoaded: {
-            try {
-                parsed = JSON.parse(text());
-            } catch (e) {
-                parsed = [];
-            }
+        id: promptFile
+        path: menu.folder ? `${menu.folder}/prompt` : ""
+        printErrors: false
+    }
+
+    FileView {
+        id: itemsFile
+        path: menu.folder ? `${menu.folder}/items` : ""
+        blockLoading: true
+        printErrors: false
+    }
+
+    Loader {
+        id: preview
+
+        readonly property int wide: Math.round(340 * Appearance.scale)
+
+        anchors.right: parent.right
+        width: wide
+        height: parent.height
+        active: win.looksInside
+        source: active ? "Preview.qml" : ""
+
+        Binding {
+            target: preview.item
+            property: "file"
+            value: win.chosen?.look ?? ""
+            when: preview.status === Loader.Ready
+        }
+        Binding {
+            target: preview.item
+            property: "copy"
+            value: win.chosen?.lookCopy ?? 0
+            when: preview.status === Loader.Ready
         }
     }
-    readonly property var emojiData: ({ list: emojiFile.parsed })
 
-    StyledRect {
-        id: content
-        anchors.fill: parent
-        color: Theme.panel(Theme.surfaceContainer)
-        radius: Appearance.rounding.large
-        border.width: 1
-        border.color: Theme.outlineVariant
-        implicitHeight: layout.implicitHeight + Appearance.padding.large * 2
+    ColumnLayout {
+        id: layout
+        width: parent.width - (win.looksInside ? preview.wide + win.padding : 0)
+        spacing: Appearance.padding.normal
 
-        ColumnLayout {
-            id: layout
-            anchors.fill: parent
-            anchors.margins: Appearance.padding.large
+        RowLayout {
             spacing: Appearance.padding.normal
 
-            RowLayout {
-                spacing: Appearance.padding.normal
+            MaterialIcon {
+                text: win.moreOf ? "arrow_back" : win.isMenu ? "list" : sources.mode.symbol
+                color: Theme.primary
 
-                MaterialIcon {
-                    text: win.mode === ":" ? "mood" : win.mode === ";" ? "content_paste" : win.mode === ">" ? "bolt" : "search"
-                    color: Theme.primary
-                }
-
-                TextInput {
-                    id: field
-                    Layout.fillWidth: true
-                    color: Theme.onSurface
-                    font.family: Appearance.font.family
-                    font.pixelSize: Appearance.font.large
-                    clip: true
-
-                    Keys.onUpPressed: win.selected = Math.max(0, win.selected - 1)
-                    Keys.onDownPressed: win.selected = Math.min(win.results.length - 1, win.selected + 1)
-                    Keys.onReturnPressed: win.activate(win.results[win.selected])
-                    Keys.onEnterPressed: win.activate(win.results[win.selected])
-                    Keys.onEscapePressed: Visibilities.close("launcher")
-                    Keys.onTabPressed: win.selected = Math.min(win.results.length - 1, win.selected + 1)
-
-                    StyledText {
-                        visible: !field.text
-                        text: "Search apps —  : emoji   ; clipboard   > actions"
-                        color: Theme.onSurfaceVariant
-                        font.pixelSize: Appearance.font.large
-                    }
+                TapHandler {
+                    enabled: win.moreOf !== null
+                    onTapped: win.back()
                 }
             }
 
-            Rectangle {
+            TextInput {
+                id: field
                 Layout.fillWidth: true
-                implicitHeight: 1
-                color: Theme.outlineVariant
-            }
+                color: Theme.overSurface
+                selectionColor: Theme.primary
+                selectedTextColor: Theme.overPrimary
+                font.family: Appearance.font.family
+                font.pixelSize: Appearance.font.large
+                clip: true
+                onTextChanged: {
+                    win.selected = 0;
+                    Qt.callLater(win.catchUp);
+                }
+                onActiveFocusChanged: ScreenKeyboard.follow(activeFocus)
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                Repeater {
-                    model: win.results
-
-                    StyledRect {
-                        id: row
-
-                        required property var modelData
-                        required property int index
-                        readonly property bool sel: index === win.selected
-
-                        Layout.fillWidth: true
-                        implicitHeight: 44
-                        radius: Appearance.rounding.normal
-                        color: sel ? Theme.primaryContainer : "transparent"
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: Appearance.padding.normal
-                            anchors.rightMargin: Appearance.padding.normal
-                            spacing: Appearance.padding.normal
-
-                            // App icon
-                            IconImage {
-                                visible: win.mode === ""
-                                implicitSize: 28
-                                source: win.mode === "" ? Quickshell.iconPath(row.modelData.icon, "application-x-executable") : ""
-                            }
-
-                            // Emoji glyph
-                            StyledText {
-                                visible: win.mode === ":"
-                                text: win.mode === ":" ? row.modelData.e : ""
-                                font.pixelSize: 24
-                            }
-
-                            // Action / clipboard icon
-                            MaterialIcon {
-                                visible: win.mode === ">" || win.mode === ";"
-                                text: win.mode === ">" ? row.modelData.icon
-                                    : (row.modelData.isImage ? "image" : "notes")
-                                color: row.sel ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
-                            }
-
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                spacing: 0
-
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    text: win.mode === ":" ? row.modelData.n
-                                        : win.mode === ";" ? row.modelData.preview
-                                        : row.modelData.name
-                                    color: row.sel ? Theme.onPrimaryContainer : Theme.onSurface
-                                }
-
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    visible: text.length > 0
-                                    text: win.mode === ">" ? row.modelData.desc
-                                        : win.mode === "" ? (row.modelData.comment || row.modelData.genericName || "")
-                                        : ""
-                                    font.pixelSize: Appearance.font.small
-                                    color: row.sel ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
-                                    opacity: 0.8
-                                }
-                            }
-                        }
-
-                        StateLayer {
-                            onClicked: win.activate(row.modelData)
-                        }
+                Keys.onUpPressed: win.step(-1)
+                Keys.onDownPressed: win.step(1)
+                Keys.onTabPressed: win.step(1)
+                Keys.onBacktabPressed: win.step(-1)
+                Keys.onReturnPressed: win.activate(win.pick())
+                Keys.onEnterPressed: win.activate(win.pick())
+                Keys.onRightPressed: event => {
+                    if (cursorPosition === text.length)
+                        win.showMore(win.pick());
+                    else
+                        event.accepted = false;
+                }
+                Keys.onLeftPressed: event => {
+                    if (win.moreOf && !text)
+                        win.back();
+                    else
+                        event.accepted = false;
+                }
+                Keys.onPressed: event => {
+                    const page = { [Qt.Key_PageDown]: 1, [Qt.Key_PageUp]: -1 }[event.key];
+                    if (page) {
+                        win.catchUp();
+                        win.selected = Math.max(0, Math.min(win.results.length - 1, win.selected + page * Config.launcher.maxResults));
+                        event.accepted = true;
+                    } else if (event.key === Qt.Key_Backspace && !text && win.moreOf) {
+                        win.back();
+                        event.accepted = true;
+                    } else if (event.modifiers & Qt.AltModifier && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+                        win.catchUp();
+                        win.activate(win.results[event.key - Qt.Key_1]);
+                        event.accepted = true;
                     }
                 }
 
                 StyledText {
-                    visible: win.results.length === 0
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.margins: Appearance.padding.large
-                    text: win.mode === ";" ? "Clipboard history is empty" : "No results"
-                    color: Theme.onSurfaceVariant
+                    width: parent.width
+                    visible: !field.text || !win.moreOf && !win.isMenu && field.text.trim() === sources.mode.key
+                    leftPadding: sources.mode.key && !win.moreOf ? field.cursorRectangle.x + 8 : 0
+                    text: win.moreOf ? win.moreOf.name : win.isMenu ? menu.prompt || "Choose" : sources.mode.hint
+                    color: Theme.overSurfaceVariant
+                    font.pixelSize: Appearance.font.large
                 }
             }
+        }
+
+        // What the launcher can search. A tap is as good as typing the character.
+        ListView {
+            Layout.fillWidth: true
+            visible: !win.moreOf && !win.isMenu && Config.launcher.showModes
+            implicitHeight: 32
+            orientation: ListView.Horizontal
+            spacing: Appearance.padding.small
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: sources.modes
+            currentIndex: sources.modes.findIndex(m => m.key === sources.mode.key)
+            onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+
+            delegate: StyledRect {
+                id: chip
+
+                required property var modelData
+                readonly property bool active: modelData.key === sources.mode.key
+
+                width: chipRow.implicitWidth + Appearance.padding.normal * 2
+                height: 32
+                radius: Appearance.rounding.full
+                color: active ? Theme.secondaryContainer : "transparent"
+
+                StateLayer {
+                    onClicked: {
+                        field.text = chip.active ? "" : chip.modelData.key + (chip.modelData.key ? "" : sources.needle);
+                        field.forceActiveFocus();
+                    }
+                }
+
+                RowLayout {
+                    id: chipRow
+                    anchors.centerIn: parent
+                    spacing: 4
+
+                    MaterialIcon {
+                        text: chip.modelData.symbol
+                        font.pixelSize: Appearance.font.large
+                        color: chip.active ? Theme.overSecondaryContainer : Theme.overSurfaceVariant
+                    }
+                    StyledText {
+                        visible: chip.active
+                        text: chip.modelData.name
+                        font.pixelSize: Appearance.font.small
+                        color: Theme.overSecondaryContainer
+                    }
+                    StyledText {
+                        visible: !chip.active && chip.modelData.key !== ""
+                        text: chip.modelData.key
+                        font.family: Appearance.font.mono
+                        font.pixelSize: Appearance.font.small
+                        color: Theme.outline
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Theme.outlineVariant
+        }
+
+        ListView {
+            id: list
+
+            readonly property int rowHeight: Math.round(48 * Appearance.scale)
+
+            Layout.fillWidth: true
+            implicitHeight: Math.min(count, Config.launcher.maxResults, Math.floor((win.room - 170) / rowHeight)) * rowHeight
+            visible: count > 0
+            clip: true
+            model: Rows {
+                of: win.results
+            }
+            cacheBuffer: rowHeight
+            boundsBehavior: Flickable.StopAtBounds
+
+            function follow(): void {
+                positionViewAtIndex(win.selected, ListView.Contain);
+            }
+
+            Connections {
+                target: win
+                function onSelectedChanged(): void {
+                    list.follow();
+                }
+                function onResultsChanged(): void {
+                    Qt.callLater(list.follow);
+                }
+            }
+
+            delegate: ResultRow {
+                required property int index
+
+                width: list.width
+                height: list.rowHeight
+                result: win.results[index] ?? ({ name: "" })
+                sel: index === win.selected
+                hasMore: !!result.more && !win.moreOf
+                onChosen: win.activate(result)
+                onMore: win.showMore(result)
+            }
+        }
+
+        StyledText {
+            visible: win.results.length === 0
+            Layout.alignment: Qt.AlignHCenter
+            Layout.margins: Appearance.padding.large
+            text: !win.typed ? "Nothing here yet" : "Nothing found"
+            color: Theme.overSurfaceVariant
         }
     }
 }

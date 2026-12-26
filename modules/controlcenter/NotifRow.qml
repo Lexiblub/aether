@@ -1,50 +1,47 @@
 import QtQuick
-import QtQuick.Layouts
 import qs.config
+import qs.modules.notifications
+import qs.services
 import qs.widgets
 
+/** One notification in the control center. */
 StyledRect {
     id: root
 
     property var notif
 
-    implicitHeight: row.implicitHeight + Appearance.padding.normal * 2
+    implicitHeight: body.implicitHeight + Appearance.padding.small * 2
     radius: Appearance.rounding.normal
-    color: Theme.surfaceContainerLow
+    color: "transparent"
+    transform: Translate {
+        x: drag.active ? drag.activeTranslation.x : 0
+    }
 
-    RowLayout {
-        id: row
+    DragHandler {
+        id: drag
+        target: null
+        yAxis.enabled: false
+        onActiveChanged: {
+            if (!active && Math.abs(activeTranslation.x) > root.width * 0.3)
+                root.notif?.dismiss();
+        }
+    }
+
+    StateLayer {
+        buttons: Qt.LeftButton | Qt.MiddleButton
+        onClicked: {
+            Visibilities.close("controlcenter");
+            Notifs.open(root.notif);
+        }
+        onMiddleClicked: root.notif?.dismiss()
+    }
+
+    NotificationBody {
+        id: body
         anchors.fill: parent
-        anchors.margins: Appearance.padding.normal
-        spacing: Appearance.padding.normal
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 0
-
-            StyledText {
-                Layout.fillWidth: true
-                text: `${root.notif?.appName ?? ""} · ${root.notif?.summary ?? ""}`
-                font.pixelSize: Appearance.font.small
-                font.weight: 600
-            }
-
-            StyledText {
-                Layout.fillWidth: true
-                visible: text.length > 0
-                text: root.notif?.body ?? ""
-                textFormat: Text.StyledText
-                font.pixelSize: Appearance.font.small
-                color: Theme.onSurfaceVariant
-                maximumLineCount: 2
-                wrapMode: Text.Wrap
-            }
-        }
-
-        IconButton {
-            icon: "close"
-            iconSize: Appearance.font.normal
-            onClicked: root.notif?.dismiss()
-        }
+        anchors.margins: Appearance.padding.small
+        notif: root.notif
+        showApp: false
+        lines: 6
     }
 }

@@ -1,0 +1,8 @@
+{
+    "name": "Downloads",
+    "description": "Saves videos and sound from the pages that yt-dlp knows. Copy the link, or paste it into the launcher.",
+    "icon": "download",
+    "needs": "yt-dlp",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

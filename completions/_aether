@@ -1,0 +1,8 @@
+#compdef aether
+# Tab completion for zsh. 'aether complete' knows what fits
+local row
+local -a rows
+for row in "${(@f)$(aether complete "${(@)words[2,CURRENT-1]}" 2>/dev/null)}"; do
+    [[ -z $row ]] || rows+=("${${row%%$'\t'*}//:/\\:}:${row#*$'\t'}")
+done
+if (( $#rows )); then _describe -t commands aether rows; else _files; fi

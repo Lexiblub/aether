@@ -3,68 +3,116 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
-import qs.utils
 import qs.widgets
 
-GridLayout {
+/** The tiles. While you edit, a click takes one away and dragging puts it elsewhere. */
+ColumnLayout {
     id: root
 
     property string expanded: ""
+    property bool editing: false
     signal toggleExpand(string which)
 
-    property bool gameMode: false
+    spacing: Appearance.padding.small
 
-    columns: 2
-    columnSpacing: Appearance.padding.small
-    rowSpacing: Appearance.padding.small
-
-    ToggleTile {
+    GridLayout {
+        id: grid
         Layout.fillWidth: true
-        icon: Network.ethernet ? "lan" : Icons.wifi(Network.strength, Network.connected)
-        label: Network.ssid || (Network.ethernet ? "Ethernet" : "Wi-Fi")
-        sublabel: Network.wifiEnabled ? (Network.connected ? "Connected" : "On") : "Off"
-        checked: Network.wifiEnabled
-        expandable: true
-        onToggled: Network.toggleWifi()
-        onExpandClicked: {
-            Network.scan();
-            root.toggleExpand("wifi");
+        columns: 2
+        columnSpacing: Appearance.padding.small
+        rowSpacing: Appearance.padding.small
+        uniformCellWidths: true
+
+        Repeater {
+            model: ScriptModel {
+                values: Tiles.shown.map(t => t.id)
+            }
+
+            Item {
+                id: slot
+
+                required property string modelData
+                required property int index
+                readonly property var tile: Tiles.find(modelData)
+
+                Layout.fillWidth: true
+                // The last one takes the whole row if it is alone there
+                Layout.columnSpan: index === Tiles.shown.length - 1 && index % 2 === 0 && !root.editing ? 2 : 1
+                implicitHeight: 64
+
+                ToggleTile {
+                    id: face
+
+                    readonly property string tileId: slot.modelData
+
+                    width: slot.width
+                    height: slot.height
+                    z: grip.drag.active ? 10 : 0
+                    opacity: grip.drag.active ? 0.8 : 1
+                    Drag.active: grip.drag.active
+                    Drag.source: face
+                    Drag.hotSpot.x: width / 2
+                    Drag.hotSpot.y: height / 2
+
+                    icon: slot.tile.icon()
+                    label: slot.tile.label ? slot.tile.label() : slot.tile.name
+                    sublabel: root.editing ? "Click to remove" : slot.tile.sub()
+                    checked: !root.editing && slot.tile.on()
+                    expandable: !!slot.tile.page && !root.editing
+                    expanded: root.expanded === slot.tile.page
+                    onToggled: slot.tile.run()
+                    onExpandClicked: root.toggleExpand(slot.tile.page)
+
+                    MouseArea {
+                        id: grip
+                        anchors.fill: parent
+                        enabled: root.editing
+                        visible: root.editing
+                        cursorShape: Qt.OpenHandCursor
+                        drag.target: face
+                        drag.threshold: 6
+                        onReleased: {
+                            face.Drag.drop();
+                            face.x = 0;
+                            face.y = 0;
+                        }
+                        onClicked: Tiles.remove(slot.modelData)
+                    }
+                }
+
+                DropArea {
+                    anchors.fill: parent
+                    onDropped: event => {
+                        const id = event.source.tileId;
+                        if (id && id !== slot.modelData)
+                            Tiles.move(id, slot.modelData);
+                    }
+                }
+            }
         }
     }
 
-    ToggleTile {
-        Layout.fillWidth: true
-        icon: BluetoothSvc.connectedCount > 0 ? "bluetooth_connected" : "bluetooth"
-        label: "Bluetooth"
-        sublabel: BluetoothSvc.powered
-            ? (BluetoothSvc.connectedCount > 0 ? `${BluetoothSvc.connectedCount} connected` : "On")
-            : "Off"
-        checked: BluetoothSvc.powered
-        expandable: true
-        onToggled: BluetoothSvc.togglePower()
-        onExpandClicked: root.toggleExpand("bluetooth")
+    StyledText {
+        visible: root.editing && Tiles.others.length > 0
+        text: "Click to add"
+        font.pixelSize: Appearance.font.small
+        color: Theme.overSurfaceVariant
     }
 
-    ToggleTile {
+    Flow {
         Layout.fillWidth: true
-        icon: Notifs.dnd ? "notifications_off" : "notifications"
-        label: "Do not disturb"
-        sublabel: Notifs.dnd ? "On" : "Off"
-        checked: Notifs.dnd
-        onToggled: Notifs.toggleDnd()
-    }
+        visible: root.editing
+        spacing: Appearance.padding.small
 
-    ToggleTile {
-        Layout.fillWidth: true
-        icon: "sports_esports"
-        label: "Game mode"
-        sublabel: root.gameMode ? "Animations off" : "Off"
-        checked: root.gameMode
-        onToggled: {
-            root.gameMode = !root.gameMode;
-            const v = root.gameMode ? 0 : 1;
-            Quickshell.execDetached(["hyprctl", "--batch",
-                `keyword animations:enabled ${v}; keyword decoration:blur:enabled ${v}; keyword decoration:shadow:enabled ${v}`]);
+        Repeater {
+            model: root.editing ? Tiles.others : []
+
+            TextButton {
+                required property var modelData
+                icon: modelData.icon()
+                text: modelData.name
+                onClicked: Tiles.add(modelData.id)
+            }
         }
     }
 }

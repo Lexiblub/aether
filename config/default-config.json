@@ -2,18 +2,40 @@
   "appearance": {
     "scheme": "catppuccin-mocha",
     "darkMode": true,
+    "dayNight": "off",
+    "dayFrom": "07:00",
+    "nightFrom": "20:00",
+    "partner": "",
+    "style": "tonal-spot",
+    "contrast": 0,
+    "color": "#8b7cf6",
+    "screenCorners": 0,
     "rounding": 1.0,
     "spacing": 1.0,
     "fontScale": 1.0,
     "animationSpeed": 1.0,
-    "panelOpacity": 0.85,
+    "panelOpacity": 0.9,
     "fontFamily": "Inter",
-    "monoFontFamily": "JetBrainsMono Nerd Font"
+    "monoFontFamily": "JetBrainsMono Nerd Font",
+    "iconTheme": "",
+    "cursorTheme": "",
+    "cursorSize": 24,
+    "apps": [],
+    "templates": []
   },
   "bar": {
     "position": "left",
     "floating": false,
+    "islands": false,
+    "hide": "never",
     "size": 44,
+    "screens": [],
+    "start": ["launcher", "workspaces"],
+    "center": ["window"],
+    "end": ["submap", "privacy", "recording", "timers", "updates", "drives", "media", "tray", "touch", "keyboard", "status", "clock", "power"],
+    "buttons": [],
+    "workspaceStyle": "dots",
+    "showDate": false,
     "showWorkspaces": true,
     "workspaceCount": 5,
     "showActiveWindow": true,
@@ -24,28 +46,152 @@
     "showStatusIcons": true,
     "showBattery": true
   },
+  "controlcenter": {
+    "tiles": ["wifi", "bluetooth", "dnd", "keepAwake", "nightLight", "darkMode", "autoRotate", "gameMode"],
+    "cards": ["sliders", "battery", "media", "weather", "stats", "notifications"]
+  },
   "launcher": {
     "maxResults": 8,
     "showActions": true,
-    "width": 560
+    "width": 560,
+    "showModes": true,
+    "preview": true,
+    "insert": true,
+    "currency": false,
+    "searchUrl": "https://duckduckgo.com/?q=",
+    "superKey": false,
+    "snippets": []
+  },
+  "apps": {
+    "pinned": [],
+    "hidden": [],
+    "fast": [],
+    "terminal": "",
+    "restore": false,
+    "autostart": false
+  },
+  "windows": {
+    "switcherPictures": true,
+    "overviewLive": false,
+    "dropdownHeight": 0.5,
+    "scratchpads": [],
+    "lidOff": true,
+    "ownWorkspaces": false,
+    "smartGaps": false,
+    "arrangements": []
+  },
+  "dock": {
+    "enabled": false,
+    "position": "bottom",
+    "hide": "windows",
+    "iconSize": 46,
+    "launcher": true,
+    "badges": true
+  },
+  "corners": {
+    "topLeft": "",
+    "topRight": "",
+    "bottomLeft": "",
+    "bottomRight": ""
   },
   "notifs": {
     "popupTimeout": 5000,
     "actionOnClick": true,
-    "maxVisible": 4
+    "maxVisible": 4,
+    "position": "top-right",
+    "group": true,
+    "past": 30,
+    "sound": "",
+    "flash": false,
+    "quietHours": false,
+    "quietFrom": "22:00",
+    "quietTo": "07:00",
+    "quietWhileSharing": true,
+    "quietInFullscreen": false,
+    "rules": []
+  },
+  "sound": {
+    "step": 5,
+    "boost": false,
+    "equalizer": false,
+    "bands": [],
+    "headphones": "",
+    "cleanMicrophone": false,
+    "pushToTalk": false
+  },
+  "media": {
+    "lyrics": false
+  },
+  "time": {
+    "sound": "alarm",
+    "snooze": 5,
+    "work": 25,
+    "rest": 5,
+    "longRest": 15,
+    "pomodoroQuiet": true,
+    "places": [],
+    "breakEvery": 0,
+    "screenTime": false
+  },
+  "agenda": {
+    "remind": 10,
+    "folders": ["~/.local/share/vdirsyncer", "~/.calendars", "~/.local/share/khal/calendars"],
+    "links": [],
+    "weekStart": 1,
+    "weekNumbers": false
+  },
+  "todo": {
+    "file": "~/.local/share/aether-data/todo.md"
+  },
+  "notes": {
+    "folder": "~/Documents/Notes"
+  },
+  "updates": {
+    "check": false,
+    "every": 6,
+    "news": true,
+    "tell": 25,
+    "snapshot": true
   },
   "osd": {
-    "timeout": 1500
+    "timeout": 1500,
+    "capsLock": true,
+    "workspace": false
   },
   "wallpaper": {
-    "directory": "~/Pictures/Wallpapers"
+    "directory": "~/Pictures/Wallpapers",
+    "dim": 0,
+    "fit": "crop",
+    "change": "grow",
+    "every": 0,
+    "random": true,
+    "night": "",
+    "videoOnBattery": false,
+    "online": false,
+    "daily": false
+  },
+  "desktop": {
+    "icons": false,
+    "widgets": []
+  },
+  "nightLight": {
+    "when": "off",
+    "temperature": 4200
+  },
+  "filters": {
+    "gray": 0,
+    "invert": false,
+    "blind": "",
+    "soft": 0
   },
   "weather": {
     "enabled": false,
     "locationName": "",
     "latitude": "",
     "longitude": "",
-    "fahrenheit": false
+    "fahrenheit": false,
+    "air": true,
+    "warn": false
   },
   "ai": {
     "enabled": false,
@@ -53,22 +199,111 @@
     "ollamaUrl": "http://127.0.0.1:11434",
     "ollamaModel": "llama3.2",
     "anthropicModel": "claude-opus-4-8",
+    "openaiUrl": "https://api.openai.com/v1",
     "openaiModel": "gpt-4o-mini",
-    "systemPrompt": "You are a concise, helpful desktop assistant. Prefer short answers."
+    "systemPrompt": "You are a concise, helpful desktop assistant. Prefer short answers.",
+    "questions": []
+  },
+  "speech": {
+    "speed": 175,
+    "language": "",
+    "command": ""
   },
   "clipboard": {
     "maxItems": 200
   },
   "lock": {
     "showClock": true,
-    "blurWallpaper": true
+    "blurWallpaper": true,
+    "media": true,
+    "status": true,
+    "power": true,
+    "fingerprint": false,
+    "leash": ""
   },
   "session": {
     "confirmActions": true,
-    "logoutCommand": "hyprctl dispatch exit"
+    "logoutCommand": ""
   },
   "security": {
-    "captureNotifications": true,
-    "lockBeforeSuspend": true
+    "lockBeforeSuspend": true,
+    "passwordDialog": true
+  },
+  "input": {
+    "gestures": true,
+    "layoutPerWindow": false,
+    "touchpadOffWithMouse": false
+  },
+  "network": {
+    "portal": true,
+    "hotspotName": "",
+    "count": false,
+    "limit": 0,
+    "vpn": "",
+    "trusted": []
+  },
+  "drives": {
+    "watch": true,
+    "tell": true,
+    "automount": false,
+    "lowSpace": 5,
+    "health": true
+  },
+  "capture": {
+    "folder": "~/Pictures/Screenshots",
+    "videos": "~/Videos/Recordings",
+    "copy": true,
+    "edit": false,
+    "pointer": false,
+    "languages": "",
+    "colorFormat": "hex",
+    "sound": false,
+    "microphone": false,
+    "gif": false,
+    "frames": 30,
+    "replay": 0,
+    "lightWithCamera": false,
+    "lightWarmth": 4500,
+    "lightWidth": 120
+  },
+  "power": {
+    "saverOnBattery": true,
+    "fewerEffects": false,
+    "lowBatteryWarnings": true,
+    "lockAfter": 5,
+    "screenOffAfter": 6,
+    "sleepAfterOnBattery": 10,
+    "sleepAfterPluggedIn": 30,
+    "autoBrightness": false,
+    "button": "menu"
+  },
+  "screenKeyboard": {
+    "size": 1.0,
+    "push": true,
+    "auto": true
+  },
+  "touch": {
+    "edges": "tablet",
+    "fromLeft": "launcher",
+    "fromRight": "controlcenter",
+    "fromTop": "dashboard",
+    "fromBottom": "keyboard"
+  },
+  "plugins": {
+    "on": [],
+    "options": {}
+  },
+  "hooks": {
+    "commands": []
+  },
+  "modes": {
+    "list": []
+  },
+  "keyboardLight": {
+    "offAfter": 60
+  },
+  "rotation": {
+    "auto": true,
+    "output": ""
   }
 }

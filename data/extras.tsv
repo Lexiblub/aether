@@ -1,0 +1,45 @@
+# Programs that Aether can do more with. scripts/extras.sh reads this for the installer,
+# for 'aether extras' and 'aether doctor', and for the settings app.
+#
+# how to see that it is there: cmd:<one of these programs>, file:<path>, or app:<kind>, as in default-apps.sh
+# packages, those that only the AUR has with aur/ before them | name | what for | symbol | services to start | extension to switch on
+cmd:kdeconnect-cli	kdeconnect	Phone	Files, notifications and the battery of an Android phone or an iPhone	smartphone		
+cmd:dnsmasq	dnsmasq	Hotspot	Other devices use the internet of this laptop	wifi_tethering		
+file:/usr/lib/NetworkManager/VPN/nm-openvpn-service.name	networkmanager-openvpn	OpenVPN	WireGuard works without it	vpn_key		
+cmd:fprintd-list	fprintd	Fingerprint	If this laptop has a reader. Then switch it on in Settings, Security	fingerprint		
+cmd:fwupdmgr	fwupd	New firmware	For the mainboard, the disk and more, together with the other updates	memory		
+cmd:timeshift snapper	timeshift	Go back in time	Snapshots of the system before each update. Set it up once with: sudo timeshift --create	history		
+cmd:reflector	reflector	Fast package servers	Looks for the best ones once a week	speed	reflector.timer	
+cmd:gnome-disks	gnome-disk-utility	Disks	Formats sticks, writes images to them, and checks disks	hard_drive		
+cmd:ufw firewall-cmd	ufw	Firewall	Keeps others in the same network out. Then switch it on in Settings, Security	shield		
+cmd:lpstat	cups system-config-printer avahi nss-mdns	Printers	Also finds those in your network	print	cups.socket avahi-daemon.service	
+cmd:ddcutil	ddcutil	Other screens	The brightness of screens that you plug in	monitor		
+cmd:gpu-screen-recorder	gpu-screen-recorder	Instant replay	Saves the last seconds. Recording needs less power, too	replay		
+cmd:magick	imagemagick poppler	Convert files	Pictures and PDFs, from the launcher	transform		convert
+cmd:mpv	mpv	Internet radio	And calm sounds, and a mirror with the camera. Plays videos, too	radio		radio
+file:/usr/lib/ladspa/librnnoise_ladspa.so	noise-suppression-for-voice	Microphone without noise	Others only hear your voice. Then switch it on in Settings, Sound	record_voice_over		
+cmd:restic	restic fuse3	Backups	Encrypted copies of your files, on another disk or a server	settings_backup_restore		backups
+cmd:tailscale	tailscale	Tailscale	Reach your other devices from everywhere. Afterwards once: sudo tailscale up --operator=$USER	hub	tailscaled.service	tailscale
+cmd:syncthing	syncthing	Syncthing	Keeps folders the same on all your devices	sync_saved_locally		syncthing
+cmd:rg rga	ripgrep	Search inside files	Finds a text in your files	find_in_page		contents
+cmd:hyprpm	hyprpm base-devel	Plugins of Hyprland	Adds them to Hyprland itself, such as title bars	extension		hyprpm
+cmd:scrcpy	scrcpy	Phone in a window	Use an Android phone with the mouse and the keyboard	mobile_screen_share		phonescreen
+cmd:wayvnc	wayvnc	A tablet as a second screen	Or a phone, or another laptop	tablet_android		secondscreen
+cmd:yt-dlp	yt-dlp ffmpeg	Download videos	And their sound, from very many pages	download		download
+cmd:openrgb	openrgb	Lights in the color of the theme	Keyboard, mouse and more	keyboard_external_input		rgb
+cmd:cava	cava	Music waves	Bars that dance to the music	graphic_eq		waves
+cmd:trans	translate-shell	Translate	Text that you select, type or see on the screen. Asks Google Translate	translate		translate
+cmd:songrec	songrec	What song is this?	Listens for a few seconds. Asks Shazam	music_note		song
+cmd:orca	orca	Screen reader	Reads out what is on the screen	record_voice_over		
+cmd:espeak-ng piper-tts spd-say	espeak-ng	Read aloud	Text that you select, and answers of the assistant	text_to_speech		
+cmd:whisper-cli whisper-cpp	aur/whisper.cpp	Dictate	Speak, and the text appears. Works without the internet	mic		dictate
+cmd:pass rbw	pass	Passwords	In the launcher. If you use Bitwarden, install rbw instead	password		passwords
+file:/usr/share/themes/adw-gtk3	adw-gtk-theme	Colors for GTK apps	Older ones look like the newer ones, and get the colors of the theme	palette		
+cmd:qt6ct	qt6ct	Colors for Qt apps	Such as those of KDE	palette		
+cmd:mpvpaper	aur/mpvpaper	Videos as wallpaper		animated_images		
+app:browser	firefox	A web browser		language		
+app:files	nautilus	A file manager	Files	folder		
+app:pictures	loupe	A program for pictures	Image Viewer	image		
+app:pdf	papers	A program for PDFs	Papers	picture_as_pdf		
+app:text	gnome-text-editor	A text editor		edit_note		
+cmd:fcitx5	fcitx5 fcitx5-gtk fcitx5-qt fcitx5-configtool	Chinese, Japanese, Korean	Then add the one for your language: fcitx5-chinese-addons, fcitx5-mozc or fcitx5-hangul	translate		

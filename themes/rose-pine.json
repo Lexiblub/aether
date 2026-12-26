@@ -1,6 +1,8 @@
 {
   "name": "rose-pine",
+  "label": "Rosé Pine",
   "flavor": "dark",
+  "pair": "rose-pine-dawn",
   "primary": "#c4a7e7",
   "onPrimary": "#191724",
   "primaryContainer": "#403a54",
@@ -21,5 +23,6 @@
   "surfaceContainerHigh": "#2a2740",
   "surfaceContainerHighest": "#393552",
   "outline": "#6e6a86",
-  "outlineVariant": "#393552"
+  "outlineVariant": "#393552",
+  "terminal": ["#26233a", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4", "#6e6a86", "#eb6f92", "#31748f", "#f6c177", "#9ccfd8", "#c4a7e7", "#ebbcba", "#e0def4"]
 }

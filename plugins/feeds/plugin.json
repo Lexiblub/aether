@@ -1,0 +1,9 @@
+{
+    "name": "News",
+    "description": "Headlines of the pages that you choose, through their feeds (RSS or Atom). In the bar, on the desktop and in the launcher.",
+    "icon": "newspaper",
+    "main": "Main.qml",
+    "bar": "Bar.qml",
+    "widget": "Widget.qml",
+    "settings": "Settings.qml"
+}

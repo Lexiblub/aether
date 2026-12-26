@@ -1,0 +1,8 @@
+{
+    "name": "GitHub",
+    "description": "Your notifications from GitHub, or from Codeberg and other servers with Forgejo or Gitea.",
+    "icon": "code",
+    "main": "Main.qml",
+    "bar": "Bar.qml",
+    "settings": "Settings.qml"
+}

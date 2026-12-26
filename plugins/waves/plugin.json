@@ -1,0 +1,12 @@
+{
+    "name": "Music waves",
+    "description": "Bars that dance to the music: in the bar, on the desktop and in the music panel. Rests while nothing plays.",
+    "icon": "graphic_eq",
+    "needs": "cava",
+    "main": "Main.qml",
+    "bar": "Bar.qml",
+    "widget": "Widget.qml",
+    "settings": "Settings.qml",
+    "card": false,
+    "shadow": false
+}

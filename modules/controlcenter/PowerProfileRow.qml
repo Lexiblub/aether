@@ -1,37 +1,36 @@
-import Quickshell.Services.UPower
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.services
 import qs.widgets
 
 RowLayout {
     id: root
 
-    visible: PowerProfiles.hasPerformanceProfile || PowerProfiles.profile !== PowerProfile.Balanced
     spacing: Appearance.padding.small
 
     readonly property var profiles: [
-        { p: PowerProfile.PowerSaver, icon: "energy_savings_leaf", label: "Saver" },
-        { p: PowerProfile.Balanced, icon: "balance", label: "Balanced" },
-        { p: PowerProfile.Performance, icon: "rocket_launch", label: "Performance" }
+        { name: "power-saver", icon: "energy_savings_leaf", label: "Saver" },
+        { name: "balanced", icon: "balance", label: "Balanced" },
+        { name: "performance", icon: "rocket_launch", label: "Performance" }
     ]
 
     Repeater {
-        model: root.profiles
+        model: root.profiles.filter(p => Power.profiles.includes(p.name))
 
         StyledRect {
             id: tile
 
             required property var modelData
-            readonly property bool active: PowerProfiles.profile === modelData.p
+            readonly property bool active: Power.profile === modelData.name
 
             Layout.fillWidth: true
             implicitHeight: 44
             radius: Appearance.rounding.normal
-            color: active ? Theme.secondaryContainer : Theme.surfaceContainerHigh
+            color: active ? Theme.secondaryContainer : Theme.raised(Theme.surfaceContainerHigh)
 
             StateLayer {
-                onClicked: PowerProfiles.profile = tile.modelData.p
+                onClicked: Power.select(tile.modelData.name)
             }
 
             RowLayout {
@@ -41,12 +40,12 @@ RowLayout {
                 MaterialIcon {
                     text: tile.modelData.icon
                     font.pixelSize: Appearance.font.large
-                    color: tile.active ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+                    color: tile.active ? Theme.overSecondaryContainer : Theme.overSurfaceVariant
                 }
                 StyledText {
                     text: tile.modelData.label
                     font.pixelSize: Appearance.font.small
-                    color: tile.active ? Theme.onSecondaryContainer : Theme.onSurfaceVariant
+                    color: tile.active ? Theme.overSecondaryContainer : Theme.overSurfaceVariant
                 }
             }
         }

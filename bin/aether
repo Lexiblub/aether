@@ -2,22 +2,103 @@
 # aether — CLI for the Aether shell. Thin wrapper over Quickshell IPC.
 set -euo pipefail
 
-DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/aether"
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/aether"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/aether"
+HYPR_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr"
+KEEPER="${XDG_RUNTIME_DIR:-/tmp}/aether-keeper"       # who starts the shell again after a crash
 
-ipc() { qs -c aether ipc call "$@"; }
+# The shell is where this script is, or where a package puts it
+SHELL_DIR="$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")"
+PACKAGED=0
+[[ -f "$SHELL_DIR/shell.qml" ]] || { SHELL_DIR=/usr/share/aether; PACKAGED=1; }
 
-running() { qs -c aether ipc call ping ping >/dev/null 2>&1; }
+# Which running shell to talk to. Also finds one started with 'qs -c aether'.
+INSTANCE=(-p "$SHELL_DIR")
+
+running() {
+    local try
+    for try in "-p $SHELL_DIR" "-c aether"; do
+        INSTANCE=("${try%% *}" "${try#* }")
+        qs "${INSTANCE[@]}" ipc call ping ping >/dev/null 2>&1 && return
+    done
+    INSTANCE=(-p "$SHELL_DIR")
+    return 1
+}
+
+ipc() { qs "${INSTANCE[@]}" ipc call "$@"; }
+
+# The shell saves its settings here. install.sh makes these folders, a package cannot.
+folders() (
+    umask 077
+    mkdir -p "$CONF_DIR/hypr" "$STATE_DIR"
+    if [[ ! -e "$CONF_DIR/config.json" ]]; then
+        touch "$STATE_DIR/first-start"      # the shell says welcome
+        echo '{}' > "$CONF_DIR/config.json"
+    fi
+)
+
+# If a picture takes more than 0.1 seconds, Qt believes that the window is hidden, and draws it
+# again when it does come. A slow virtual machine would be busy with that all the time.
+patience() {
+    if [[ -z "${QT_WAYLAND_FRAME_CALLBACK_TIMEOUT:-}" ]] && grep -qsm1 '^flags.* hypervisor' /proc/cpuinfo; then
+        export QT_WAYLAND_FRAME_CALLBACK_TIMEOUT=4000
+    fi
+}
+
+# Halves the memory on systems like Arch, where the kernel hands out memory in pieces of 2 MB:
+# without this, half of each piece stays empty. Read by jemalloc, which Quickshell uses.
+# Paths.clean takes it away again for the programs that Aether starts.
+thrift() {
+    case "${MALLOC_CONF:-}" in
+        "" | narenas:2,*) export MALLOC_CONF="narenas:2,thp:never,background_thread:true,dirty_decay_ms:3000,muzzy_decay_ms:0" ;;
+    esac
+}
+
+# Keeps the shell running. It is the lock screen too: if it disappeared while the
+# screen was locked, nothing but a new shell could unlock it. Quickshell restarts
+# itself after a crash, but not when the system kills it to free up memory.
+supervise() {
+    local started code icons
+    echo "$BASHPID" > "$KEEPER"
+    icons="$(jq -r '.appearance.iconTheme // empty' "$CONF_DIR/config.json" 2>/dev/null || true)"
+    [[ -z "$icons" ]] || export QS_ICON_THEME="$icons"
+    patience
+    thrift
+    while :; do
+        started=$SECONDS code=0
+        qs -p "$SHELL_DIR" --no-duplicate || code=$?
+        case $code in 0 | 130 | 143) return ;; esac     # stopped on purpose
+        ((SECONDS - started > 10)) || return            # does not even start
+        hyprctl version >/dev/null 2>&1 || return       # logged out
+    done
+}
+
+start() {
+    folders
+    # Records the clipboard history. Normally starts with the session, but there
+    # may not have been a new session since Aether was installed.
+    systemctl --user --no-block start aether-clipboard.service 2>/dev/null || true
+
+    supervise </dev/null >/dev/null 2>&1 &
+    local supervisor=$!
+    disown
+    while kill -0 "$supervisor" 2>/dev/null; do running && return; sleep 0.1; done
+    echo "EE The shell does not start. Run 'aether' to see why, or 'aether doctor'." >&2
+    exit 1
+}
 
 ensure_running() {
-    if ! running; then
-        echo ":: Shell not running — starting it..."
-        (qs -c aether >/dev/null 2>&1 &)
-        for _ in $(seq 1 50); do running && return 0; sleep 0.1; done
-        echo "EE Could not reach the shell. Try 'aether doctor'." >&2
-        exit 1
-    fi
+    running || { echo ":: Shell not running, starting it..."; start; }
+}
+
+quit() {
+    # It may already be on its way out, then it does not answer any more
+    while running; do qs "${INSTANCE[@]}" kill >/dev/null 2>&1 || true; sleep 0.2; done
+    # One that is still starting does not answer yet. supervise() ends together with it
+    local keeper
+    keeper="$(cat "$KEEPER" 2>/dev/null || true)"
+    [[ "$keeper" =~ ^[0-9]+$ ]] && grep -qs aether "/proc/$keeper/cmdline" && pkill -P "$keeper" || true
+    rm -f "$KEEPER"
 }
 
 usage() {
@@ -25,108 +106,542 @@ usage() {
 aether — a fluid, secure desktop shell for Hyprland
 
 Usage:
-  aether                          start the shell (foreground)
-  aether daemon                   start detached
+  aether                          start the shell in this terminal
+  aether daemon                   start it in the background
+  aether restart | quit | log     restart or stop it, or show its messages
+  aether actions                  everything Aether can do on demand
+  aether do <action> [argument]   do one of these things
   aether toggle <panel>           launcher|controlcenter|session|assistant|capture|settings
   aether lock                     lock the session (PAM)
   aether wallpaper <path> | -r    set wallpaper (+ dynamic colors); -r = random
   aether scheme <name>            preset name, or 'dynamic' for Material You
   aether shot [region|window|screen]   screenshot (default: region)
-  aether record [toggle|start|stop]    screen recording (default: toggle)
-  aether pick                     color picker (copies hex to clipboard)
+  aether shot text|code|pin       copy text, read a QR code, or pin a part of the screen
+  aether edit [picture]           draw on a picture (default: the copied one)
+  aether record [toggle|part]     screen recording, of a part if you like
+  aether pick                     color picker
+  aether brightness up|down|<percent>       screen brightness
+  aether light up|down|toggle|<percent>     keyboard light
+  aether rotate auto              automatic rotation on or off
+  aether rotate normal|left-up|right-up|bottom-up   rotate by hand
   aether settings                 open the settings app
+  aether get [option]             what an option is set to, such as bar.position, or all of them
+  aether set <option> <value>     change one. 'toggle' switches it on or off
   aether emoji | clip             open launcher in emoji / clipboard mode
   aether dnd                      toggle do-not-disturb
-  aether doctor                   check dependencies and permissions
+  aether menu [-p <question>]     let someone choose one of the lines on standard input
+  aether webapp add <name> <address>        a web page as an app. Also: list, remove <file>
+  aether login-screen install     a login screen that looks like this. Also: remove, status
+  aether backup [file]            save all settings in a file
+  aether restore <file>           take the settings from such a file
+  aether reset [option]           back to the settings that Aether came with, or only one of them
+  aether event <name> [value]     run your commands for an event, also one of your own
+  aether plugin                   the extensions. Also: add <git address>, on, off, remove <name>, update
+  aether extras                   other programs that Aether can do more with
+  aether keys                     which key does what, and what your config changed
+  aether doctor                   check dependencies, permissions and hardware
   aether update                   update to the latest version (shows changelog first)
   aether uninstall [--purge]      remove Aether
   aether ipc <target> <fn> [...]  raw IPC passthrough
 EOF
 }
 
+# ------------------------------------------------------------------- keys --
+# One line per action: what <tab> wanted key <tab> actual key, "" if none
+list_keys() {
+    local file
+    file="$(mktemp)"
+    [[ "$(hyprctl eval "require('aether-keys').save('$file')" 2>/dev/null)" == ok ]] && cat "$file"
+    rm -f "$file"
+}
+
+keys() {
+    if [[ "${1:-}" == --names ]]; then
+        sed -n 's/^ *{ id: "\([^"]*\)".*/\1/p' "$SHELL_DIR/services/Actions.qml"
+        return
+    fi
+    local list what wanted actual
+    list="$(list_keys)"
+    [[ -n "$list" ]] || { echo "EE Hyprland has not loaded Aether's keys. 'aether doctor' tells why." >&2; exit 1; }
+    while IFS=$'\t' read -r what wanted actual; do
+        if [[ "$actual" == "$wanted" ]]; then printf '  %-32s %s\n' "$actual" "$what"
+        elif [[ -n "$actual" ]]; then printf '  %-32s %s   (your config uses %s)\n' "$actual" "$what" "$wanted"
+        elif [[ "$wanted" == XF86* ]]; then printf '  %-32s %s   (your config handles %s)\n' - "$what" "$wanted"
+        else printf '  %-32s %s   (your config uses %s and CTRL + %s)\n' - "$what" "$wanted" "$wanted"
+        fi
+    done <<<"$list"
+}
+
+# ---------------------------------------------------------------- actions --
+actions() {
+    local id name desc
+    ipc "do" list | while IFS=$'\t' read -r id name desc; do printf '  %-20s %s%s\n' "$id" "$name" "${desc:+  -  $desc}"; done
+}
+
+do_action() {
+    case "$(ipc "do" run "$1" "${2:-}")" in
+        ok)      ;;
+        locked)  echo "EE The screen is locked." >&2; exit 1 ;;
+        *)       echo "EE There is no action '$1'. 'aether actions' lists them." >&2; exit 1 ;;
+    esac
+}
+
+# What could come next, for the completion of your shell: one per line, then <tab> and what it does.
+# It gets the words that are already there
+candidates() {
+    local line spec name
+    names() { printf '%s\n' "$@"; }
+    case "$#:${1:-}" in
+        0:)
+            usage | sed -n 's/^  aether \([a-z].*[^ ]\)   *\([^ ].*\)$/\1\t\2/p' | while IFS=$'\t' read -r spec line; do
+                [[ "$spec" =~ ^[a-z-]+(\ \|\ [a-z-]+)*$ ]] || spec="${spec%% *}"
+                for name in ${spec//|/ }; do printf '%s\t%s\n' "$name" "$line"; done
+            done | sort -u -t $'\t' -k 1,1 ;;
+        1:do) ! running || ipc "do" list | sed 's/^\([^\t]*\)\t\([^\t]*\).*/\1\t\2/' ;;
+        1:toggle) sed -n 's/.*PanelLoader { name: "\([a-z]*\)".*/\1/p' "$SHELL_DIR/shell.qml" ;;
+        1:shot) names region window screen text code pin ;;
+        1:record) names toggle part ;;
+        1:brightness) names up down ;;
+        1:light) names up down toggle ;;
+        1:rotate) names auto normal left-up right-up bottom-up ;;
+        1:scheme) { names dynamic color; find "$SHELL_DIR/themes" "$CONF_DIR/themes" -name '*.json' -printf '%f\n' 2>/dev/null | sed 's/\.json$//'; } | sort -u ;;
+        1:get | 1:set | 1:reset) ! running || ipc options get "" | sed '1s/^=//' |
+            jq -r 'paths(type != "object") as $p | select($p | all(type == "string")) | "\($p | join("."))\t\(getpath($p) | tojson | .[0:60])"' ;;
+        2:set) if [[ "$(running && ipc options get "$2")" == @(=true|=false) ]]; then names true false toggle; else choices "$2" | sed '/./!d'; fi ;;
+        1:plugin) names list add on off remove update ;;
+        2:plugin) find "$SHELL_DIR/plugins" "$CONF_DIR/plugins" -mindepth 2 -maxdepth 2 -name plugin.json 2>/dev/null | while IFS= read -r line; do
+                name="${line%/plugin.json}"
+                printf '%s\t%s\n' "${name##*/}" "$(jq -r '.name // ""' "$line" 2>/dev/null)"
+            done | sort -u -t $'\t' -k 1,1 ;;
+        1:webapp) names add list remove ;;
+        1:login-screen) names install remove status sync ;;
+        *:extras) sed -n '/^[^#]/p' "$SHELL_DIR/data/extras.tsv" | awk -F '\t' '$2 ~ /^[a-z0-9]/ { split($2, p, " "); print p[1] "\t" $3 }' ;;
+    esac
+}
+
+shell_pid() { qs "${INSTANCE[@]}" list --json 2>/dev/null | jq -r '.[0].pid // empty' 2>/dev/null || true; }
+
+# A menu for your own scripts. Fails if nothing was chosen.
+#   choice="$(printf '%s\n' Work Home | aether menu -p 'Which profile?')" || exit
+menu() {
+    local question="" choice
+    [[ "${1:-}" == -p ]] && question="${2:-}"
+    MENU="$(mktemp -d "${XDG_RUNTIME_DIR:?}/aether-menu.XXXXXX")" WATCH=""
+    trap '[[ -z "$WATCH" ]] || kill "$WATCH" 2>/dev/null || true; rm -rf "$MENU"' EXIT
+    cat > "$MENU/items"
+    printf '%s' "$question" > "$MENU/prompt"
+    mkfifo "$MENU/answer"
+    [[ "$(ipc launcher open "menu:$MENU")" == ok ]] || { echo "EE The screen is locked." >&2; exit 1; }
+    # If the shell ends in the meantime, nobody else would answer
+    local shell
+    shell="$(shell_pid)"
+    if [[ "$shell" ]]; then
+        while kill -0 "$shell" 2>/dev/null; do sleep 1; done && : > "$MENU/answer" &
+        WATCH=$!
+    fi </dev/null >/dev/null 2>&1
+    choice="$(cat "$MENU/answer")"
+    [[ -n "$choice" ]] || exit 1
+    printf '%s\n' "$choice"
+}
+
+# ---------------------------------------------------------------- settings --
+# Both keep the settings that were there before
+restore() {
+    local yes=0 file old answer
+    if [[ "${1:-}" == --yes ]]; then yes=1; shift; fi
+    file="$(realpath -- "${1:?which file?}")"
+    "$SHELL_DIR/scripts/backup.sh" show "$file"
+    if ((!yes)); then
+        read -r -p ":: Use these settings instead of yours? [y/N] " answer
+        [[ "$answer" =~ ^[Yy] ]] || exit 1
+    fi
+    quit
+    old="$("$SHELL_DIR/scripts/backup.sh" load "$file" || true)"
+    start
+    ipc settings apply
+    [[ -n "$old" ]] || exit 1
+    echo ":: Done. The settings from before are in $old"
+}
+
+# What an option can be, if there are only a few. Config.qml says so behind it: left | right | top.
+# With an empty line first if it can be nothing at all
+choices() {
+    awk -v want="$1" '
+        /property JsonObject .*\{ *$/ { path[++deep] = $3; sub(/:$/, "", path[deep]) }
+        deep && /^ *\} *$/ { deep-- }
+        deep && /property string .*\/\/.* \| / {
+            name = $3; sub(/:$/, "", name)
+            for (i = deep; i; i--) name = path[i] "." name
+            if (name != want) next
+            none = $4 == "\"\""
+            sub(/.*\/\/ */, ""); gsub(/ *\([^)]*\)/, ""); sub(/^[^|]*: /, "")
+            count = split($0, all, / *\| */)
+            if (none) print ""
+            for (i = 1; i <= count; i++) print all[i]
+            exit
+        }' "$SHELL_DIR/config/Config.qml"
+}
+
+# The shell answers with a '=' and the value, or with a '!' and what is wrong
+option() {
+    local answer
+    if [[ $1 == set ]]; then
+        answer="$(choices "$2")"
+        [[ -z "$answer" ]] || grep -qxF -- "${3#=}" <<<"$answer" ||
+            { echo "EE $2 can be $(sed '/./!d' <<<"$answer" | paste -sd'|' | sed 's/|/, /g')." >&2; exit 1; }
+    fi
+    ensure_running
+    answer="$(ipc options "$@")"
+    [[ "$answer" != '!'* ]] || { echo "EE ${answer#!}" >&2; exit 1; }
+    [[ "$answer" == = ]] || printf '%s\n' "${answer#=}"
+}
+
+reset() {
+    local answer old
+    if [[ -n "${1:-}" && "$1" != --yes ]]; then
+        option reset "$1"
+        return
+    fi
+    if [[ "${1:-}" != --yes ]]; then
+        read -r -p ":: Start over with the settings that Aether came with? [y/N] " answer
+        [[ "$answer" =~ ^[Yy] ]] || exit 1
+    fi
+    quit
+    old="$("$SHELL_DIR/scripts/backup.sh" reset)"
+    start
+    ipc settings apply
+    echo ":: Done. The settings from before are in $old"
+}
+
+# ------------------------------------------------------------- extensions --
+plugin() {
+    local folder="$CONF_DIR/plugins" name="${2:-}" address id state title text problem
+    case "${1:-list}" in
+        add)
+            address=${2:?the address of a git repository}
+            name="$(basename "$address" .git)"
+            name="${name#aether-}"
+            [[ $name =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]] || { echo "EE '$name' cannot be the name of an extension." >&2; exit 1; }
+            [[ ! -e "$folder/$name" ]] || { echo "EE There already is an extension '$name'." >&2; exit 1; }
+            (umask 077; mkdir -p "$folder")
+            git clone --depth 1 -- "$address" "$folder/$name"
+            if [[ ! -f "$folder/$name/plugin.json" ]]; then
+                rm -rf -- "${folder:?}/${name:?}"
+                echo "EE There is no plugin.json in it, so it is not an extension for Aether. Nothing was added." >&2
+                exit 1
+            fi
+            jq -r '":: \(.name // "?"): \(.description // "")"' "$folder/$name/plugin.json"
+            echo ":: It is a program that can do everything you can do. Have a look at it first: $folder/$name"
+            echo ":: To switch it on: aether plugin on $name"
+            if running; then ipc plugins look; fi ;;
+        update)
+            for name in "$folder"/*/; do
+                [[ -d "$name.git" ]] || continue
+                git -C "$name" fetch -q --depth 20 origin
+                [[ -n "$(git -C "$name" log --oneline 'HEAD..@{upstream}')" ]] || { echo ":: $(basename "$name") is up to date."; continue; }
+                echo ":: $(basename "$name") has changes:"
+                git -C "$name" --no-pager log --oneline 'HEAD..@{upstream}'
+                read -r -p ":: Get them? [y/N] " text
+                [[ "$text" =~ ^[Yy] ]] || continue
+                if git -C "$name" merge -q --ff-only '@{upstream}'; then
+                    echo ":: Done. To use it: aether restart"
+                else
+                    echo "WW You changed something in $name yourself, or its history is a new one. Nothing was changed." >&2
+                fi
+            done ;;
+        remove)
+            [[ $name =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ && -f "$folder/$name/plugin.json" ]] || { echo "EE There is no extension '$name' in $folder." >&2; exit 1; }
+            read -r -p ":: Delete $folder/$name? [y/N] " text
+            [[ "$text" =~ ^[Yy] ]] || exit 1
+            if running; then ipc plugins set "$name" false >/dev/null; fi
+            rm -rf -- "${folder:?}/${name:?}"
+            if running; then ipc plugins look; fi ;;
+        on | off)
+            ensure_running
+            ipc plugins look; sleep 0.5
+            [[ "$(ipc plugins set "${name:?which one? See 'aether plugin'}" "$([[ $1 == on ]] && echo true || echo false)")" == ok ]] ||
+                { echo "EE There is no extension '$name'. 'aether plugin' lists them." >&2; exit 1; } ;;
+        list)
+            ensure_running
+            ipc plugins look; sleep 0.5
+            ipc plugins list | tr '\t' '\037' | while IFS=$'\037' read -r id state title text problem; do
+                printf '  %-4s %-16s %s%s\n' "$state" "$id" "$title" "${text:+  -  $text}"
+                [[ -z "$problem" ]] || printf '       %-16s %s\n' "" "$problem"
+            done ;;
+        *) usage | grep "aether plugin"; exit 1 ;;
+    esac
+}
+
+# ----------------------------------------------------------------- doctor --
 doctor() {
     local fail=0
-    chk() {
-        if command -v "$1" >/dev/null 2>&1; then printf '  ok    %s\n' "$1"
-        else printf '  MISS  %-18s -> install: %s\n' "$1" "$2"; fail=1; fi
-    }
-    echo ":: Binaries"
-    chk qs            "quickshell-git (AUR)"
-    chk matugen       "matugen-bin (AUR)"
-    chk grim          "pacman -S grim"
-    chk slurp         "pacman -S slurp"
-    chk wl-copy       "pacman -S wl-clipboard"
-    chk cliphist      "pacman -S cliphist"
-    chk hyprpicker    "pacman -S hyprpicker"
-    chk wf-recorder   "pacman -S wf-recorder"
-    chk brightnessctl "pacman -S brightnessctl"
-    chk nmcli         "pacman -S networkmanager"
-    chk bluetoothctl  "pacman -S bluez-utils"
-    chk secret-tool   "pacman -S libsecret"
-    chk jq            "pacman -S jq"
-    chk hypridle      "pacman -S hypridle"
+    ok()   { printf '  ok    %s\n' "$*"; }
+    miss() { printf '  MISS  %-18s -> %s\n' "$1" "$2"; fail=1; }
+    warn() { printf '  WARN  %s\n' "$*"; }
+    note() { printf '  --    %s\n' "$*"; }
+    have() { command -v "$1" >/dev/null 2>&1; }
+    need() { if have "$1"; then ok "$1"; else miss "$1" "sudo pacman -S $2"; fi; }
+    at_least() { [[ "$(printf '%s\n' "$1" "$2" | sort -V | head -1)" == "$1" ]]; }
+
+    echo ":: Programs"
+    local version
+    version="$(qs --version 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1 || true)"
+    if [[ -n "$version" ]]; then
+        if at_least 0.3 "$version"; then ok "quickshell $version"
+        else miss "quickshell $version" "Aether needs 0.3 or newer: sudo pacman -S quickshell"; fi
+    else
+        miss quickshell "sudo pacman -S quickshell"
+    fi
+    need matugen matugen
+    need grim grim
+    need wl-copy wl-clipboard
+    need cliphist cliphist
+    need wf-recorder wf-recorder
+    need brightnessctl brightnessctl
+    need nmcli networkmanager
+    need bluetoothctl bluez-utils
+    need secret-tool libsecret
+    need notify-send libnotify
+    need jq jq
+    need hypridle hypridle
+    need hyprsunset hyprsunset
+    need tesseract "tesseract tesseract-data-eng"
+    need zbarimg zbar
+    need wtype wtype
+    need udisksctl udisks2
+    need checkupdates pacman-contrib
+    need xdg-open xdg-utils
+    if compgen -G '/usr/lib*/xdg-desktop-portal-hyprland' >/dev/null || have xdg-desktop-portal-hyprland; then ok "sharing the screen"
+    else miss "sharing the screen" "sudo pacman -S xdg-desktop-portal-hyprland xdg-desktop-portal-gtk"; fi
+    local more
+    more="$("$SHELL_DIR/scripts/extras.sh" missing 2>/dev/null | paste -sd'|' | sed 's/|/, /g' || true)"
+    [[ -z "$more" ]] || note "with more programs -> aether extras: $more"
+
+    echo ":: Settings"
+    local problem file
+    for file in config.json hyprland.json; do
+        [[ -s "$CONF_DIR/$file" ]] || continue
+        if problem="$(jq empty "$CONF_DIR/$file" 2>&1)"; then ok "$file"
+        else warn "$file has a mistake, so it does not count: ${problem#jq: }"; fi
+    done
+    if running; then
+        while IFS=$'\037' read -r _ _ more _ problem; do
+            [[ -z "$problem" ]] || warn "the extension '$more' has a mistake: $problem"
+        done < <(ipc plugins list 2>/dev/null | tr '\t' '\037')     # bash would swallow empty fields between tabs
+    fi
+    [[ "$(systemctl --user is-active aether-clipboard.service 2>/dev/null)" == active ]] ||
+        note "no clipboard history -> systemctl --user enable --now aether-clipboard.service"
+    problem="$("$SHELL_DIR/scripts/login-screen.sh" status 2>/dev/null || true)"
+    case "$problem" in
+        installed) ok "login screen" ;;
+        "not installed" | "") note "no login screen of its own -> aether login-screen install" ;;
+        *) warn "login screen: ${problem//$'\n'/. }" ;;
+    esac
 
     echo ":: Fonts"
-    if fc-list 2>/dev/null | grep -qi "Material Symbols Rounded"; then printf '  ok    Material Symbols Rounded\n'
-    else printf '  MISS  Material Symbols Rounded -> ttf-material-symbols-variable-git (AUR)\n'; fail=1; fi
+    if [[ -n "$(fc-list "Material Symbols Rounded" family 2>/dev/null)" ]]; then ok "Material Symbols Rounded"
+    else miss "Material Symbols" "sudo pacman -S ttf-material-symbols-variable"; fi
+
+    echo ":: Sound"
+    local output
+    output="$(wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null | sed -n 's/.*node\.description = "\(.*\)"$/\1/p' || true)"
+    if [[ -n "$output" && "$output" != "Dummy Output" ]]; then ok "$output"
+    else warn "no speakers or headphones -> sudo pacman -S --needed pipewire-audio pipewire-pulse sof-firmware, then restart"; fi
+    # Without rtkit, PipeWire allows all programs with sound, so Aether too, no real-time at all. If the
+    # kernel gives it to one for a moment, as it does when the laptop is very busy, it ends the program
+    if [[ ! -e /usr/lib/rtkit-daemon ]]; then
+        warn "no rtkit: sound can stutter, and Linux may end Aether when the laptop is very busy -> sudo pacman -S rtkit, then log in again"
+    elif grep -qsE '^Max realtime timeout +0 ' "/proc/$(shell_pid)/limits"; then
+        note "log out and in again, so that rtkit helps Aether, too"
+    fi
 
     echo ":: Permissions"
-    for d in "$CONF_DIR" "$STATE_DIR"; do
-        [[ -d "$d" ]] || continue
-        local mode; mode=$(stat -c '%a' "$d")
-        if [[ "$mode" == "700" ]]; then printf '  ok    %s is 0700\n' "$d"
-        else printf '  WARN  %s is %s (expected 700) -> chmod 700 "%s"\n' "$d" "$mode" "$d"; fi
+    local dir mode
+    for dir in "$CONF_DIR" "$STATE_DIR"; do
+        [[ -d "$dir" ]] || continue
+        mode="$(stat -c '%a' "$dir")"
+        if [[ "$mode" == 700 ]]; then ok "$dir is 0700"
+        else warn "$dir is $mode (expected 700) -> chmod 700 \"$dir\""; fi
     done
 
-    echo ":: Session"
-    [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && printf '  ok    Hyprland session\n' \
-        || printf '  WARN  not inside a Hyprland session\n'
-    running && printf '  ok    shell responding to IPC\n' || printf '  WARN  shell not running\n'
+    echo ":: Hyprland"
+    version="$( (hyprctl version -j | jq -r .version || Hyprland --version) 2>/dev/null | grep -oE '[0-9]+(\.[0-9]+)+' | head -1 || true)"
+    if [[ -z "$version" ]]; then miss Hyprland "sudo pacman -S hyprland"
+    elif at_least 0.55 "$version"; then ok "Hyprland $version"
+    else miss "Hyprland $version" "Aether needs 0.55 or newer: sudo pacman -Syu"; fi
+    local add="run $SHELL_DIR/install.sh"
+    [[ $PACKAGED -eq 0 ]] || add="put this at its top: package.path = package.path .. \";$SHELL_DIR/hypr/?.lua\"; require(\"aether\")"
+    if grep -qsE '>>> aether|require[ (,]*"aether"' "$HYPR_DIR/hyprland.lua"; then ok "hyprland.lua loads Aether"
+    elif [[ -f "$HYPR_DIR/hyprland.lua" ]]; then warn "hyprland.lua does not load Aether -> $add"
+    else warn "there is no hyprland.lua -> $add"; fi
+    if [[ -f "$HYPR_DIR/hyprland.conf" ]]; then
+        if [[ -f "$HYPR_DIR/hyprland.lua" ]]; then note "hyprland.conf is ignored: Hyprland uses hyprland.lua"
+        elif [[ -n "$version" ]] && at_least 0.57 "$version"; then warn "Hyprland $version ignores your hyprland.conf: https://wiki.hypr.land/Configuring/"; fi
+    fi
+    if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+        local list changed
+        list="$(list_keys)"
+        [[ -n "$list" ]] || { sleep 2; list="$(list_keys)"; }     # Hyprland may have been too busy to answer
+        if [[ -z "$list" ]]; then warn "Aether's keys are not active -> hyprctl configerrors"
+        else
+            changed="$(awk -F'\t' '$2 != $3' <<<"$list" | wc -l)"
+            if ((changed)); then note "$changed keys differ because your config uses them -> aether keys"; else ok "all keys active"; fi
+        fi
+    else
+        warn "not inside a Hyprland session"
+    fi
+    if running; then ok "shell responding to IPC"; else warn "shell not running -> aether daemon"; fi
+
+    echo ":: Laptop"
+    local light
+    if [[ "$(busctl --system get-property org.freedesktop.UPower /org/freedesktop/UPower/devices/DisplayDevice \
+        org.freedesktop.UPower.Device IsPresent 2>/dev/null)" == "b true" ]]; then ok "battery"
+    else note "no battery"; fi
+    if busctl --system get-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles \
+        org.freedesktop.UPower.PowerProfiles ActiveProfile >/dev/null 2>&1; then ok "power profiles"
+    else note "no power profiles, so no power saver on battery -> sudo systemctl enable --now power-profiles-daemon"; fi
+    light="$("$SHELL_DIR/scripts/find-light.sh" screen)"
+    if [[ -n "$light" ]]; then ok "screen brightness ($light)"; else note "no screen with adjustable brightness"; fi
+    light="$("$SHELL_DIR/scripts/find-light.sh" keyboard)"
+    if [[ -n "$light" ]]; then ok "keyboard light ($light)"; else note "no keyboard light that Linux can control"; fi
+    if [[ "$(busctl --system get-property net.hadess.SensorProxy /net/hadess/SensorProxy \
+        net.hadess.SensorProxy HasAccelerometer 2>/dev/null)" == "b true" ]]; then ok "tilt sensor, for automatic rotation"
+    else note "no tilt sensor (rotation needs iio-sensor-proxy)"; fi
+    if grep -qvF "/hypr/hypridle.conf" < <(pgrep -a -x '[.]?hypridle(-wrapped)?'); then
+        note "you run hypridle yourself, so it decides when to lock and sleep, not Aether"
+    fi
+
+    echo ":: Conflicts"
+    local other found=0
+    for other in mako dunst swaync waybar hyprpanel ags eww nwg-dock-hyprland hyprpaper swaybg swww-daemon awww-daemon; do
+        pgrep -x -u "$UID" "${other:0:15}" >/dev/null || continue       # Linux keeps no more of a name
+        warn "$other is running and does the same job as Aether. Remove it from your autostart."
+        found=1
+    done
+    # Other shells that are made with Quickshell, too
+    while read -r other; do
+        [[ "$(readlink -f "$other")" == "$SHELL_DIR"/* ]] || { warn "another shell is running: $other. Two of them get in each other's way."; found=1; }
+    done < <(qs list --all --json 2>/dev/null | jq -r '.[]?.config_path // empty' 2>/dev/null)
+    if [[ "$(jq -r '.security.passwordDialog' "$CONF_DIR/config.json" 2>/dev/null)" != false ]]; then
+        other="$(pgrep -a -u "$UID" -f '[p]olkit-(gnome|kde|mate)-authentication-agent|[h]yprpolkitagent|[l]xqt-policykit-agent|[p]olkit-kde-agent' | head -1 | awk '{ print $2 }' || true)"
+        [[ -z "$other" ]] || note "$(basename "$other") asks for passwords, not Aether"
+    fi
+    if [[ "$(LC_ALL=C nmcli -t -f RUNNING general 2>/dev/null)" != running ]]; then
+        warn "NetworkManager is not running, so Aether cannot show or change Wi-Fi."
+        found=1
+    fi
+    ((found)) || ok "none"
 
     [[ $fail -eq 0 ]] && echo ":: All required dependencies present." || exit 1
 }
 
+# ----------------------------------------------------------------- update --
 update() {
-    [[ -d "$DATA_DIR/.git" ]] || { echo "EE $DATA_DIR is not a git checkout." >&2; exit 1; }
-    git -C "$DATA_DIR" fetch origin main
-    local range
-    range="$(git -C "$DATA_DIR" rev-parse --short HEAD)..$(git -C "$DATA_DIR" rev-parse --short origin/main)"
-    if [[ -z "$(git -C "$DATA_DIR" log HEAD..origin/main --oneline)" ]]; then
+    if [[ $PACKAGED -eq 1 ]]; then
+        echo "EE Aether is installed as a package. Update it with pacman or your AUR helper." >&2
+        exit 1
+    elif [[ ! -d "$SHELL_DIR/.git" ]]; then
+        echo "EE This Aether was not installed from GitHub. Get the new version where you got this one, and run its install.sh." >&2
+        exit 1
+    fi
+    git -C "$SHELL_DIR" fetch origin main
+    local range before
+    before="$(git -C "$SHELL_DIR" rev-parse HEAD)"
+    range="$(git -C "$SHELL_DIR" rev-parse --short HEAD)..$(git -C "$SHELL_DIR" rev-parse --short origin/main)"
+    if [[ -z "$(git -C "$SHELL_DIR" log HEAD..origin/main --oneline)" ]]; then
         echo ":: Already up to date."; return
     fi
     echo ":: Incoming changes ($range):"
-    git -C "$DATA_DIR" log HEAD..origin/main --oneline
+    git -C "$SHELL_DIR" log HEAD..origin/main --oneline
     read -r -p ":: Apply? [y/N] " r
     [[ "$r" =~ ^[Yy] ]] || { echo ":: Aborted."; return; }
-    git -C "$DATA_DIR" pull --ff-only origin main
-    echo ":: Updated. Restart the shell: pkill -f 'qs -c aether'; aether daemon"
+    git -C "$SHELL_DIR" pull --ff-only origin main
+    echo ":: Updated."
+    # It may have read its files while half of them were new
+    hyprctl reload >/dev/null 2>&1 || true
+    git -C "$SHELL_DIR" diff --quiet "$before" HEAD -- install.sh ||
+        echo ":: The installer changed. Run it again to get new packages and settings: $SHELL_DIR/install.sh"
+    echo ":: To use the new version: aether restart"
 }
 
 cmd="${1:-}"
 case "$cmd" in
-    "")            exec qs -c aether ;;
-    daemon)        (qs -c aether >/dev/null 2>&1 &); echo ":: started" ;;
+    "")            folders; patience; thrift; exec qs -p "$SHELL_DIR" --no-duplicate ;;
+    daemon)        if running; then echo ":: already running"; else start; echo ":: started"; fi ;;
+    autostart)     exec "$SHELL_DIR/scripts/autostart.sh" login ;;
+    restart)       quit; start; echo ":: restarted" ;;
+    quit)          quit ;;
+    log)           shift; running || true; exec qs "${INSTANCE[@]}" log "$@" ;;
+    actions)       ensure_running; actions ;;
+    do)            ensure_running; do_action "${2:?which action? See 'aether actions'}" "${3:-}" ;;
+    menu)          ensure_running >&2; shift; menu "$@" ;;
     toggle)        ensure_running; ipc drawers toggle "${2:?panel name required}" ;;
     lock)          ensure_running; ipc lock lock ;;
     wallpaper)
         ensure_running
         if [[ "${2:-}" == "-r" ]]; then ipc wallpaper random
         else
+            [[ "${2:-}" != aether:* ]] || { ipc wallpaper set "$2"; exit; }       # one that Aether draws
             [[ -f "${2:-}" ]] || { echo "EE not a file: ${2:-<missing>}" >&2; exit 1; }
             ipc wallpaper set "$(realpath "$2")"
         fi ;;
     scheme)        ensure_running; ipc scheme set "${2:?scheme name required}" ;;
-    shot)          exec "$DATA_DIR/scripts/screenshot.sh" "${2:-region}" ;;
-    record)        exec "$DATA_DIR/scripts/record.sh" "${2:-toggle}" ;;
-    pick)          exec "$DATA_DIR/scripts/colorpick.sh" ;;
+    shot)
+        ensure_running
+        case "${2:-region}" in
+            region) do_action screenshot "" ;;
+            window) do_action screenshotWindow "" ;;
+            screen) do_action screenshotScreen "" ;;
+            text)   do_action readText "" ;;
+            code)   do_action scanCode "" ;;
+            pin)    do_action pinPicture "" ;;
+            *)      usage | grep "aether shot"; exit 1 ;;
+        esac ;;
+    edit)          ensure_running; do_action editPicture "${2:+$(realpath "$2")}" ;;
+    record)
+        case "${2:-toggle}" in
+            toggle) ensure_running; do_action record "" ;;
+            part)   ensure_running; do_action recordPart "" ;;
+            *)      exec "$SHELL_DIR/scripts/record.sh" "${@:2}" ;;
+        esac ;;
+    pick)          ensure_running; do_action pickColor "" ;;
+    brightness|light)
+        case "${2:-}" in
+            up|down|toggle) ensure_running; ipc "$cmd" "$2" ;;
+            [0-9]*)         ensure_running; ipc "$cmd" set "${2%\%}" ;;
+            *)              usage | grep "aether $cmd"; exit 1 ;;
+        esac ;;
+    rotate)
+        case "${2:-}" in
+            auto)                              ensure_running; ipc rotation toggleAuto ;;
+            normal|left-up|right-up|bottom-up) ensure_running; ipc rotation rotate "$2" ;;
+            *)                                 usage | grep "aether rotate"; exit 1 ;;
+        esac ;;
     settings)      ensure_running; ipc drawers open settings ;;
-    emoji)         ensure_running; ipc launcher open ":" ;;
-    clip)          ensure_running; ipc launcher open ";" ;;
+    backup)        echo ":: Saved as $("$SHELL_DIR/scripts/backup.sh" save "${2:+$(realpath -m "$2")}")" ;;
+    restore)       shift; restore "$@" ;;
+    reset)         shift; reset "$@" ;;
+    get)           option get "${2:-}" ;;
+    set)           option set "${2:?which option? See 'aether get'}" "=${3?and its new value}" ;;
+    webapp)        shift; "$SHELL_DIR/scripts/web-app.sh" "$@" ;;
+    login-screen)  shift; exec "$SHELL_DIR/scripts/login-screen.sh" "$@" ;;
+    event)         ensure_running; ipc events fire "${2:?which event?}" "${3:-}" ;;
+    plugin|plugins) shift; plugin "$@" ;;
+    emoji)         ensure_running; ipc launcher open ":" >/dev/null ;;
+    clip)          ensure_running; ipc launcher open ";" >/dev/null ;;
     dnd)           ensure_running; ipc notifs toggleDnd ;;
+    extras)        shift; if (($#)); then "$SHELL_DIR/scripts/extras.sh" install "$@"; else "$SHELL_DIR/scripts/extras.sh" ask; fi ;;
+    keys)          keys "${2:-}" ;;
+    complete)      shift; candidates "$@" ;;
     doctor)        doctor ;;
     update)        update ;;
-    uninstall)     shift; exec "$DATA_DIR/uninstall.sh" "$@" ;;
-    ipc)           shift; ipc "$@" ;;
+    uninstall)
+        if [[ $PACKAGED -eq 1 ]]; then
+            echo "EE Aether is installed as a package. Remove it with pacman, and take its lines out of your hyprland.lua." >&2
+            exit 1
+        fi
+        shift; exec "$SHELL_DIR/uninstall.sh" "$@" ;;
+    ipc)           shift; running || true; ipc "$@" ;;
     help|-h|--help) usage ;;
     *)             usage; exit 1 ;;
 esac

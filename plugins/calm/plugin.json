@@ -1,0 +1,8 @@
+{
+    "name": "Calm sounds",
+    "description": "Rain, the sea, a fire and more, to work or to fall asleep. Mix them as you like. They are made on this laptop, nothing is loaded.",
+    "icon": "spa",
+    "needs": "mpv",
+    "main": "Main.qml",
+    "bar": "Bar.qml"
+}

@@ -5,9 +5,12 @@ import qs.widgets
 
 ColumnLayout {
     id: root
+    opacity: enabled ? 1 : 0.4
 
     property string label: ""
+    property string desc: ""
     property list<string> options: []
+    property var names: ({})            // how to show them, if that is different: { "": "Off" }
     property string current: ""
 
     signal selected(string value)
@@ -18,6 +21,14 @@ ColumnLayout {
     StyledText {
         visible: root.label.length > 0
         text: root.label
+    }
+    StyledText {
+        Layout.fillWidth: true
+        visible: root.desc.length > 0
+        text: root.desc
+        wrapMode: Text.Wrap
+        font.pixelSize: Appearance.font.small
+        color: Theme.overSurfaceVariant
     }
 
     Flow {
@@ -43,9 +54,9 @@ ColumnLayout {
                 StyledText {
                     id: chipText
                     anchors.centerIn: parent
-                    text: chip.modelData
+                    text: root.names[chip.modelData] ?? chip.modelData
                     font.pixelSize: Appearance.font.small
-                    color: chip.active ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+                    color: chip.active ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
                 }
 
                 StateLayer {

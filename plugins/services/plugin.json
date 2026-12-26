@@ -1,0 +1,6 @@
+{
+    "name": "System services",
+    "description": "What works in the background: see what failed, start, stop and restart it, and read what it says.",
+    "icon": "manufacturing",
+    "main": "Main.qml"
+}

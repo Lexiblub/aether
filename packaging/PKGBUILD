@@ -8,34 +8,93 @@ arch=('any')
 url="https://github.com/Lexiblub/aether"
 license=('MIT')
 depends=(
-    'quickshell-git'
-    'hyprland'
+    'quickshell>=0.3'
+    'hyprland>=0.55'
     'pipewire'
+    'pipewire-audio'
     'wireplumber'
+    'rtkit'
     'networkmanager'
     'upower'
-    'power-profiles-daemon'
+    'udisks2'
     'bluez'
     'bluez-utils'
     'brightnessctl'
+    'hyprsunset'
     'grim'
-    'slurp'
     'wl-clipboard'
     'cliphist'
-    'hyprpicker'
     'wf-recorder'
+    'wtype'
+    'tesseract'
+    'tesseract-data-eng'
+    'zbar'
     'hypridle'
+    'xdg-desktop-portal-hyprland'
+    'xdg-utils'
     'libsecret'
     'libnotify'
     'jq'
     'curl'
+    'perl'
+    'inter-font'
+    'ttf-material-symbols-variable'
 )
+# Those from the second half are what 'aether extras' offers, too: see data/extras.tsv
 optdepends=(
-    'matugen-bin: dynamic Material You color schemes from wallpaper'
-    'ttf-material-symbols-variable-git: icon font (strongly recommended)'
-    'inter-font: default interface font'
+    'pipewire-pulse: sound in browsers and most other programs'
+    'power-profiles-daemon: power saver on battery'
+    'iio-sensor-proxy: automatic rotation on a 2-in-1, and brightness like the room'
+    'matugen: colors from the wallpaper'
+    'pacman-contrib: tells about updates'
+    'qt6-imageformats: WebP wallpapers'
     'ttf-jetbrains-mono-nerd: default monospace font'
+    'noto-fonts-emoji: emoji picker'
+    'gnome-keyring: stores the API keys of the AI assistant'
     'ollama: local AI assistant'
+    'xdg-desktop-portal-gtk: lets apps from Flatpak open files'
+    'greetd: a login screen that looks like Aether'
+    'kdeconnect: connect your phone'
+    'dnsmasq: share the internet of this laptop'
+    'networkmanager-openvpn: OpenVPN connections'
+    'fprintd: unlock with your fingerprint'
+    'ufw: firewall, with a switch in the settings'
+    'cups: printers'
+    'system-config-printer: printers, a window to set them up'
+    'avahi: printers in your network'
+    'nss-mdns: printers in your network'
+    'ddcutil: brightness of other screens'
+    'gpu-screen-recorder: save the last seconds, and record with less power'
+    'imagemagick: convert pictures from the launcher'
+    'poppler: convert PDFs from the launcher'
+    'mpv: internet radio, and a mirror with the camera'
+    'cava: bars that dance to the music'
+    'translate-shell: translate text, with Google Translate'
+    'songrec: find the name of a song, with Shazam'
+    'whisper.cpp: speak instead of typing (AUR)'
+    'pass: passwords in the launcher'
+    'rbw: passwords in the launcher, from Bitwarden'
+    'adw-gtk-theme: the colors of the theme for GTK 3 apps'
+    'qt6ct: the colors of the theme for Qt apps'
+    'mpvpaper: videos as wallpaper (AUR)'
+    'fwupd: new firmware, together with the other updates'
+    'timeshift: snapshots of the system before each update'
+    'reflector: looks for the fastest package servers'
+    'gnome-disk-utility: formats sticks and checks disks'
+    'noise-suppression-for-voice: others only hear your voice'
+    'espeak-ng: reads text aloud'
+    'orca: screen reader'
+    'fcitx5: write Chinese, Japanese or Korean'
+    'restic: encrypted backups'
+    'fuse3: open backups as folders'
+    'syncthing: the same folders on all your devices'
+    'ripgrep: search inside files'
+    'tailscale: reach your other devices from everywhere'
+    'scrcpy: an Android phone in a window'
+    'wayvnc: a tablet as a second screen'
+    'yt-dlp: download videos'
+    'openrgb: lights of keyboard and mouse in the color of the theme'
+    'hyprpm: plugins of Hyprland'
 )
 makedepends=('git')
 provides=('aether-shell')
@@ -53,22 +112,37 @@ package() {
 
     # Shell sources -> /usr/share/aether
     install -dm755 "$pkgdir/usr/share/$_pkgname"
-    cp -r config modules services widgets utils themes data hypr scripts shell.qml \
-        "$pkgdir/usr/share/$_pkgname/"
+    cp -r assets config data greeter hypr modules plugins scripts services themes utils widgets \
+        shell.qml greeter.qml "$pkgdir/usr/share/$_pkgname/"
 
     # CLI
     install -Dm755 bin/aether "$pkgdir/usr/bin/aether"
+    install -Dm644 completions/aether.bash "$pkgdir/usr/share/bash-completion/completions/aether"
+    install -Dm644 completions/_aether "$pkgdir/usr/share/zsh/site-functions/_aether"
+    install -Dm644 completions/aether.fish "$pkgdir/usr/share/fish/vendor_completions.d/aether.fish"
+
+    # Clipboard history
+    install -Dm644 scripts/aether-clipboard.service "$pkgdir/usr/lib/systemd/user/aether-clipboard.service"
+    sed -i "s#%h/.local/share/aether#/usr/share/$_pkgname#" "$pkgdir/usr/lib/systemd/user/aether-clipboard.service"
 
     # Docs & license
     install -Dm644 README.md "$pkgdir/usr/share/doc/$_pkgname/README.md"
     install -Dm644 SECURITY.md "$pkgdir/usr/share/doc/$_pkgname/SECURITY.md"
     install -Dm644 docs/CONFIGURING.md "$pkgdir/usr/share/doc/$_pkgname/CONFIGURING.md"
     install -Dm644 docs/KEYBINDS.md "$pkgdir/usr/share/doc/$_pkgname/KEYBINDS.md"
+    install -Dm644 docs/EXTENDING.md "$pkgdir/usr/share/doc/$_pkgname/EXTENDING.md"
     install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
 
-# Note: the AUR package installs system-wide. To use it, link the shell into
-# your Quickshell config dir and copy the integration files:
-#   ln -sfn /usr/share/aether ~/.config/quickshell/aether
-# Most users will prefer install.sh from the repo, which sets up the per-user
-# config, systemd clipboard service, and Hyprland integration automatically.
+# This installs Aether for the whole system. Each user then does two things:
+#
+#   systemctl --user enable --now aether-clipboard.service
+#
+# and puts this at the top of ~/.config/hypr/hyprland.lua:
+#
+#   package.path = package.path
+#       .. ";" .. os.getenv("HOME") .. "/.config/aether/hypr/?.lua"
+#       .. ";/usr/share/aether/hypr/?.lua"
+#   pcall(require, "aether")
+#
+# Most users will prefer install.sh from the repo, which does all of this.

@@ -1,0 +1,10 @@
+; Written by Aether, which overwrites this file
+[color]
+background = 'default'
+foreground = '{{primary}}'
+gradient = 1
+gradient_count = 4
+gradient_color_1 = '{{primary}}'
+gradient_color_2 = '{{secondary}}'
+gradient_color_3 = '{{tertiary}}'
+gradient_color_4 = '{{error}}'

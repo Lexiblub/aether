@@ -1,0 +1,8 @@
+{
+    "name": "What song is this?",
+    "description": "Listens for a few seconds and asks Shazam for the name. Only a fingerprint of the sound leaves the laptop, and only when you ask.",
+    "icon": "music_cast",
+    "needs": "songrec",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

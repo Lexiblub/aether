@@ -1,0 +1,7 @@
+{
+    "name": "Crosshair",
+    "description": "A small mark in the middle of the screen, for games that have none.",
+    "icon": "point_scan",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

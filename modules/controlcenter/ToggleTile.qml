@@ -11,17 +11,18 @@ StyledRect {
     property string sublabel: ""
     property bool checked: false
     property bool expandable: false
+    property bool expanded: false
 
     signal toggled()
     signal expandClicked()
 
     implicitHeight: 64
     radius: Appearance.rounding.large
-    color: checked ? Theme.primaryContainer : Theme.surfaceContainerHigh
+    color: checked ? Theme.primaryContainer : Theme.raised(Theme.surfaceContainerHigh)
 
     // Below the RowLayout so the chevron IconButton stays clickable
     StateLayer {
-        layerColor: root.checked ? Theme.onPrimaryContainer : Theme.onSurface
+        layerColor: root.checked ? Theme.overPrimaryContainer : Theme.overSurface
         onClicked: root.toggled()
     }
 
@@ -34,7 +35,7 @@ StyledRect {
         MaterialIcon {
             id: ic
             fill: root.checked ? 1 : 0
-            color: root.checked ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+            color: root.checked ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
         }
 
         ColumnLayout {
@@ -45,23 +46,23 @@ StyledRect {
                 Layout.fillWidth: true
                 text: root.label
                 font.weight: 600
-                color: root.checked ? Theme.onPrimaryContainer : Theme.onSurface
+                color: root.checked ? Theme.overPrimaryContainer : Theme.overSurface
             }
 
             StyledText {
                 Layout.fillWidth: true
                 text: root.sublabel
                 font.pixelSize: Appearance.font.small
-                color: root.checked ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+                color: root.checked ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
                 opacity: 0.8
             }
         }
 
         IconButton {
             visible: root.expandable
-            icon: "chevron_right"
+            icon: root.expanded ? "expand_less" : "chevron_right"
             iconSize: Appearance.font.large
-            iconColor: root.checked ? Theme.onPrimaryContainer : Theme.onSurfaceVariant
+            iconColor: root.checked ? Theme.overPrimaryContainer : Theme.overSurfaceVariant
             onClicked: root.expandClicked()
         }
     }

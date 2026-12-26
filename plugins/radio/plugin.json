@@ -1,0 +1,9 @@
+{
+    "name": "Internet radio",
+    "description": "Stations from all over the world. Type \"radio\" in the launcher.",
+    "icon": "radio",
+    "needs": "mpv",
+    "main": "Main.qml",
+    "bar": "Bar.qml",
+    "settings": "Settings.qml"
+}

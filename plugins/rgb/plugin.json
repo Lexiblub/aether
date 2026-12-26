@@ -1,0 +1,8 @@
+{
+    "name": "Lights in the color of the theme",
+    "description": "The keyboard, the mouse and other lights take the color of the theme, whenever it changes.",
+    "icon": "keyboard_external_input",
+    "needs": "openrgb, or asusctl for laptops of Asus",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

@@ -1,0 +1,7 @@
+{
+    "name": "Screensaver",
+    "description": "The time or your wallpapers on a dark screen while nobody is there. It moves, so that no OLED screen keeps a trace.",
+    "icon": "bedtime",
+    "main": "Main.qml",
+    "settings": "Settings.qml"
+}

@@ -22,6 +22,18 @@ ColumnLayout {
             checked: Config.weather.fahrenheit
             onToggled: v => Config.weather.fahrenheit = v
         }
+        OptionToggle {
+            label: "Air, pollen and sun"
+            desc: "How clean the air is, which pollen flies (in Europe), and how strong the sun is"
+            checked: Config.weather.air
+            onToggled: v => Config.weather.air = v
+        }
+        OptionToggle {
+            label: "Say when rain is coming"
+            desc: "A notification, up to two hours before"
+            checked: Config.weather.warn
+            onToggled: v => Config.weather.warn = v
+        }
     }
 
     SettingsGroup {
@@ -33,7 +45,7 @@ ColumnLayout {
                 ? `Current: ${Config.weather.locationName} (${Config.weather.latitude}, ${Config.weather.longitude})`
                 : "No location set"
             font.pixelSize: Appearance.font.small
-            color: Theme.onSurfaceVariant
+            color: Theme.overSurfaceVariant
         }
 
         RowLayout {
@@ -81,7 +93,7 @@ ColumnLayout {
                     MaterialIcon {
                         text: "location_on"
                         font.pixelSize: Appearance.font.large
-                        color: Theme.onSurfaceVariant
+                        color: Theme.overSurfaceVariant
                     }
                     StyledText {
                         Layout.fillWidth: true

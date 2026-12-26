@@ -1,0 +1,87 @@
+# Written by Aether, which overwrites this file. In config.toml: theme = "aether"
+"attribute" = "yellow"
+"comment" = { fg = "faint", modifiers = ["italic"] }
+"constant" = "orange"
+"constant.character.escape" = "cyan"
+"constructor" = "yellow"
+"function" = "blue"
+"keyword" = "purple"
+"label" = "yellow"
+"namespace" = "yellow"
+"operator" = "cyan"
+"punctuation" = "dim"
+"string" = "green"
+"tag" = "red"
+"type" = "yellow"
+"variable" = "text"
+"variable.builtin" = "red"
+"variable.parameter" = "text"
+"variable.other.member" = "cyan"
+"special" = "accent"
+"diagnostic.error" = { underline = { color = "red", style = "curl" } }
+"diagnostic.warning" = { underline = { color = "yellow", style = "curl" } }
+"diagnostic.info" = { underline = { color = "blue", style = "curl" } }
+"diagnostic.hint" = { underline = { color = "cyan", style = "curl" } }
+"diagnostic.unnecessary" = { modifiers = ["dim"] }
+"diff.plus" = "green"
+"diff.minus" = "red"
+"diff.delta" = "yellow"
+"error" = "red"
+"warning" = "yellow"
+"info" = "blue"
+"hint" = "cyan"
+"markup.heading" = { fg = "accent", modifiers = ["bold"] }
+"markup.bold" = { modifiers = ["bold"] }
+"markup.italic" = { modifiers = ["italic"] }
+"markup.link.url" = { fg = "blue", modifiers = ["underlined"] }
+"markup.link.text" = "accent"
+"markup.raw" = "green"
+"markup.list" = "red"
+"markup.quote" = "dim"
+"ui.background" = { bg = "base" }
+"ui.text" = "text"
+"ui.text.focus" = { fg = "onaccent", bg = "accent" }
+"ui.cursor" = { fg = "base", bg = "dim" }
+"ui.cursor.primary" = { fg = "onaccent", bg = "accent" }
+"ui.cursor.match" = { fg = "accent", modifiers = ["bold", "underlined"] }
+"ui.cursorline.primary" = { bg = "raised" }
+"ui.selection" = { bg = "high" }
+"ui.selection.primary" = { bg = "highest" }
+"ui.linenr" = "faint"
+"ui.linenr.selected" = "accent"
+"ui.statusline" = { fg = "text", bg = "raised" }
+"ui.statusline.inactive" = { fg = "faint", bg = "low" }
+"ui.statusline.normal" = { fg = "onaccent", bg = "accent" }
+"ui.statusline.insert" = { fg = "base", bg = "green" }
+"ui.statusline.select" = { fg = "base", bg = "orange" }
+"ui.popup" = { bg = "high" }
+"ui.window" = "faint"
+"ui.help" = { fg = "text", bg = "high" }
+"ui.menu" = { fg = "text", bg = "high" }
+"ui.menu.selected" = { fg = "onaccent", bg = "accent" }
+"ui.menu.scroll" = { fg = "faint", bg = "high" }
+"ui.virtual" = "highest"
+"ui.virtual.ruler" = { bg = "raised" }
+"ui.virtual.inlay-hint" = "faint"
+"ui.virtual.jump-label" = { fg = "accent", modifiers = ["bold"] }
+"ui.bufferline" = { fg = "dim", bg = "low" }
+"ui.bufferline.active" = { fg = "text", bg = "base" }
+
+[palette]
+base = "{{surface}}"
+low = "{{surfaceContainerLow}}"
+raised = "{{surfaceContainer}}"
+high = "{{surfaceContainerHigh}}"
+highest = "{{surfaceContainerHighest}}"
+text = "{{onSurface}}"
+dim = "{{onSurfaceVariant}}"
+faint = "{{outline}}"
+accent = "{{primary}}"
+onaccent = "{{onPrimary}}"
+red = "{{color1}}"
+green = "{{color2}}"
+yellow = "{{color3}}"
+blue = "{{color4}}"
+purple = "{{color5}}"
+cyan = "{{color6}}"
+orange = "{{color9}}"

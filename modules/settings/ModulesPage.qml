@@ -9,65 +9,6 @@ ColumnLayout {
     spacing: Appearance.padding.large
 
     SettingsGroup {
-        title: "LAUNCHER"
-
-        OptionSlider {
-            label: "Max results"
-            value: Config.launcher.maxResults
-            from: 4; to: 16; stepSize: 1
-            fmt: v => `${Math.round(v)}`
-            onMoved: v => Config.launcher.maxResults = Math.round(v)
-        }
-
-        OptionSlider {
-            label: "Width"
-            value: Config.launcher.width
-            from: 420; to: 800; stepSize: 20
-            fmt: v => `${Math.round(v)}px`
-            onMoved: v => Config.launcher.width = Math.round(v)
-        }
-    }
-
-    SettingsGroup {
-        title: "NOTIFICATIONS"
-
-        OptionSlider {
-            label: "Popup timeout"
-            value: Config.notifs.popupTimeout
-            from: 2000; to: 15000; stepSize: 500
-            fmt: v => `${(v / 1000).toFixed(1)}s`
-            onMoved: v => Config.notifs.popupTimeout = Math.round(v)
-        }
-    }
-
-    SettingsGroup {
-        title: "ON-SCREEN DISPLAY"
-
-        OptionSlider {
-            label: "OSD timeout"
-            value: Config.osd.timeout
-            from: 500; to: 4000; stepSize: 100
-            fmt: v => `${(v / 1000).toFixed(1)}s`
-            onMoved: v => Config.osd.timeout = Math.round(v)
-        }
-    }
-
-    SettingsGroup {
-        title: "LOCK SCREEN"
-
-        OptionToggle {
-            label: "Show clock"
-            checked: Config.lock.showClock
-            onToggled: v => Config.lock.showClock = v
-        }
-        OptionToggle {
-            label: "Blur wallpaper"
-            checked: Config.lock.blurWallpaper
-            onToggled: v => Config.lock.blurWallpaper = v
-        }
-    }
-
-    SettingsGroup {
         title: "SESSION"
 
         OptionToggle {
@@ -78,6 +19,7 @@ ColumnLayout {
         }
         OptionText {
             label: "Logout command"
+            placeholder: "Leave empty to let Hyprland exit"
             value: Config.session.logoutCommand
             onEdited: v => Config.session.logoutCommand = v
         }
@@ -94,31 +36,15 @@ ColumnLayout {
             onMoved: v => Config.clipboard.maxItems = Math.round(v)
         }
 
-        StyledText {
-            Layout.fillWidth: true
-            wrapMode: Text.Wrap
-            font.pixelSize: Appearance.font.small
-            color: Theme.onSurfaceVariant
+        Note {
             text: "Entries flagged by password managers (x-kde-passwordManagerHint) are never stored — filtering happens in the watcher before anything reaches the history database."
         }
 
-        StyledRect {
-            implicitWidth: wipeText.implicitWidth + Appearance.padding.larger * 2
-            implicitHeight: 36
-            radius: Appearance.rounding.full
-            color: Theme.alpha(Theme.error, 0.15)
-
-            StyledText {
-                id: wipeText
-                anchors.centerIn: parent
-                text: "Wipe clipboard history"
-                color: Theme.error
-                font.pixelSize: Appearance.font.small
-            }
-            StateLayer {
-                layerColor: Theme.error
-                onClicked: ClipboardSvc.wipe()
-            }
+        TextButton {
+            text: "Wipe clipboard history"
+            icon: "delete_sweep"
+            kind: "danger"
+            onClicked: ClipboardSvc.wipe()
         }
     }
 }

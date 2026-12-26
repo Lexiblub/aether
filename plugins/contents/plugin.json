@@ -1,0 +1,7 @@
+{
+    "name": "Search inside files",
+    "description": "Finds a text in your files: type \"in\" and the text in the launcher. With ripgrep-all, it also looks into PDFs and documents.",
+    "icon": "find_in_page",
+    "needs": "ripgrep, or ripgrep-all",
+    "main": "Main.qml"
+}
