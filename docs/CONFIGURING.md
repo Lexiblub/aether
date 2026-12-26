@@ -57,7 +57,7 @@ them all, and installs the ones that you choose.
 | `partner` | `""` | the theme for the other half of the day. Empty: the one that belongs to it |
 | `rounding`, `spacing`, `fontScale` | `1.0` | larger or smaller corners, gaps and letters |
 | `animationSpeed` | `1.0` | `0` switches all animations off |
-| `panelOpacity` | `0.9` | how much shines through the panels |
+| `panelOpacity` | `0.9` | how solid the panels are. With `1`, nothing shines through |
 | `screenCorners` | `0` | round corners of the screen, in pixels |
 | `fontFamily` | `"Inter"` | |
 | `monoFontFamily` | `"JetBrainsMono Nerd Font"` | for code and numbers |
