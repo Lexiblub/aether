@@ -128,6 +128,7 @@ Variants {
                 vertical: win.vertical
                 x: win.vertical ? (parent.width - width) / 2 : parent.width - width
                 y: win.vertical ? parent.height - height : (parent.height - height) / 2
+                room: win.vertical ? parent.height - start.height : parent.width - start.width
             }
         }
     }
