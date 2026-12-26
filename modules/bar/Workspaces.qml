@@ -89,7 +89,7 @@ BarItem {
                     width: root.vertical ? 30 : Math.max(26, inside.implicitWidth + 10)
                     height: root.vertical ? Math.max(26, inside.implicitHeight + 8) : 26
                     radius: Appearance.rounding.small
-                    color: spot.active ? Theme.primaryContainer : spot.workspace && !spot.apps.length ? Theme.alpha(Theme.surfaceContainerHighest, 0.6) : "transparent"
+                    color: spot.active ? Theme.primaryContainer : spot.workspace && !spot.apps.length ? Theme.raised(Theme.surfaceContainerHigh) : "transparent"
 
                     GridLayout {
                         id: inside

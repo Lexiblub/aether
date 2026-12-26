@@ -17,7 +17,7 @@ RowLayout {
         Layout.fillWidth: true
         implicitHeight: 56
         radius: Appearance.rounding.normal
-        color: Theme.surfaceContainerHigh
+        color: Theme.raised(Theme.surfaceContainerHigh)
 
         RowLayout {
             anchors.centerIn: parent

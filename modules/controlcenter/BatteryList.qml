@@ -11,7 +11,7 @@ StyledRect {
 
     implicitHeight: col.implicitHeight + Appearance.padding.large * 2
     radius: Appearance.rounding.large
-    color: Theme.surfaceContainerLow
+    color: Theme.raised(Theme.surfaceContainerLow)
 
     Component.onCompleted: Procs.watchers++
     Component.onDestruction: Procs.watchers--

@@ -329,6 +329,7 @@ Useful things to call:
 | `Apps.copy(text)`, `Apps.insert(text)`, `Apps.openWith(address)`, `Apps.terminal([command])` | |
 | `Indicator.say(symbol, text)` | a short message at the lower edge |
 | `Theme.primary`, `Theme.overSurface`, `Appearance.padding.normal`, … from `qs.config` | colors and sizes. They change with the settings |
+| `Theme.raised(Theme.surfaceContainerHigh)` | the color for a tile on a panel. You can tell it from the panel, whatever shines through |
 | `StyledText`, `TextButton`, `Card`, `Panel`, `MaterialIcon`, … from `qs.widgets` | |
 
 The extensions that come with Aether are in

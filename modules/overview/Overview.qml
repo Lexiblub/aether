@@ -177,7 +177,7 @@ PanelWindow {
                 y: win.cellY(index)
                 width: win.grid.w
                 height: win.grid.h
-                color: drop.containsDrag ? Theme.secondaryContainer : Theme.alpha(Theme.surfaceContainerHigh, 0.7)
+                color: drop.containsDrag ? Theme.secondaryContainer : Theme.raised(Theme.surfaceContainerHigh)
                 border.width: index === win.chosen ? 2 : 1
                 border.color: index === win.chosen ? Theme.primary : Theme.outlineVariant
 
@@ -380,7 +380,7 @@ PanelWindow {
         anchors.bottomMargin: Appearance.padding.larger
         width: Math.min(row.implicitWidth + Appearance.padding.normal * 2, parent.width - Appearance.padding.larger * 2)
         height: 56
-        color: Theme.surfaceContainerHigh
+        color: Theme.raised(Theme.surfaceContainerHigh)
         radius: Appearance.rounding.full
 
         RowLayout {
@@ -398,7 +398,7 @@ PanelWindow {
                     implicitWidth: Math.min(220, content.implicitWidth + Appearance.padding.normal * 2)
                     implicitHeight: 40
                     radius: Appearance.rounding.full
-                    color: Theme.surfaceContainerHighest
+                    color: Theme.raised(Theme.surfaceContainerHighest, Theme.surfaceContainerHigh)
 
                     RowLayout {
                         id: content

@@ -250,7 +250,7 @@ Item {
                         width: (modelData.size ?? 1) * grid.unit - root.gap
                         height: root.keyHeight
                         radius: Appearance.rounding.small
-                        color: down ? Theme.primary : on ? Theme.primaryContainer : letter || modelData.name === "space" ? Theme.surfaceContainerHighest : Theme.surfaceContainer
+                        color: down ? Theme.primary : on ? Theme.primaryContainer : Theme.raised(letter || modelData.name === "space" ? Theme.surfaceContainerHighest : Theme.surfaceContainer)
                         border.width: modelData.mod && root.mods[modelData.mod] === 2 ? 2 : 0
                         border.color: Theme.primary
 

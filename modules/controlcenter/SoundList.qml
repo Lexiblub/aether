@@ -13,7 +13,7 @@ StyledRect {
 
     implicitHeight: col.implicitHeight + Appearance.padding.large * 2
     radius: Appearance.rounding.large
-    color: Theme.surfaceContainerLow
+    color: Theme.raised(Theme.surfaceContainerLow)
 
     // Only while this is shown: their volumes, and how loud the microphone is
     PwObjectTracker {
@@ -161,7 +161,7 @@ StyledRect {
                     Layout.fillWidth: true
                     implicitHeight: 4
                     radius: 2
-                    color: Theme.surfaceContainerHighest
+                    color: Theme.raised(Theme.surfaceContainerHighest, Theme.surfaceContainerLow)
 
                     Rectangle {
                         width: parent.width * Math.min(1, Math.sqrt(level.peak ?? 0))

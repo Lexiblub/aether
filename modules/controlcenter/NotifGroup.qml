@@ -18,7 +18,7 @@ StyledRect {
 
     implicitHeight: col.implicitHeight + Appearance.padding.normal * 2
     radius: Appearance.rounding.large
-    color: Theme.surfaceContainerLow
+    color: Theme.raised(Theme.surfaceContainerLow)
 
     ColumnLayout {
         id: col

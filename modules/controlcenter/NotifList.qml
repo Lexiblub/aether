@@ -64,7 +64,7 @@ ColumnLayout {
 
             Layout.fillWidth: true
             implicitHeight: text.implicitHeight + Appearance.padding.normal * 2
-            color: Theme.surfaceContainerLow
+            color: Theme.raised(Theme.surfaceContainerLow)
 
             ColumnLayout {
                 id: text

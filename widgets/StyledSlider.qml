@@ -14,7 +14,7 @@ Slider {
         width: root.availableWidth
         height: root.implicitHeight
         radius: Appearance.rounding.full
-        color: Theme.surfaceContainerHighest
+        color: Theme.raised(Theme.surfaceContainerHighest)
 
         // At least a circle: anything narrower would stick out of the round end.
         Rectangle {

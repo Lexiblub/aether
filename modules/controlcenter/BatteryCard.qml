@@ -15,7 +15,7 @@ StyledRect {
 
     implicitHeight: 64
     radius: Appearance.rounding.large
-    color: Theme.surfaceContainerHigh
+    color: Theme.raised(Theme.surfaceContainerHigh)
 
     StateLayer {
         onClicked: root.clicked()

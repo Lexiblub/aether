@@ -19,7 +19,7 @@ StyledRect {
     property string text: ""
 
     radius: Appearance.rounding.normal
-    color: Theme.alpha(Theme.surfaceContainerHighest, 0.5)
+    color: Theme.raised(Theme.surfaceContainerHigh, Theme.surfaceContainer)
 
     onFileChanged: soon.restart()
     onCopyChanged: soon.restart()

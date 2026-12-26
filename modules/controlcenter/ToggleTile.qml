@@ -18,7 +18,7 @@ StyledRect {
 
     implicitHeight: 64
     radius: Appearance.rounding.large
-    color: checked ? Theme.primaryContainer : Theme.surfaceContainerHigh
+    color: checked ? Theme.primaryContainer : Theme.raised(Theme.surfaceContainerHigh)
 
     // Below the RowLayout so the chevron IconButton stays clickable
     StateLayer {

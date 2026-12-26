@@ -37,7 +37,7 @@ Panel {
             Keys.onEscapePressed: Visibilities.close("translate")
             background: Rectangle {
                 radius: Appearance.rounding.normal
-                color: words.fixed ? Theme.surfaceContainer : Theme.surfaceContainerHigh
+                color: Theme.raised(words.fixed ? Theme.surfaceContainer : Theme.surfaceContainerHigh)
             }
         }
     }

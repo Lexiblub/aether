@@ -17,7 +17,7 @@ BarItem {
         width: 6
         height: 26
         radius: 3
-        color: Theme.surfaceContainerHighest
+        color: Theme.raised(Theme.surfaceContainerHighest)
 
         Rectangle {
             anchors.bottom: parent.bottom

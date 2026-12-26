@@ -51,7 +51,7 @@ Panel {
                     Layout.fillWidth: true
                     implicitHeight: 120
                     opacity: Screens.others.length || modelData.id === "laptop" ? 1 : 0.4
-                    color: active ? Theme.primaryContainer : Theme.surfaceContainerHigh
+                    color: active ? Theme.primaryContainer : Theme.raised(Theme.surfaceContainerHigh)
                     border.width: win.selected === index ? 2 : 0
                     border.color: Theme.primary
 

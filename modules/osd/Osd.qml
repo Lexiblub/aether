@@ -55,7 +55,7 @@ PanelWindow {
                 Layout.fillWidth: true
                 implicitHeight: 8
                 radius: Appearance.rounding.full
-                color: Theme.surfaceContainerHighest
+                color: Theme.raised(Theme.surfaceContainerHighest, Theme.surfaceContainer)
 
                 Rectangle {
                     visible: (win.shown.value ?? 0) > 0

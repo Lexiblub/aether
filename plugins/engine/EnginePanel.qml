@@ -62,7 +62,7 @@ Panel {
                     anchors.fill: parent
                     anchors.margins: 4
                     radius: Appearance.rounding.small
-                    color: one.on ? Theme.primaryContainer : Theme.surfaceContainerHigh
+                    color: one.on ? Theme.primaryContainer : Theme.raised(Theme.surfaceContainerHigh)
                     clip: true
 
                     Image {

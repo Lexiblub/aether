@@ -96,7 +96,7 @@ Panel {
                             Layout.preferredHeight: 4
                             visible: row.runs
                             radius: 2
-                            color: Theme.surfaceContainerHighest
+                            color: Theme.raised(Theme.surfaceContainerHighest)
                             Rectangle {
                                 width: parent.width * row.job.done
                                 height: parent.height

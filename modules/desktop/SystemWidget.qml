@@ -41,7 +41,7 @@ ColumnLayout {
                 implicitWidth: 190
                 implicitHeight: 6
                 radius: 3
-                color: Theme.surfaceContainerHighest
+                color: Theme.raised(Theme.surfaceContainerHighest)
                 Rectangle {
                     width: parent.width * Math.min(1, meter.value)
                     height: parent.height

@@ -89,7 +89,7 @@ ColumnLayout {
         visible: root.progress >= 0
         implicitHeight: 6
         radius: 3
-        color: Theme.surfaceContainerHighest
+        color: Theme.raised(Theme.surfaceContainerHighest)
 
         Rectangle {
             width: parent.width * Math.max(0, root.progress)

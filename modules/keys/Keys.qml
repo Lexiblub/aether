@@ -88,7 +88,7 @@ Panel {
                     implicitWidth: keysText.implicitWidth + Appearance.padding.normal * 2
                     implicitHeight: 24
                     radius: Appearance.rounding.small
-                    color: Theme.surfaceContainerHighest
+                    color: Theme.raised(Theme.surfaceContainerHighest)
 
                     StyledText {
                         id: keysText

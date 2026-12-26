@@ -81,7 +81,7 @@ RowLayout {
 
                         Layout.fillWidth: true
                         implicitHeight: 60
-                        color: Theme.surfaceContainer
+                        color: Theme.raised(Theme.surfaceContainer)
                         opacity: modelData.off ? 0.6 : 1
 
                         // How much of it is over
@@ -167,7 +167,7 @@ RowLayout {
             Layout.fillWidth: true
             implicitHeight: focus.implicitHeight + Appearance.padding.large * 2
             radius: Appearance.rounding.large
-            color: Theme.surfaceContainer
+            color: Theme.raised(Theme.surfaceContainer)
 
             ColumnLayout {
                 id: focus
@@ -225,7 +225,7 @@ RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             radius: Appearance.rounding.large
-            color: Theme.surfaceContainer
+            color: Theme.raised(Theme.surfaceContainer)
 
             ColumnLayout {
                 anchors.fill: parent

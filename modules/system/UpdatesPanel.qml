@@ -54,7 +54,7 @@ Panel {
             Layout.fillWidth: true
             visible: Updates.restartNeeded
             implicitHeight: restart.implicitHeight + Appearance.padding.large * 2
-            color: Theme.surfaceContainerHigh
+            color: Theme.raised(Theme.surfaceContainerHigh)
 
             RowLayout {
                 id: restart

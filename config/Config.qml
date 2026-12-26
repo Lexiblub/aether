@@ -167,7 +167,7 @@ Singleton {
                 property real spacing: 1.0                // global gap multiplier
                 property real fontScale: 1.0
                 property real animationSpeed: 1.0         // 0 disables animations
-                property real panelOpacity: 0.85
+                property real panelOpacity: 0.9
                 property string fontFamily: "Inter"
                 property string monoFontFamily: "JetBrainsMono Nerd Font"
                 property string iconTheme: ""             // "" = the one of the system

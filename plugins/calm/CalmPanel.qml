@@ -46,7 +46,7 @@ Panel {
                     Layout.fillWidth: true
                     implicitHeight: 84
                     radius: Appearance.rounding.normal
-                    color: level && win.main.playing ? Theme.primaryContainer : level ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
+                    color: level && win.main.playing ? Theme.primaryContainer : Theme.raised(level ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
 
                     StateLayer {
                         radius: cell.radius
@@ -87,7 +87,7 @@ Panel {
                 Layout.fillWidth: true
                 implicitHeight: 84
                 radius: Appearance.rounding.normal
-                color: Theme.surfaceContainerHigh
+                color: Theme.raised(Theme.surfaceContainerHigh)
                 StateLayer {
                     radius: adder.radius
                     onClicked: win.main.add()

@@ -117,7 +117,7 @@ ColumnLayout {
             implicitWidth: pillRow.implicitWidth + Appearance.padding.normal * 2
             implicitHeight: 28
             radius: Appearance.rounding.full
-            color: level > 1 ? Theme.alpha(Theme.error, 0.18) : level > 0 ? Theme.secondaryContainer : Theme.surfaceContainer
+            color: level > 1 ? Theme.alpha(Theme.error, 0.18) : level > 0 ? Theme.secondaryContainer : Theme.raised(Theme.surfaceContainer)
 
             RowLayout {
                 id: pillRow
@@ -301,7 +301,7 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.maximumHeight: 170
-                color: Theme.surfaceContainer
+                color: Theme.raised(Theme.surfaceContainer)
 
                 ColumnLayout {
                     anchors.centerIn: parent

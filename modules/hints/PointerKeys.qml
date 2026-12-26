@@ -222,7 +222,7 @@ PanelWindow {
                         implicitWidth: cap.implicitWidth + 12
                         implicitHeight: cap.implicitHeight + 6
                         radius: Appearance.rounding.small
-                        color: Theme.surfaceContainerHighest
+                        color: Theme.raised(Theme.surfaceContainerHighest)
 
                         StyledText {
                             id: cap

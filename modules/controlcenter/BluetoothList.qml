@@ -11,7 +11,7 @@ StyledRect {
 
     implicitHeight: col.implicitHeight + Appearance.padding.large * 2
     radius: Appearance.rounding.large
-    color: Theme.surfaceContainerLow
+    color: Theme.raised(Theme.surfaceContainerLow)
 
     Component.onDestruction: {
         BluetoothSvc.search(false);
@@ -86,7 +86,7 @@ StyledRect {
             Layout.fillWidth: true
             visible: BluetoothSvc.question !== null
             implicitHeight: ask.implicitHeight + Appearance.padding.large * 2
-            color: Theme.surfaceContainerHigh
+            color: Theme.raised(Theme.surfaceContainerHigh, Theme.surfaceContainerLow)
 
             readonly property var question: BluetoothSvc.question ?? ({ kind: "", code: "" })
             readonly property string who: (BluetoothSvc.pairing ?? BluetoothSvc.devices.find(d => d.connected && !d.paired))?.name || "the other device"

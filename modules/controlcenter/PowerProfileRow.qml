@@ -27,7 +27,7 @@ RowLayout {
             Layout.fillWidth: true
             implicitHeight: 44
             radius: Appearance.rounding.normal
-            color: active ? Theme.secondaryContainer : Theme.surfaceContainerHigh
+            color: active ? Theme.secondaryContainer : Theme.raised(Theme.surfaceContainerHigh)
 
             StateLayer {
                 onClicked: Power.select(tile.modelData.name)

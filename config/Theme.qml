@@ -59,6 +59,19 @@ Singleton {
         return alpha(col, noBlur && wanted > 0.6 ? Math.max(wanted, 0.96) : wanted);
     }
 
+    /**
+     * A tile or a field on a panel: one step lighter than the panel (darker in a light theme),
+     * whatever shines through it. Where nothing shines through, this is exactly `col`.
+     * `on` is what it lies on, if that is another tile and not the panel itself.
+     */
+    function raised(col: color, on: var): color {
+        const from = on ?? surface;
+        const step = (a, b) => b > a ? (b - a) / (1 - a) : (a - b) / Math.max(a, 0.01);
+        const much = Math.min(1, 3 * Math.max(step(from.r, col.r), step(from.g, col.g), step(from.b, col.b)));
+        const far = (a, b) => much > 0 ? Math.max(0, Math.min(1, a + (b - a) / much)) : b;
+        return Qt.rgba(far(from.r, col.r), far(from.g, col.g), far(from.b, col.b), much);
+    }
+
     property alias scheme: schemeAdapter
 
     property bool loaded: false

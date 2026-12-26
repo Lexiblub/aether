@@ -326,7 +326,7 @@ PanelWindow {
                         width: Math.min(bubbleText.implicitWidth + Appearance.padding.large * 2, list.width * 0.85)
                         implicitHeight: bubbleText.implicitHeight + Appearance.padding.normal * 2
                         radius: Appearance.rounding.large
-                        color: bubbleWrap.user ? Theme.primaryContainer : Theme.surfaceContainerHigh
+                        color: bubbleWrap.user ? Theme.primaryContainer : Theme.raised(Theme.surfaceContainerHigh)
 
                         StyledText {
                             id: bubbleText
@@ -377,7 +377,7 @@ PanelWindow {
                 Layout.fillWidth: true
                 implicitHeight: subject.implicitHeight + Appearance.padding.normal * 2
                 radius: Appearance.rounding.normal
-                color: Theme.surfaceContainerHigh
+                color: Theme.raised(Theme.surfaceContainerHigh)
 
                 ColumnLayout {
                     id: subject

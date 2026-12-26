@@ -106,7 +106,7 @@ Panel {
 
                         width: panel.cell
                         height: 168
-                        color: index === panel.chosen ? Theme.primaryContainer : Theme.surfaceContainer
+                        color: index === panel.chosen ? Theme.primaryContainer : Theme.raised(Theme.surfaceContainer)
                         border.width: index === panel.chosen ? 2 : 0
                         border.color: Theme.primary
 

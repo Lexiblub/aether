@@ -36,7 +36,7 @@ ColumnLayout {
             implicitWidth: root.large ? 132 : 60
             implicitHeight: implicitWidth
             radius: Appearance.rounding.normal
-            color: Theme.surfaceContainerHighest
+            color: Theme.raised(Theme.surfaceContainerHighest)
 
             Image {
                 anchors.fill: parent

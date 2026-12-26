@@ -61,7 +61,7 @@ BarItem {
         width: grid.implicitWidth + Appearance.padding.small * 2
         height: grid.implicitHeight + Appearance.padding.small * 2
         radius: Appearance.rounding.full
-        color: Theme.alpha(Theme.surfaceContainerHigh, 0.6)
+        color: Theme.raised(Theme.surfaceContainer)
 
         MouseArea {
             // Between the icons

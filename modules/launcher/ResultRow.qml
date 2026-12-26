@@ -120,7 +120,7 @@ StyledRect {
             implicitWidth: row.result.image ? 64 : 34
             implicitHeight: 34
             radius: Appearance.rounding.small
-            color: Theme.surfaceContainerHighest
+            color: Theme.raised(Theme.surfaceContainerHighest, Theme.surfaceContainer)
 
             // An old copy has to be fetched from the history first
             readonly property int copy: row.result.image ?? 0

@@ -104,7 +104,7 @@ RowLayout {
         Layout.maximumWidth: 300
         Layout.fillHeight: true
         radius: Appearance.rounding.large
-        color: Theme.surfaceContainer
+        color: Theme.raised(Theme.surfaceContainer)
 
         ColumnLayout {
             anchors.fill: parent

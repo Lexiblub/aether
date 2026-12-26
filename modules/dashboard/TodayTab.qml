@@ -121,7 +121,7 @@ RowLayout {
 
                         Layout.fillWidth: true
                         implicitHeight: Math.max(44, words.implicitHeight + Appearance.padding.small * 2)
-                        color: Theme.surfaceContainer
+                        color: Theme.raised(Theme.surfaceContainer)
                         opacity: past ? 0.55 : 1
 
                         Rectangle {

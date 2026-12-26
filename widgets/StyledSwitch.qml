@@ -29,7 +29,7 @@ Switch {
     indicator: Rectangle {
         anchors.fill: parent
         radius: Appearance.rounding.full
-        color: root.checked ? Theme.primary : Theme.surfaceContainerHighest
+        color: root.checked ? Theme.primary : Theme.raised(Theme.surfaceContainerHighest)
         border.width: root.checked ? 0 : 2
         border.color: Theme.outline
 

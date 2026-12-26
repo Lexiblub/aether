@@ -100,7 +100,7 @@ RowLayout {
     StyledRect {
         Layout.fillWidth: true
         Layout.fillHeight: true
-        color: Theme.surfaceContainer
+        color: Theme.raised(Theme.surfaceContainer)
 
         ScrollView {
             anchors.fill: parent

@@ -19,7 +19,7 @@ TextField {
 
     background: Rectangle {
         radius: Appearance.rounding.normal
-        color: Theme.surfaceContainerHigh
+        color: Theme.raised(Theme.surfaceContainerHigh)
         border.width: root.activeFocus ? 2 : 0
         border.color: Theme.primary
 
