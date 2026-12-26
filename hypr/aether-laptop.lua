@@ -111,3 +111,28 @@ if #hl.get_monitors() > 0 then settle() end
 hl.on("monitor.removed", function()
     if #hl.get_monitors() == 0 then hl.exec_cmd("hyprctl reload") end
 end)
+
+----------------------------------------------- the keyboard on the screen ----
+
+-- A new floating window goes above the keyboard. If it is taller than the rest of the screen,
+-- Hyprland cuts off its upper end, with the title and the buttons. The lower end can wait
+local moved = {}
+hl.on("window.open", function(window)
+    local screen = window and window.floating and window.monitor
+    if not screen or window.at.y >= screen.y or screen.reserved.bottom < 150 then return end
+    local top = screen.y + screen.reserved.top + 6
+    hl.dispatch(hl.dsp.window.move({ window = "address:" .. window.address, x = window.at.x, y = top }))
+    moved[window.address] = top
+end)
+
+-- Without the keyboard there is room for all of it
+hl.on("layer.closed", function(layer)
+    if not layer or layer.namespace ~= "aether-keyboard" then return end
+    hl.timer(function()
+        for address, top in pairs(moved) do
+            local window = hl.get_window("address:" .. address)
+            if window and window.at.y == top then hl.dispatch(hl.dsp.window.center({ window = "address:" .. address })) end
+        end
+        moved = {}
+    end, { timeout = 200, type = "oneshot" })
+end)
