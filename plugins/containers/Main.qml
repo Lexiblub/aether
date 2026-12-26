@@ -105,7 +105,7 @@ Scope {
             return list.map((c, i) => result(c, -i));
         if (text.length < 2)
             return [];
-        return Plugins.rank(text, list, c => [c.name]).filter(r => r.score > 480).slice(0, 5).map(r => result(r.item, r.score - 30));
+        return Plugins.rank(text, list, c => [c.name]).filter(r => r.score > 480).slice(0, 5).map(r => result(r.item, r.score - 120));
     }
 
     readonly property var actions: [

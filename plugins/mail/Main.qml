@@ -166,7 +166,7 @@ Scope {
 
     function results(text: string): var {
         return /^(e-?)?mails?$/i.test(text) ? mails.map((m, i) => ({
-            name: m.subject || "Without a subject", desc: `${m.from}${m.at ? `  ·  ${When.ago(m.at)}` : ""}`, symbol: "mail", score: 1500 - i, run: () => open(m.user),
+            name: m.subject || "Without a subject", desc: `${m.from}${m.at ? `  ·  ${When.ago(m.at)}` : ""}`, symbol: "mail", score: 900 - i, run: () => open(m.user),
             more: () => [{ name: "Mark as read", symbol: "mark_email_read", run: () => markRead(m) }]
         })) : [];
     }

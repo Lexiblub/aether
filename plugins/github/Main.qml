@@ -136,7 +136,7 @@ Scope {
 
     function results(text: string): var {
         return /^(github|codeberg)$/i.test(text) ? list.map((n, i) => ({
-            name: n.title, desc: `${about(n)}  ·  ${When.ago(n.at)}`, symbol: symbol(n), score: 1500 - i, run: () => open(n),
+            name: n.title, desc: `${about(n)}  ·  ${When.ago(n.at)}`, symbol: symbol(n), score: 800 - i, run: () => open(n),
             more: () => [{ name: "Mark as read", symbol: "done", run: () => markRead(n.id) }]
         })) : [];
     }

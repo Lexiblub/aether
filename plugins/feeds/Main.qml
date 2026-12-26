@@ -106,7 +106,7 @@ Scope {
             return [];
         const found = said[2] ? Plugins.rank(said[2], items, i => [i.title, i.feed]).map(r => r.item) : items;
         return found.slice(0, 40).map((i, n) => ({
-            name: i.title, desc: `${i.feed}${i.at ? `  ·  ${When.ago(i.at)}` : ""}`, symbol: readOnes.has(i.link) ? "article" : "newspaper", score: 1500 - n, run: () => open(i),
+            name: i.title, desc: `${i.feed}${i.at ? `  ·  ${When.ago(i.at)}` : ""}`, symbol: readOnes.has(i.link) ? "article" : "newspaper", score: 900 - n, run: () => open(i),
             more: () => [{ name: "Copy the link", symbol: "content_copy", run: () => Apps.copy(i.link) }]
         }));
     }

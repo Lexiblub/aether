@@ -53,12 +53,14 @@ Singleton {
         if (!Plugins.looked)
             Plugins.look();
         const extensions = pages.find(p => p.id === "extensions");
+        // Only what fits well. And if an app or an action has the same name, that comes first
+        const fits = (items, keysOf, atLeast) => Fuzzy.rank(text, items, keysOf).filter(r => r.score > atLeast);
         const found = [
-            ...Fuzzy.rank(text, pages, p => [p.label, p.words]).map(r => ({ page: r.item, label: r.item.label, desc: "Settings", score: r.score - 30 })),
-            ...Fuzzy.rank(text, options, o => [o.label, "", o.desc]).map(r => ({ page: r.item.page, label: r.item.label, desc: `Settings  ·  ${r.item.page.label}`, option: r.item.label, score: r.score - 70 })),
-            ...Fuzzy.rank(text, Plugins.list, p => [p.name, "", p.description]).map(r => ({ page: extensions, label: r.item.name, desc: `Settings  ·  Extensions${Config.plugins.on.includes(r.item.id) ? "" : "  ·  off"}`, option: r.item.name, score: r.score - 80 }))
+            ...fits(pages, p => [p.label, p.words], 510).map(r => ({ page: r.item, label: r.item.label, desc: "Settings", score: r.score - 30 })),
+            ...fits(options, o => [o.label, "", o.desc], 550).map(r => ({ page: r.item.page, label: r.item.label, desc: `Settings  ·  ${r.item.page.label}`, option: r.item.label, score: r.score - 150 })),
+            ...fits(Plugins.list, p => [p.name, "", p.description], 560).map(r => ({ page: extensions, label: r.item.name, desc: `Settings  ·  Extensions${Config.plugins.on.includes(r.item.id) ? "" : "  ·  off"}`, option: r.item.name, score: r.score - 180 }))
         ];
-        return found.filter(f => f.score > 480).sort((a, b) => b.score - a.score).map(f => ({
+        return found.sort((a, b) => b.score - a.score).map(f => ({
             name: f.label, desc: f.desc, symbol: f.page.icon, score: f.score, page: f.page, option: f.option ?? "", later: true,
             run: () => Visibilities.open("settings", f.option ? `${f.page.id}/${f.option}` : f.page.id)
         }));

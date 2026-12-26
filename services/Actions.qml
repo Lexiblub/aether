@@ -3,6 +3,7 @@ import Quickshell
 import QtQuick
 import qs.config
 import qs.utils
+import "../utils/When.js" as When
 
 /**
  * Everything that Aether can do on demand, in one list. The launcher finds these, keys
@@ -78,8 +79,9 @@ Singleton {
         { id: "emoji", group: "Panels", name: "Emoji and symbols", desc: "Pick one to copy it", symbol: "mood", words: "smiley character", run: () => Visibilities.toggle("launcher", ":") },
         { id: "apps", group: "Panels", name: "All apps", desc: "As large icons", symbol: "apps", words: "grid drawer launchpad icons", run: () => Visibilities.toggle("apps", "") },
         { id: "controlcenter", group: "Panels", name: "Control center", desc: "Quick settings and notifications", symbol: "tune", run: arg => Visibilities.toggle("controlcenter", arg) },
-        { id: "dashboard", group: "Panels", name: "Dashboard", desc: "Calendar, to-do, timers, notes and weather", symbol: "calendar_today", words: "calendar agenda appointments todo", run: arg => Visibilities.toggle("dashboard", arg) },
+        { id: "dashboard", group: "Panels", name: "Dashboard", desc: "Calendar, to-do, timers, notes and weather", symbol: "calendar_today", words: "today agenda appointments todo", run: arg => Visibilities.toggle("dashboard", arg) },
         { id: "joinMeeting", group: "Panels", name: "Join the video meeting", desc: "The one in your calendar that is on, or begins soon", symbol: "video_call", words: "zoom teams meet call conference", run: () => Agenda.join() },
+        { id: "calendar", group: "Panels", name: "Calendar", desc: "Appointments and to-dos, day by day", symbol: "calendar_month", words: "agenda appointments events dates", now: () => Agenda.upcoming ? `${Agenda.upcoming.summary}, ${When.describe(Agenda.upcoming.start)}` : "", run: () => Visibilities.toggle("dashboard", "") },
         { id: "timers", group: "Panels", name: "Timers and alarms", desc: "Also a stopwatch and pomodoro", symbol: "timer", words: "alarm clock stopwatch pomodoro reminder", run: () => Visibilities.toggle("dashboard", "timers") },
         { id: "timer", group: "Panels", name: "Start a timer", desc: "Or an alarm: aether do timer \"10m tea\"", symbol: "timer", hidden: true, run: arg => arg && Timers.start(arg) ? Indicator.say("timer", arg) : Visibilities.open("dashboard", "timers") },
         { id: "pomodoro", group: "Panels", name: "Pomodoro", desc: "Start or stop working in rounds", symbol: "target", words: "focus work timer", run: () => Timers.pomodoro ? Timers.stopPomodoro() : Timers.startPomodoro() },
