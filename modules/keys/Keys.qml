@@ -16,7 +16,7 @@ Panel {
     padding: Appearance.padding.larger
 
     property var binds: []
-    readonly property var shown: field.text ? Fuzzy.filter(field.text, binds, b => [b.what, b.keys], 200) : binds
+    readonly property var shown: field.typed ? Fuzzy.filter(field.typed, binds, b => [b.what, b.keys], 200) : binds
 
     onVisibleChanged: {
         if (visible)
@@ -28,7 +28,8 @@ Panel {
     }
 
     function opened(): void {
-        field.text = "";
+        field.clear();
+        field.catchUp();
         field.forceActiveFocus();
         Hypr.json("binds", list => binds = KeyNames.list(list));
     }
@@ -49,7 +50,6 @@ Panel {
                 id: field
                 Layout.fillWidth: true
                 placeholderText: "Search"
-                Keys.onEscapePressed: Visibilities.close("keys")
             }
             TextButton {
                 text: "Change them"

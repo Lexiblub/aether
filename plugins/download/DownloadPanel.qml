@@ -57,7 +57,9 @@ Panel {
             visible: count > 0
             clip: true
             spacing: 2
-            model: win.main.jobs.length
+            model: Rows {
+                of: win.main.jobs
+            }
 
             delegate: Item {
                 id: row

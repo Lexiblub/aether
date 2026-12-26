@@ -331,6 +331,8 @@ Useful things to call:
 | `Theme.primary`, `Theme.overSurface`, `Appearance.padding.normal`, … from `qs.config` | colors and sizes. They change with the settings |
 | `Theme.raised(Theme.surfaceContainerHigh)` | the color for a tile on a panel. You can tell it from the panel, whatever shines through |
 | `StyledText`, `TextButton`, `Card`, `Panel`, `MaterialIcon`, … from `qs.widgets` | |
+| `model: Rows { of: main.things }` | for a `ListView` that changes while you look at it. The delegate gets the `index`. With `main.things.length` as the model, the list would jump back to its start each time |
+| `StyledTextField { id: field }` | for a search, use `field.typed`, not `field.text`: it waits until no more letters come, so a slow laptop searches once. Call `field.catchUp()` before you use what was found, for Enter for example |
 
 The extensions that come with Aether are in
 [`plugins/`](../plugins), and they are good examples: `crosshair` is the smallest, `waves`

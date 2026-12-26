@@ -54,9 +54,14 @@ PanelWindow {
         onCleared: Visibilities.close(win.name)
     }
 
+    /** What Escape does. A panel that can go back a step has its own. */
+    function leave(): void {
+        Visibilities.close(name);
+    }
+
     Shortcut {
         sequence: "Escape"
-        onActivated: Visibilities.close(win.name)
+        onActivated: win.leave()
     }
 
     StyledRect {

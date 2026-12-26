@@ -53,7 +53,9 @@ Panel {
             visible: win.vpn?.on ?? false
             clip: true
             spacing: 2
-            model: win.main.list.length
+            model: Rows {
+                of: win.main.list
+            }
 
             delegate: Item {
                 id: row

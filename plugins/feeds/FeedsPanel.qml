@@ -14,6 +14,7 @@ Panel {
 
     name: "feeds"
     implicitWidth: 560
+    onOnlyChanged: view.positionViewAtBeginning()
 
     ColumnLayout {
         width: parent.width
@@ -67,7 +68,9 @@ Panel {
             visible: count > 0
             clip: true
             spacing: 2
-            model: win.items.length
+            model: Rows {
+                of: win.items
+            }
 
             delegate: Item {
                 id: row

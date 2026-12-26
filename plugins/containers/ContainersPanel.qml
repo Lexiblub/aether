@@ -35,7 +35,9 @@ Panel {
             Layout.preferredHeight: Math.min(contentHeight, 440)
             clip: true
             spacing: 2
-            model: win.main.list.length
+            model: Rows {
+                of: win.main.list
+            }
 
             delegate: Item {
                 id: row

@@ -17,22 +17,16 @@ function score(needle, haystack, words) {
         if (" -_./(".includes(h[at - 1])) return 800 - at - h.length * 0.1;
     if (sub >= 0) return 700 - sub - h.length * 0.1;
 
-    // Subsequence walk with adjacency + word-boundary bonuses
-    let s = 0, hi = 0, prev = -2;
-    for (let ni = 0; ni < n.length; ni++) {
-        const ch = n[ni];
-        let found = -1;
-        while (hi < h.length) {
-            if (h[hi] === ch) { found = hi; break; }
-            hi++;
-        }
-        if (found < 0)
+    // Its letters in this order, with others in between. Neighbors and the starts of words count more
+    let s = 0, at = -1, before = -2;
+    for (let i = 0; i < n.length; i++) {
+        at = h.indexOf(n[i], at + 1);
+        if (at < 0)
             return -1;
         s += 10;
-        if (found === prev + 1) s += 15;                       // consecutive
-        if (found === 0 || " -_./".includes(h[found - 1])) s += 20; // word start
-        prev = found;
-        hi = found + 1;
+        if (at === before + 1) s += 15;
+        if (at === 0 || " -_./".includes(h[at - 1])) s += 20;
+        before = at;
     }
     return s - h.length * 0.5;
 }

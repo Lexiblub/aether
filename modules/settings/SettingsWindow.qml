@@ -23,7 +23,7 @@ FloatingWindow {
     // "power" or "power/Lock the screen": a page, and an option on it
     readonly property list<string> wanted: Visibilities.settingsPage.split("/")
     readonly property var page: pages.find(p => p.id === wanted[0]) ?? pages[0]
-    readonly property var found: search.text ? SettingsIndex.search(search.text) : []
+    readonly property var found: search.typed ? SettingsIndex.search(search.typed) : []
 
     onWantedChanged: Qt.callLater(showOption)
 
@@ -82,7 +82,10 @@ FloatingWindow {
                     id: search
                     Layout.fillWidth: true
                     placeholderText: "Search settings"
-                    onAccepted: win.found[0]?.run()
+                    onAccepted: {
+                        catchUp();
+                        win.found[0]?.run();
+                    }
                 }
 
                 ListView {
@@ -94,7 +97,7 @@ FloatingWindow {
                     spacing: 2
                     bottomMargin: Appearance.padding.large
                     boundsBehavior: Flickable.StopAtBounds
-                    model: search.text ? win.found : win.pages
+                    model: search.typed ? win.found : win.pages
                     ScrollBar.vertical: ScrollBar {}
 
                     delegate: Column {
@@ -106,7 +109,7 @@ FloatingWindow {
                         width: nav.width
 
                         StyledText {
-                            visible: !search.text && !!entry.modelData.group
+                            visible: !search.typed && !!entry.modelData.group
                             leftPadding: Appearance.padding.large
                             topPadding: entry.index ? Appearance.padding.large : 0
                             bottomPadding: Appearance.padding.small
@@ -125,14 +128,14 @@ FloatingWindow {
                         id: navItem
 
                         property var modelData
-                        readonly property bool active: !search.text && win.page.id === modelData.id
+                        readonly property bool active: !search.typed && win.page.id === modelData.id
 
-                        height: search.text ? 52 : 38
+                        height: search.typed ? 52 : 38
                         radius: Appearance.rounding.full
                         color: active ? Theme.primaryContainer : "transparent"
 
                         StateLayer {
-                            onClicked: search.text ? navItem.modelData.run() : Visibilities.settingsPage = navItem.modelData.id
+                            onClicked: search.typed ? navItem.modelData.run() : Visibilities.settingsPage = navItem.modelData.id
                         }
 
                         RowLayout {
@@ -159,7 +162,7 @@ FloatingWindow {
                                 }
                                 StyledText {
                                     Layout.fillWidth: true
-                                    visible: !!search.text
+                                    visible: !!search.typed
                                     text: navItem.modelData.page?.label ?? ""
                                     font.pixelSize: Appearance.font.small
                                     color: Theme.overSurfaceVariant

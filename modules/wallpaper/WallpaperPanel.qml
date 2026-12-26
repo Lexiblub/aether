@@ -25,7 +25,7 @@ Panel {
 
     readonly property var parts: [...new Set(WallpaperSvc.all.map(p => p.slice(WallpaperSvc.folder.length + 1)).filter(p => p.includes("/")).map(p => p.split("/")[0]))].sort()
     readonly property var pictures: {
-        const words = field.text.toLowerCase().split(/\s+/).filter(w => w);
+        const words = field.typed.toLowerCase().split(/\s+/).filter(w => w);
         return [...WallpaperSvc.all.filter(p => {
             const short_ = p.slice(WallpaperSvc.folder.length + 1).toLowerCase();
             return (!part || short_.startsWith(`${part.toLowerCase()}/`)) && words.every(w => short_.includes(w));
@@ -70,11 +70,14 @@ Panel {
                         win.page = 1;
                         WallpaperSvc.searchWallhaven(text, 1);
                     } else if (win.tab === "pictures" && grid.currentIndex >= 0) {
+                        catchUp();
                         win.choose(win.pictures[grid.currentIndex]);
                     }
                 }
-                Keys.onEscapePressed: Visibilities.close("wallpaper")
-                Keys.onDownPressed: grid.moveCurrentIndexDown()
+                Keys.onDownPressed: {
+                    catchUp();
+                    grid.moveCurrentIndexDown();
+                }
                 Keys.onUpPressed: grid.moveCurrentIndexUp()
                 Keys.onPressed: event => {
                     if (text || win.tab !== "pictures")
@@ -189,7 +192,7 @@ Panel {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: win.tab === "themes"
-            words: field.text
+            words: field.typed
         }
 
         // ----- from the web -----

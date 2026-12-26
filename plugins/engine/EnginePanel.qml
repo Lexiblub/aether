@@ -25,7 +25,10 @@ Panel {
                 Layout.fillWidth: true
                 focus: true
                 placeholderText: "Search your wallpapers"
-                onTextEdited: win.filter = text
+                onTextEdited: {
+                    win.filter = text;
+                    grid.positionViewAtBeginning();
+                }
             }
             TextButton {
                 visible: win.main.chosen !== null
@@ -48,7 +51,9 @@ Panel {
             clip: true
             cellWidth: Math.floor(width / Math.max(1, Math.floor(width / 165)))
             cellHeight: cellWidth
-            model: win.fits.length
+            model: Rows {
+                of: win.fits
+            }
 
             delegate: Item {
                 id: one

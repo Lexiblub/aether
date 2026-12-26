@@ -34,7 +34,9 @@ Panel {
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(contentHeight, 400)
             clip: true
-            model: win.main.list.length
+            model: Rows {
+                of: win.main.list
+            }
             delegate: RowLayout {
                 id: row
                 required property int index

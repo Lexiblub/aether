@@ -53,7 +53,9 @@ Panel {
             visible: count > 0
             clip: true
             spacing: 2
-            model: win.main.mails.length
+            model: Rows {
+                of: win.main.mails
+            }
 
             delegate: Item {
                 id: row

@@ -25,10 +25,11 @@ PanelWindow {
         { name: "System", icon: "settings", has: ["System", "Settings", "Utility", "TerminalEmulator"] }
     ]
     property int kind: 0
+    onKindChanged: toStart()
 
     readonly property var apps: {
-        if (field.text) {
-            const found = Fuzzy.rank(field.text, Apps.all, a => [a.name, a.genericName, a.keywords.join(" ")], 3);
+        if (field.typed) {
+            const found = Fuzzy.rank(field.typed, Apps.all, a => [a.name, a.genericName, a.keywords.join(" ")], 3);
             return found.filter(r => r.score > found[0].score * 0.5).map(r => r.item);
         }
         const wanted = kinds[kind].has;
@@ -54,10 +55,15 @@ PanelWindow {
 
     function opened(): void {
         field.clear();
+        field.catchUp();
         kind = 0;
+        toStart();
+        field.forceActiveFocus();
+    }
+
+    function toStart(): void {
         grid.currentIndex = 0;
         grid.positionViewAtBeginning();
-        field.forceActiveFocus();
     }
 
     screen: Windows.screen
@@ -99,16 +105,23 @@ PanelWindow {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: Math.min(460, win.width * 0.8)
             placeholderText: "Search the apps"
-            onTextChanged: grid.currentIndex = 0
-            onAccepted: win.start(win.apps[grid.currentIndex])
+            onTextChanged: win.toStart()
+            onAccepted: {
+                catchUp();
+                win.start(win.apps[grid.currentIndex]);
+            }
             Keys.onEscapePressed: Visibilities.close("apps")
-            Keys.onDownPressed: grid.moveCurrentIndexDown()
+            Keys.onDownPressed: {
+                catchUp();
+                grid.moveCurrentIndexDown();
+            }
             Keys.onUpPressed: grid.moveCurrentIndexUp()
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) {
                     win.kind = (win.kind + (event.key === Qt.Key_Tab ? 1 : win.kinds.length - 1)) % win.kinds.length;
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Right && cursorPosition === length) {
+                    catchUp();
                     grid.moveCurrentIndexRight();
                     event.accepted = true;
                 } else if (event.key === Qt.Key_Left && (cursorPosition === 0 || grid.currentIndex > 0)) {
@@ -149,7 +162,9 @@ PanelWindow {
             cellWidth: 136
             cellHeight: 128
             clip: true
-            model: win.apps
+            model: Rows {
+                of: win.apps
+            }
             reuseItems: true
             boundsBehavior: Flickable.DragOverBounds
             ScrollBar.vertical: ScrollBar {}
@@ -157,8 +172,8 @@ PanelWindow {
             delegate: Item {
                 id: cell
 
-                required property var modelData
                 required property int index
+                readonly property var app: win.apps[index] ?? ({ name: "", icon: "" })
 
                 width: grid.cellWidth
                 height: grid.cellHeight
@@ -174,7 +189,7 @@ PanelWindow {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 14
                     size: 58
-                    name: cell.modelData.icon
+                    name: cell.app.icon
                     symbol: "apps"
                     scale: touch.pressed ? 0.9 : 1
                     Behavior on scale {
@@ -189,7 +204,7 @@ PanelWindow {
                     horizontalAlignment: Text.AlignHCenter
                     maximumLineCount: 2
                     wrapMode: Text.Wrap
-                    text: cell.modelData.name
+                    text: cell.app.name
                     font.pixelSize: Appearance.font.small
                 }
                 PressArea {
@@ -197,7 +212,7 @@ PanelWindow {
                     anchors.fill: parent
                     hoverEnabled: true
                     acceptedButtons: Qt.LeftButton | Qt.RightButton
-                    onUsed: button => button === Qt.RightButton ? menu.open(cell, win.menuFor(cell.modelData)) : win.start(cell.modelData)
+                    onUsed: button => button === Qt.RightButton ? menu.open(cell, win.menuFor(cell.app)) : win.start(cell.app)
                 }
             }
         }

@@ -20,6 +20,7 @@ Panel {
     card.color: Theme.panel(Theme.surfaceContainer)
 
     property int selected: 0
+    property string typed: ""       // what is searched for: the field's text, see catchUp()
     property var moreOf: null       // the result whose further actions are shown
     readonly property bool isMenu: menu.folder !== ""
     // While you search files, or in what you copied, it shows what is in them
@@ -30,7 +31,7 @@ Panel {
         const list = isMenu ? menu.items : moreOf ? moreOf.more() : [];
         if (!isMenu && !moreOf)
             return sources.results;
-        return field.text ? Fuzzy.filter(field.text, list, r => [r.name, "", r.desc], 200) : list;
+        return typed ? Fuzzy.filter(typed, list, r => [r.name, "", r.desc], 200) : list;
     }
 
     onVisibleChanged: visible ? opened() : cleanUp()
@@ -55,7 +56,25 @@ Panel {
         selected = 0;
         menu.folder = Visibilities.arg.startsWith("menu:") ? Visibilities.arg.slice(5) : "";
         field.text = isMenu ? "" : Visibilities.arg;
+        catchUp();
         field.forceActiveFocus();
+    }
+
+    // The search waits until no more letters do. So a slow laptop searches once for all of them, not once for each,
+    // and does not fall behind. Whatever uses the list calls this first: it could still fit to the letters before
+    function catchUp(): void {
+        typed = field.text;
+    }
+
+    function pick(): var {
+        catchUp();
+        return results[selected];
+    }
+
+    function step(by: int): void {
+        catchUp();
+        if (results.length)
+            selected = (selected + by + results.length) % results.length;
     }
 
     function cleanUp(): void {
@@ -90,21 +109,27 @@ Panel {
     function showMore(result): void {
         if (!result?.more || moreOf)
             return;
-        moreOf = result;
-        moreOf.query = field.text;
+        moreOf = Object.assign(result, { query: field.text, row: selected });
         field.text = "";
+        catchUp();
         selected = 0;
     }
 
     function back(): void {
-        const query = moreOf?.query ?? "";
-        moreOf = null;
+        const { query, row } = moreOf;
         field.text = query;
+        catchUp();
+        moreOf = null;
+        selected = Math.max(0, Math.min(row, results.length - 1));
+    }
+
+    function leave(): void {
+        moreOf ? back() : Visibilities.close("launcher");
     }
 
     Sources {
         id: sources
-        query: win.moreOf || win.isMenu ? "" : field.text
+        query: win.moreOf || win.isMenu ? "" : win.typed
         active: win.visible
         onSuggest: text => field.text = text
     }
@@ -189,18 +214,21 @@ Panel {
                 font.family: Appearance.font.family
                 font.pixelSize: Appearance.font.large
                 clip: true
-                onTextChanged: win.selected = 0
+                onTextChanged: {
+                    win.selected = 0;
+                    Qt.callLater(win.catchUp);
+                }
                 onActiveFocusChanged: ScreenKeyboard.follow(activeFocus)
 
-                Keys.onUpPressed: win.selected = win.selected > 0 ? win.selected - 1 : win.results.length - 1
-                Keys.onDownPressed: win.selected = win.selected < win.results.length - 1 ? win.selected + 1 : 0
-                Keys.onTabPressed: win.selected = win.selected < win.results.length - 1 ? win.selected + 1 : 0
-                Keys.onBacktabPressed: win.selected = win.selected > 0 ? win.selected - 1 : win.results.length - 1
-                Keys.onReturnPressed: win.activate(win.results[win.selected])
-                Keys.onEnterPressed: win.activate(win.results[win.selected])
+                Keys.onUpPressed: win.step(-1)
+                Keys.onDownPressed: win.step(1)
+                Keys.onTabPressed: win.step(1)
+                Keys.onBacktabPressed: win.step(-1)
+                Keys.onReturnPressed: win.activate(win.pick())
+                Keys.onEnterPressed: win.activate(win.pick())
                 Keys.onRightPressed: event => {
                     if (cursorPosition === text.length)
-                        win.showMore(win.results[win.selected]);
+                        win.showMore(win.pick());
                     else
                         event.accepted = false;
                 }
@@ -210,16 +238,17 @@ Panel {
                     else
                         event.accepted = false;
                 }
-                Keys.onEscapePressed: win.moreOf ? win.back() : Visibilities.close("launcher")
                 Keys.onPressed: event => {
                     const page = { [Qt.Key_PageDown]: 1, [Qt.Key_PageUp]: -1 }[event.key];
                     if (page) {
+                        win.catchUp();
                         win.selected = Math.max(0, Math.min(win.results.length - 1, win.selected + page * Config.launcher.maxResults));
                         event.accepted = true;
                     } else if (event.key === Qt.Key_Backspace && !text && win.moreOf) {
                         win.back();
                         event.accepted = true;
                     } else if (event.modifiers & Qt.AltModifier && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {
+                        win.catchUp();
                         win.activate(win.results[event.key - Qt.Key_1]);
                         event.accepted = true;
                     }
@@ -227,7 +256,7 @@ Panel {
 
                 StyledText {
                     width: parent.width
-                    visible: !sources.needle && !win.moreOf && !win.isMenu || !field.text
+                    visible: !field.text || !win.moreOf && !win.isMenu && field.text.trim() === sources.mode.key
                     leftPadding: sources.mode.key && !win.moreOf ? field.cursorRectangle.x + 8 : 0
                     text: win.moreOf ? win.moreOf.name : win.isMenu ? menu.prompt || "Choose" : sources.mode.hint
                     color: Theme.overSurfaceVariant
@@ -309,9 +338,8 @@ Panel {
             implicitHeight: Math.min(count, Config.launcher.maxResults, Math.floor((win.room - 170) / rowHeight)) * rowHeight
             visible: count > 0
             clip: true
-            // Only their numbers: that way the rows stay while you type, and just their contents change
-            model: ScriptModel {
-                values: win.results.map((r, i) => i)
+            model: Rows {
+                of: win.results
             }
             cacheBuffer: rowHeight
             boundsBehavior: Flickable.StopAtBounds
@@ -347,7 +375,7 @@ Panel {
             visible: win.results.length === 0
             Layout.alignment: Qt.AlignHCenter
             Layout.margins: Appearance.padding.large
-            text: !field.text ? "Nothing here yet" : "Nothing found"
+            text: !win.typed ? "Nothing here yet" : "Nothing found"
             color: Theme.overSurfaceVariant
         }
     }

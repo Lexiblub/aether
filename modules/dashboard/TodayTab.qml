@@ -242,7 +242,9 @@ RowLayout {
                 spacing: 0
 
                 Repeater {
-                    model: Todo.list.length
+                    model: Rows {
+                        of: Todo.list
+                    }
 
                     Item {
                         id: task

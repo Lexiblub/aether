@@ -37,7 +37,7 @@ ColumnLayout {
         RowLayout {
             id: find
             property string what: "all"
-            readonly property var words: field.text.toLowerCase().split(/\s+/).filter(w => w)
+            readonly property var words: field.typed.toLowerCase().split(/\s+/).filter(w => w)
 
             Layout.fillWidth: true
             spacing: Appearance.padding.small

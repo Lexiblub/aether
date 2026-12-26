@@ -6,6 +6,16 @@ import qs.services
 TextField {
     id: root
 
+    // For a search: what was typed, but only when no more letters wait. A slow laptop then searches once for all
+    // of them, not once for each. Call catchUp() before you use what was found, or it can still be the old list
+    property string typed: ""
+
+    function catchUp(): void {
+        typed = text;
+    }
+
+    onTextChanged: Qt.callLater(catchUp)
+
     color: Theme.overSurface
     placeholderTextColor: Theme.overSurfaceVariant
     font.family: Appearance.font.family

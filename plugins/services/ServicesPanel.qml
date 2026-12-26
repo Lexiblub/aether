@@ -19,7 +19,10 @@ Panel {
             focus: true
             text: win.main.filter
             placeholderText: "Search all services"
-            onTextEdited: win.main.filter = text
+            onTextEdited: {
+                win.main.filter = text;
+                view.positionViewAtBeginning();
+            }
         }
         RowLayout {
             Layout.fillWidth: true
@@ -30,7 +33,10 @@ Panel {
                     kind: win.main.view === modelData.id && !win.main.filter ? "filled" : "tonal"
                     enabled: !win.main.filter
                     text: modelData.name
-                    onClicked: win.main.view = modelData.id
+                    onClicked: {
+                        win.main.view = modelData.id;
+                        view.positionViewAtBeginning();
+                    }
                 }
             }
             Item {
@@ -53,7 +59,9 @@ Panel {
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(contentHeight, 460)
             clip: true
-            model: win.main.visibleOnes.length
+            model: Rows {
+                of: win.main.visibleOnes
+            }
 
             delegate: Item {
                 id: row

@@ -15,7 +15,7 @@ ColumnLayout {
 
     property var all: []      // { name, description, default, current, min, max, map, path }
     readonly property var shown: {
-        const words = finder.text.toLowerCase().split(/\s+/).filter(w => w);
+        const words = finder.typed.toLowerCase().split(/\s+/).filter(w => w);
         const list = changed.checked ? all.filter(o => HyprConf.isSet(o.path)) : all;
         return words.length ? list.filter(o => words.every(w => `${o.name} ${o.description}`.toLowerCase().includes(w))) : list;
     }
@@ -36,11 +36,15 @@ ColumnLayout {
         Layout.fillWidth: true
         placeholderText: "Search, such as border or touchpad"
         Component.onCompleted: forceActiveFocus()
+        onTypedChanged: view.positionViewAtBeginning()
     }
     OptionToggle {
         id: changed
         label: "Only those that I changed here"
-        onToggled: v => checked = v
+        onToggled: v => {
+            checked = v;
+            view.positionViewAtBeginning();
+        }
     }
 
     ListView {
@@ -52,7 +56,9 @@ ColumnLayout {
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar {}
-        model: page.shown.length
+        model: Rows {
+            of: page.shown
+        }
 
         delegate: StyledRect {
             id: row

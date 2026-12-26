@@ -64,6 +64,7 @@ FloatingWindow {
         chosen = "";
         search.clear();
         grid.currentIndex = 0;
+        grid.positionViewAtBeginning();
     }
     function up(): void {
         const from = place;
@@ -101,7 +102,7 @@ FloatingWindow {
         cameFrom = "";
     }
     readonly property var shown: {
-        const look = search.text.trim().toLowerCase();
+        const look = search.typed.trim().toLowerCase();
         return look && !/^[/~]/.test(look) ? all.filter(f => f.name.toLowerCase().includes(look)) : all;
     }
 
@@ -271,17 +272,22 @@ FloatingWindow {
                     Layout.preferredWidth: 220
                     placeholderText: "Search, or a path"
                     onTextChanged: grid.currentIndex = 0
+                    onTypedChanged: grid.positionViewAtBeginning()
                     Keys.onPressed: event => {
                         const step = ({ [Qt.Key_Down]: () => grid.moveCurrentIndexDown(), [Qt.Key_Up]: () => grid.moveCurrentIndexUp() })[event.key]
                             ?? (text ? null : ({ [Qt.Key_Left]: () => grid.moveCurrentIndexLeft(), [Qt.Key_Right]: () => grid.moveCurrentIndexRight(), [Qt.Key_Backspace]: () => win.up() })[event.key]);
                         if (!step)
                             return;
                         event.accepted = true;
+                        catchUp();
                         step();
+                        if (event.key === Qt.Key_Backspace)
+                            return;     // the files of the other folder are not here yet
                         const file = win.shown[grid.currentIndex];
                         win.chosen = file && !file.folder ? file.path : "";
                     }
                     onAccepted: {
+                        catchUp();
                         if (/^[/~]/.test(text.trim()))
                             wayTo.look(text.trim().replace(/^~/, Paths.home));
                         else
@@ -303,7 +309,9 @@ FloatingWindow {
                 cellHeight: 132
                 keyNavigationEnabled: true
                 ScrollBar.vertical: ScrollBar {}
-                model: win.shown.length
+                model: Rows {
+                    of: win.shown
+                }
 
                 delegate: Item {
                     id: cell

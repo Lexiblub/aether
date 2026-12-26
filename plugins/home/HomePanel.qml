@@ -10,7 +10,7 @@ Panel {
 
     // What the search leaves, room by room. Values come last
     readonly property var found: {
-        const words = field.text.toLowerCase().split(/\s+/).filter(w => w);
+        const words = field.typed.toLowerCase().split(/\s+/).filter(w => w);
         return main.things.filter(t => words.every(w => `${t.name} ${t.room}`.toLowerCase().includes(w)));
     }
     readonly property var scenes: found.filter(t => t.kind === "scene" || t.kind === "script")
@@ -33,7 +33,9 @@ Panel {
             focus: true
             visible: win.main.things.length > 0
             placeholderText: "Find a lamp or a room"
+            onTypedChanged: view.positionViewAtBeginning()
             onAccepted: {
+                catchUp();
                 const first = [...win.scenes, ...win.rows].find(t => t.id);
                 if (first && text)
                     win.main.use(first.id);
@@ -61,7 +63,9 @@ Panel {
             visible: count > 0
             clip: true
             spacing: 2
-            model: win.rows.length
+            model: Rows {
+                of: win.rows
+            }
 
             delegate: Item {
                 id: row

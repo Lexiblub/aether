@@ -25,6 +25,7 @@ FloatingWindow {
         Procs.watchers++;
         SystemStats.watchers++;
         search.text = Visibilities.taskSearch;
+        search.catchUp();
         if (!Tablet.on)         // there, a keyboard would come up
             search.forceActiveFocus();
     }
@@ -46,7 +47,7 @@ FloatingWindow {
 
     // Everything that belongs to a window of an app, counted together
     readonly property var rows: {
-        const look = search.text.trim().toLowerCase();
+        const look = search.typed.trim().toLowerCase();
         let list = Procs.list;
         // You look for one of them, so they stay apart
         if (look) {
@@ -280,6 +281,7 @@ FloatingWindow {
                 id: search
                 Layout.preferredWidth: 260
                 placeholderText: "Search"
+                onTypedChanged: listView.positionViewAtBeginning()
             }
             TextButton {
                 text: "By app"
@@ -377,7 +379,9 @@ FloatingWindow {
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     ScrollBar.vertical: ScrollBar {}
-                    model: win.rows.length
+                    model: Rows {
+                        of: win.rows
+                    }
 
                     StyledText {
                         anchors.centerIn: parent
@@ -419,7 +423,7 @@ FloatingWindow {
                             }
                             StyledText {
                                 id: words
-                                visible: search.text.trim() !== "" && text !== ""
+                                visible: search.typed.trim() !== "" && text !== ""
                                 Layout.fillWidth: true
                                 text: win.commands[row.info.pid] ?? ""
                                 font.pixelSize: Appearance.font.small

@@ -34,7 +34,6 @@ Panel {
             font.family: Appearance.font.family
             font.pixelSize: Appearance.font.large
             onActiveFocusChanged: ScreenKeyboard.follow(activeFocus && !readOnly)
-            Keys.onEscapePressed: Visibilities.close("translate")
             background: Rectangle {
                 radius: Appearance.rounding.normal
                 color: Theme.raised(words.fixed ? Theme.surfaceContainer : Theme.surfaceContainerHigh)
