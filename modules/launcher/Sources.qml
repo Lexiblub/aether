@@ -13,6 +13,7 @@ import "../../utils/When.js" as When
  *
  * A result has a name and run(), and may have:
  *   desc    a second line
+ *   now()   goes before it: how it is at the moment
  *   app, symbol, glyph, picture, image, swatch     what to show in front of it: an icon
  *           name, a Material symbol, a character, a file, an old copy or a color
  *   key     its name in Usage, to put what you use often first
@@ -68,20 +69,20 @@ Scope {
         case "=": return calculate(needle, true);
         case ">": return ranked(Actions.usable(), a => [a.name, a.words, a.desc], actionResult, 0);
         case "#": return ranked(Windows.clients, w => [w.title, w.app], windowResult, 0);
-        case "%": return ranked(thisWindow.all, a => [a.name, a.desc], a => a, 0);
+        case "%": return ranked(thisWindow.all, a => [a.name, "", a.desc], a => a, 0);
         case "?": return searchWeb(needle);
         case "$": return runCommand();
-        case ",": return ranked(Config.launcher.snippets, s => [s.name, s.text], snippetResult, 0);
+        case ",": return ranked(Config.launcher.snippets, s => [s.name, "", s.text], snippetResult, 0);
         case "+": return findPackages();
         case "@": return ranked(hosts.list, h => [h], hostResult, 0);
         }
         return needle ? findAnything() : favorites();
     }
 
-    function ranked(items, keysOf, toResult, atLeast: real): var {
+    function ranked(items, keysOf, toResult, atLeast, words): var {
         if (!needle)
             return items.map(i => toResult(i));
-        return Fuzzy.rank(needle, items, keysOf).filter(r => r.score >= atLeast)
+        return Fuzzy.rank(needle, items, keysOf, words).filter(r => r.score >= atLeast)
             .map(r => Object.assign(toResult(r.item), { score: r.score }));
     }
 
@@ -94,9 +95,8 @@ Scope {
 
     /** The best first. What you use often counts as a better fit. */
     function byFit(results: var): var {
-        for (const r of results)
-            r.fit = r.score + Math.min(250, Usage.score(r.key ?? "") * 40);
-        return results.sort((a, b) => b.fit - a.fit);
+        results.forEach((r, i) => Object.assign(r, { fit: r.score + Math.min(250, Usage.score(r.key ?? "") * 40), at: i }));
+        return results.sort((a, b) => b.fit - a.fit || a.at - b.at);
     }
 
     function favorites(): var {
@@ -104,7 +104,7 @@ Scope {
     }
 
     function findAnything(): var {
-        const found = ranked(apps, a => a.words, a => appResult(a.app), 0);
+        const found = ranked(apps, a => a.words, a => appResult(a.app), 0, 3);
         // Everything else has to fit well, or it would only be in the way
         if (needle.length > 1) {
             const others = [
@@ -117,7 +117,7 @@ Scope {
             if (needle.length > 2) {
                 for (const { app, actions } of apps) {
                     for (const r of Fuzzy.rank(needle, actions, x => [x.name]).filter(r => r.score > 600))
-                        others.push(Object.assign(appResult(app), { name: r.item.name, desc: app.name, run: () => Apps.launch(app, r.item), score: r.score - 100 }));
+                        others.push(Object.assign(appResult(app), { name: r.item.name, desc: app.name, run: () => Apps.launch(app, r.item), score: r.score - 200 }));
                 }
                 others.push(...SettingsIndex.search(needle).slice(0, 4));
             }
@@ -151,7 +151,7 @@ Scope {
     }
 
     function actionResult(action): var {
-        return { key: `action:${action.id}`, name: action.name, desc: action.desc, symbol: action.symbol, later: true, run: () => Actions.run(action.id, "") };
+        return { key: `action:${action.id}`, name: action.name, desc: action.desc, now: action.now, symbol: action.symbol, later: true, run: () => Actions.run(action.id, "") };
     }
 
     function windowResult(w): var {
@@ -333,14 +333,26 @@ Scope {
         }
     }
 
+    // About what people use most, the first one most of all, and then what they often look for
+    readonly property var popular: "😂 ❤️ 🤣 👍 😭 🙏 😘 🥰 😍 😊 🎉 😁 💕 🥺 😅 🔥 ☺️ 🤦 ♥️ 🤷 🙄 😆 🤗 😉 🎂 🤔 👏 🙂 😳 🥳 😎 👌 💜 😔 💪 ✨ 💖 👀 😋 😏 😢 👉 💗 😩 💯 🌹 💞 🎈 💙 😃 😡 💐 😜 🙈 🤞 😄 🤤 🙌 🤪 ❣️ 😀 💋 💀 👇 💔 😌 💓 🤩 🙃 😬 😱 😴 🤭 😐 🌞 😒 😇 🌸 😈 🎶 ✌️ 🎊 🥵 😞 💚 ☀️ 🖤 💰 😚 👑 🎁 💥 🙋 ☹️ 😑 🥴 👈 💩 ✅ 👋 🚗 ☕ 🍕 🍺 🍷 🐶 🐱 ⭐ ✔️ ❌ ⚠️ ➡️ ⬅️ ⬆️ ⬇️ 📅 📞 🏠 ✈️ 🌍 🌙 ❄️ 🍀 🌊 🎵 📷 💻 📧 🔑 💡 🔒 🚀 ⏰ 📌".split(" ").reduce((all, glyph, i) => Object.assign(all, { [glyph]: i }), {})
+
     function findSymbols(): var {
         const all = symbols.item?.list ?? [];
         const toResult = ([glyph, name]) => ({ key: `symbol:${glyph}`, name, glyph, run: () => { Usage.count(`symbol:${glyph}`); Apps.insert(glyph); },
             more: () => [{ name: "Only copy it", symbol: "content_copy", run: () => Apps.copy(glyph) }] });
-        if (needle)
-            return byFit(ranked(all, s => [s[1], s[2]], toResult, 0)).slice(0, 60);
+        if (needle) {
+            // "car" is a car, not a carrot. And of several, the popular ones come first
+            const word = ` ${needle.toLowerCase()}`;
+            return byFit(Fuzzy.rank(needle, all, s => [s[1], s[2]]).map(({ item, score }) => {
+                const at = popular[item[0]], name = ` ${item[1].toLowerCase()} `;
+                const fit = name.includes(word) && at !== undefined ? 1050 - at / 4
+                    : name.includes(`${word} `) ? 915 : ` ${item[2]} `.includes(`${word} `) ? at === undefined ? 905 : 940 - at / 5 : 0;
+                return Object.assign(toResult(item), { score: Math.max(score, fit) });
+            })).slice(0, 60);
+        }
         const used = all.map(s => ({ s, score: Usage.score(`symbol:${s[0]}`) })).filter(e => e.score > 0).sort((a, b) => b.score - a.score).map(e => e.s);
-        return [...used.slice(0, 24), ...all.slice(0, 200)].map(toResult);
+        const known = all.filter(s => s[0] in popular).sort((a, b) => popular[a[0]] - popular[b[0]]);
+        return [...new Set([...used.slice(0, 24), ...known, ...all.slice(0, 200)])].map(toResult);
     }
 
     // ----- files -----
@@ -439,7 +451,7 @@ Scope {
     function findPackages(): var {
         if (needle.length < 2)
             return [];
-        const found = Fuzzy.rank(needle, packages, p => [p.name, p.desc]).slice(0, 60).map(({ item: p }) => ({
+        const found = Fuzzy.rank(needle, packages, p => [p.name, "", p.desc]).slice(0, 60).map(({ item: p }) => ({
             name: `${p.name}${p.installed ? "  ✓" : ""}`, desc: p.desc, symbol: p.installed ? "deployed_code" : "download",
             run: () => Apps.terminal(p.installed ? ["pacman", "-Qi", p.name] : ["sudo", "pacman", "-S", "--needed", p.name], true),
             more: () => [

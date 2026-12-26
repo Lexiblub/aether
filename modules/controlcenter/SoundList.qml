@@ -9,6 +9,8 @@ import qs.widgets
 StyledRect {
     id: root
 
+    property bool effects: true     // the switches for the equalizer and the microphone
+
     implicitHeight: col.implicitHeight + Appearance.padding.large * 2
     radius: Appearance.rounding.large
     color: Theme.surfaceContainerLow
@@ -198,12 +200,13 @@ StyledRect {
             onToggled: Config.sound.boost = !Config.sound.boost
         }
         OptionLine {
+            visible: root.effects
             text: "Equalizer"
             checked: Config.sound.equalizer
             onToggled: Config.sound.equalizer = !Config.sound.equalizer
         }
         OptionLine {
-            visible: SoundEffects.canClean
+            visible: root.effects && SoundEffects.canClean
             text: "Microphone without noise"
             checked: Config.sound.cleanMicrophone
             onToggled: Config.sound.cleanMicrophone = !Config.sound.cleanMicrophone

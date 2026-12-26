@@ -57,7 +57,7 @@ StyledRect {
             StyledText {
                 Layout.fillWidth: true
                 visible: text.length > 0
-                text: row.result.desc ?? ""
+                text: [row.result.now?.(), row.result.desc].filter(t => t).join("  ·  ")
                 font.pixelSize: Appearance.font.small
                 color: row.faint
                 opacity: 0.8

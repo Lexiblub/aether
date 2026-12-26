@@ -30,7 +30,7 @@ Panel {
         const list = isMenu ? menu.items : moreOf ? moreOf.more() : [];
         if (!isMenu && !moreOf)
             return sources.results;
-        return field.text ? Fuzzy.filter(field.text, list, r => [r.name, r.desc], 200) : list;
+        return field.text ? Fuzzy.filter(field.text, list, r => [r.name, "", r.desc], 200) : list;
     }
 
     onVisibleChanged: visible ? opened() : cleanUp()

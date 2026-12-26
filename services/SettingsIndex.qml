@@ -20,7 +20,7 @@ Singleton {
         { id: "style", icon: "blur_on", label: "Window style", words: "gaps border blur glass animations shadow rounding opacity", file: "WindowStylePage.qml" },
         { id: "fonts", icon: "match_case", label: "Fonts, pointer and icons", words: "cursor theme size text scaling", file: "FontsPage.qml" },
         { id: "access", icon: "accessibility_new", label: "Accessibility", words: "color blind invert gray contrast zoom magnifier mono large pointer motion read aloud speak voice speech", file: "AccessibilityPage.qml" },
-        { group: "Desktop", id: "bar", icon: "space_dashboard", label: "Bar", file: "BarPage.qml" },
+        { group: "Desktop", id: "bar", icon: "space_dashboard", label: "Bar", words: "panel taskbar status tray", file: "BarPage.qml" },
         { id: "windows", icon: "select_window_2", label: "Windows and dock", words: "overview switcher corners scratchpad rules workspaces monitor gaps alone arrangement project session", file: "WindowsPage.qml" },
         { id: "modes", icon: "tune", label: "Modes", words: "work evening presentation focus routine automation profile schedule wifi", file: "ModesPage.qml" },
         { id: "launcher", icon: "search", label: "Launcher", words: "snippets commands terminal currency", file: "LauncherPage.qml" },
@@ -32,7 +32,7 @@ Singleton {
         { id: "shortcuts", icon: "keyboard_command_key", label: "Shortcuts", words: "keys keybinds bindings hotkeys global programs", file: "ShortcutsPage.qml" },
         { id: "network", icon: "lan", label: "Network", words: "wifi vpn wireguard hotspot dns ip address tailscale", file: "NetworkPage.qml" },
         { id: "sound", icon: "volume_up", label: "Sound", words: "volume speakers microphone mixer lyrics", file: "SoundPage.qml" },
-        { id: "power", icon: "battery_android_bolt", label: "Power", file: "PowerPage.qml" },
+        { id: "power", icon: "battery_android_bolt", label: "Power", words: "battery sleep suspend hibernate lid charging saver performance", file: "PowerPage.qml" },
         { group: "Apps", id: "apps", icon: "apps", label: "Apps", words: "default browser mail autostart startup login restore session terminal web page app website pwa", file: "AppsPage.qml" },
         { id: "capture", icon: "photo_camera", label: "Screenshots and video", words: "capture record screenshot ocr text color picker gif", file: "CapturePage.qml" },
         { id: "time", icon: "calendar_today", label: "Time and calendar", words: "clock alarm timer pomodoro agenda todo notes world screen timezone zone ntp language locale region", file: "TimePage.qml" },
@@ -55,8 +55,8 @@ Singleton {
         const extensions = pages.find(p => p.id === "extensions");
         const found = [
             ...Fuzzy.rank(text, pages, p => [p.label, p.words]).map(r => ({ page: r.item, label: r.item.label, desc: "Settings", score: r.score - 30 })),
-            ...Fuzzy.rank(text, options, o => [o.label, o.desc]).map(r => ({ page: r.item.page, label: r.item.label, desc: `Settings  ·  ${r.item.page.label}`, option: r.item.label, score: r.score - 70 })),
-            ...Fuzzy.rank(text, Plugins.list, p => [p.name, p.description]).map(r => ({ page: extensions, label: r.item.name, desc: `Settings  ·  Extensions${Config.plugins.on.includes(r.item.id) ? "" : "  ·  off"}`, option: r.item.name, score: r.score - 80 }))
+            ...Fuzzy.rank(text, options, o => [o.label, "", o.desc]).map(r => ({ page: r.item.page, label: r.item.label, desc: `Settings  ·  ${r.item.page.label}`, option: r.item.label, score: r.score - 70 })),
+            ...Fuzzy.rank(text, Plugins.list, p => [p.name, "", p.description]).map(r => ({ page: extensions, label: r.item.name, desc: `Settings  ·  Extensions${Config.plugins.on.includes(r.item.id) ? "" : "  ·  off"}`, option: r.item.name, score: r.score - 80 }))
         ];
         return found.filter(f => f.score > 480).sort((a, b) => b.score - a.score).map(f => ({
             name: f.label, desc: f.desc, symbol: f.page.icon, score: f.score, page: f.page, option: f.option ?? "", later: true,

@@ -298,7 +298,7 @@ What `main` may have:
 
 | | |
 |---|---|
-| `actions` | a list of `{ id, name, desc, symbol, words, run(argument) }` |
+| `actions` | a list of `{ id, name, desc, symbol, words, now(), run(argument) }`. `now()` tells how it is, such as "On" |
 | `tiles` | a list of `{ id, name, icon(), sub(), on(), run() }` for the control center |
 | `results(text)` | returns rows for the launcher, see below |
 | `forFile(path)` | returns rows for a file that the launcher found |

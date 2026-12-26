@@ -1,8 +1,9 @@
 // Lightweight fzf-style fuzzy matcher.
-// score(): higher is better, -1 means no match.
 .pragma library
 
-function score(needle, haystack) {
+// Higher is better, -1 means no match. With words, the start of a word is a better place than
+// the middle of one. That is right for names, and too much for sentences.
+function score(needle, haystack, words) {
     if (!needle)
         return 0;
     const n = needle.toLowerCase();
@@ -12,6 +13,8 @@ function score(needle, haystack) {
     if (h === n) return 1000;
     if (h.startsWith(n)) return 900 - h.length;
     const sub = h.indexOf(n);
+    for (let at = sub; words && at > 0; at = h.indexOf(n, at + 1))
+        if (" -_./(".includes(h[at - 1])) return 800 - at - h.length * 0.1;
     if (sub >= 0) return 700 - sub - h.length * 0.1;
 
     // Subsequence walk with adjacency + word-boundary bonuses
@@ -35,20 +38,21 @@ function score(needle, haystack) {
 }
 
 // The items that match, best first, each with its score: [{ item, score }].
-// keysOf(item) lists the texts to look in. The first one counts most.
-function rank(needle, items, keysOf) {
+// keysOf(item) lists the texts to look in: its name, which counts most, then other words for
+// it, then sentences. The first two are words, or as many as you say.
+function rank(needle, items, keysOf, words) {
     const found = [];
     for (const item of items) {
-        let best = -1, less = 0;
-        for (const k of keysOf(item)) {
-            const sc = k ? score(needle, k) - less : -1;
+        const keys = keysOf(item);
+        let best = -1;
+        for (let i = 0; i < keys.length; i++) {
+            const sc = keys[i] ? score(needle, keys[i], i < (words || 2)) - (i ? 100 : 0) : -1;
             if (sc > best) best = sc;
-            less = 100;
         }
         if (best >= 0)
-            found.push({ item, score: best });
+            found.push({ item, score: best, at: found.length });
     }
-    return found.sort((a, b) => b.score - a.score);
+    return found.sort((a, b) => b.score - a.score || a.at - b.at);
 }
 
 function filter(needle, items, keysOf, limit) {

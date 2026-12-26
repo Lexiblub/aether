@@ -28,7 +28,7 @@ PanelWindow {
 
     readonly property var apps: {
         if (field.text) {
-            const found = Fuzzy.rank(field.text, Apps.all, a => [a.name, a.genericName, a.keywords.join(" ")]);
+            const found = Fuzzy.rank(field.text, Apps.all, a => [a.name, a.genericName, a.keywords.join(" ")], 3);
             return found.filter(r => r.score > found[0].score * 0.5).map(r => r.item);
         }
         const wanted = kinds[kind].has;

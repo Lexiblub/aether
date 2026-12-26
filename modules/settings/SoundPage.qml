@@ -14,6 +14,7 @@ ColumnLayout {
 
         SoundList {
             Layout.fillWidth: true
+            effects: false      // they have groups of their own below
         }
     }
 

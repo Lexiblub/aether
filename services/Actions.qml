@@ -11,6 +11,7 @@ import qs.utils
  *   id      its name for keys and scripts. People use them in their configs: never rename one.
  *   words   the launcher finds it by these, too
  *   when    leaves it out on a laptop where it cannot work
+ *   now     how it is at the moment. The launcher shows it
  *   up      when the key is let go again
  *   locked  also works on the lock screen
  *   hidden  not in any list, only for Aether's own keys
@@ -42,6 +43,10 @@ Singleton {
     /** The ones that make sense here and now, for lists to choose from. */
     function usable(): var {
         return [...all, ...own()].filter(a => !a.hidden && (!a.when || a.when()));
+    }
+
+    function state(on: bool): string {
+        return on ? "On" : "Off";
     }
 
     function repair(icon: string, text: string, command: string): void {
@@ -95,19 +100,20 @@ Singleton {
         { id: "media", group: "Panels", name: "Music", desc: "The player, its volume and the words of the song", symbol: "music_note", words: "lyrics song player", run: () => Visibilities.toggle("media", "") },
         { id: "screenReader", group: "Panels", name: "Screen reader", desc: "Reads out what is on the screen, on or off. Needs orca", symbol: "record_voice_over", words: "orca blind accessibility speech", run: () => Quickshell.execDetached(["sh", "-c", 'pkill -x orca || { command -v orca >/dev/null && exec orca; } || notify-send --app-name=Aether --icon=preferences-desktop-accessibility -- "The screen reader is not installed" "It is called orca."']) },
         { id: "tasks", group: "Panels", name: "Task manager", desc: "Which programs use the processor and the memory", symbol: "monitoring", words: "processes kill cpu ram memory system monitor top", run: () => Visibilities.toggle("tasks", "") },
-        { id: "updates", group: "Panels", name: "Updates", desc: "New versions of your packages, and Arch news", symbol: "deployed_code_update", words: "upgrade pacman packages aur flatpak", run: () => Visibilities.toggle("updates", "") },
+        { id: "updates", group: "Panels", name: "Updates", desc: "New versions of your packages, and Arch news", symbol: "deployed_code_update", words: "upgrade pacman packages aur flatpak", now: () => Config.updates.check && Updates.count ? `${Updates.count} new` : "", run: () => Visibilities.toggle("updates", "") },
         { id: "systemInfo", group: "Panels", name: "About this laptop", desc: "Its parts, its health and its versions", symbol: "info", words: "system information hardware neofetch fastfetch", run: () => Visibilities.open("settings", "system") },
         { id: "cleanUp", group: "Panels", name: "Free up space", desc: "Old packages, logs and trash. Asks before each step", symbol: "cleaning_services", words: "disk full cleanup orphans cache", run: () => Apps.terminal([`${Paths.scripts}/clean-up.sh`], false) },
         { id: "checkUpdates", hidden: true, run: () => Updates.check() },
         { id: "screens", group: "Panels", name: "Second screen", desc: "Laptop only, the same on both, side by side or second only", symbol: "screenshot_monitor", words: "projector monitor display mirror extend", run: () => Visibilities.toggle("screens", "") },
-        { id: "wifi", group: "Panels", name: "Wi-Fi networks", desc: "Connect to another one", symbol: "wifi", words: "wlan internet network", run: () => Visibilities.toggle("controlcenter", "wifi") },
-        { id: "bluetooth", group: "Panels", name: "Bluetooth devices", desc: "Connect or pair headphones, a mouse...", symbol: "bluetooth", words: "pair headset", when: () => BluetoothSvc.available, run: () => Visibilities.toggle("controlcenter", "bluetooth") },
+        { id: "battery", group: "Panels", name: "Battery", desc: "How it was used, and what needs the most", symbol: "battery_full", words: "charge power percent left", when: () => Battery.present, now: () => `${Battery.percent}%, ${Battery.status[0].toLowerCase()}${Battery.status.slice(1)}`, run: () => Visibilities.toggle("controlcenter", "battery") },
+        { id: "wifi", group: "Panels", name: "Wi-Fi networks", desc: "Connect to another one", symbol: "wifi", words: "wlan internet network", now: () => Network.ssid || (Network.ethernet ? "Cable" : "Not connected"), run: () => Visibilities.toggle("controlcenter", "wifi") },
+        { id: "bluetooth", group: "Panels", name: "Bluetooth devices", desc: "Connect or pair headphones, a mouse...", symbol: "bluetooth", words: "pair headset", now: () => BluetoothSvc.devices.filter(d => d.connected).map(d => d.name).join(", "), when: () => BluetoothSvc.available, run: () => Visibilities.toggle("controlcenter", "bluetooth") },
         { id: "vpn", group: "Panels", name: "VPN", desc: "Switch one on or off", symbol: "vpn_key", words: "wireguard openvpn tailscale", run: () => Visibilities.toggle("controlcenter", "vpn") },
-        { id: "hotspot", group: "Panels", name: "Hotspot", desc: "Share the internet of this laptop over Wi-Fi", symbol: "wifi_tethering", words: "tethering access point", when: () => Hotspot.possible, run: () => Visibilities.toggle("controlcenter", "hotspot") },
+        { id: "hotspot", group: "Panels", name: "Hotspot", desc: "Share the internet of this laptop over Wi-Fi", symbol: "wifi_tethering", words: "tethering access point", now: () => state(Hotspot.on), when: () => Hotspot.possible, run: () => Visibilities.toggle("controlcenter", "hotspot") },
         { id: "phone", group: "Panels", name: "Phone", desc: "Send files, ring it, see its battery", symbol: "smartphone", words: "kde connect android", when: () => Phone.installed, run: () => Visibilities.toggle("controlcenter", "phone") },
         { id: "airplane", group: "Laptop", name: "Airplane mode", desc: "Wi-Fi, Bluetooth and mobile data off", symbol: "travel", words: "flight radio", run: () => Network.toggleAirplane() },
         { id: "drives", group: "Panels", name: "USB drives", desc: "Open them, or make them safe to unplug", symbol: "hard_drive", words: "eject mount stick disk", run: () => Visibilities.toggle("controlcenter", "drives") },
-        { id: "mixer", group: "Panels", name: "Volume of each app", desc: "And which speakers and microphone to use", symbol: "instant_mix", words: "mixer sound output input device", run: () => Visibilities.toggle("controlcenter", "sound") },
+        { id: "mixer", group: "Panels", name: "Volume of each app", desc: "And which speakers and microphone to use", symbol: "instant_mix", words: "mixer sound output input device", now: () => `${Math.round(Audio.volume * 100)}%`, run: () => Visibilities.toggle("controlcenter", "sound") },
 
         { id: "terminal", group: "Apps", name: "Terminal", symbol: "terminal", words: "console shell", run: () => Apps.terminal([], false) },
         { id: "files", group: "Apps", name: "Files", desc: "Your home folder", symbol: "folder", words: "file manager explorer", run: () => Apps.openWith(Paths.home) },
@@ -145,9 +151,9 @@ Singleton {
         { id: "closeAll", group: "Windows", name: "Close all windows of this workspace", symbol: "close", run: () => root.tool("close_all()") },
         { id: "clean", group: "Laptop", name: "Clean the laptop", desc: "Keys, touchpad and screen do nothing for a minute", symbol: "cleaning_services", words: "wipe keyboard dust lock keys touch", run: () => Modes.cleaning = true },
         { id: "modes", group: "Panels", name: "Your modes", desc: "Work, evening, presentation: several settings at once", symbol: "tune", words: "mode routine profile focus", run: name => name ? OwnModes.toggle(name) : Visibilities.toggle("controlcenter", "modes") },
-        { id: "gameMode", group: "Windows", name: "Game mode", desc: "No animations, gaps or popups", symbol: "sports_esports", words: "performance", run: () => Modes.game = !Modes.game },
-        { id: "focusMode", group: "Windows", name: "Focus mode", desc: "Hides what distracts from this window", symbol: "center_focus_strong", words: "concentrate zen quiet", run: () => Modes.focus = !Modes.focus },
-        { id: "dock", group: "Windows", name: "Dock on or off", symbol: "dock_to_bottom", run: () => Config.dock.enabled = !Config.dock.enabled },
+        { id: "gameMode", group: "Windows", name: "Game mode", desc: "No animations, gaps or popups", symbol: "sports_esports", words: "performance", now: () => state(Modes.game), run: () => Modes.game = !Modes.game },
+        { id: "focusMode", group: "Windows", name: "Focus mode", desc: "Hides what distracts from this window", symbol: "center_focus_strong", words: "concentrate zen quiet", now: () => state(Modes.focus), run: () => Modes.focus = !Modes.focus },
+        { id: "dock", group: "Windows", name: "Dock on or off", symbol: "dock_to_bottom", now: () => state(Config.dock.enabled), run: () => Config.dock.enabled = !Config.dock.enabled },
         { id: "switch", hidden: true, run: () => Switcher.step(1) },
         { id: "switchBack", hidden: true, run: () => Switcher.step(-1) },
         { id: "switchDone", hidden: true, run: () => Switcher.finish() },
@@ -156,7 +162,7 @@ Singleton {
         // ----- session -----
         { id: "lock", group: "Session", name: "Lock", desc: "Lock the screen", symbol: "lock", locked: true, run: () => Visibilities.locked = true },
         { id: "screenOff", group: "Session", name: "Turn the screen off", desc: "Until you touch the laptop. Everything goes on", symbol: "desktop_access_disabled", words: "dark monitor display dpms black", locked: true, run: () => Idle.darken() },
-        { id: "keepAwake", group: "Session", name: "Keep awake", desc: "No lock, no dark screen and no sleep until you switch it off", symbol: "coffee", words: "caffeine idle inhibit", run: () => { Idle.keepAwake = !Idle.keepAwake; Indicator.say("coffee", Idle.keepAwake ? "Stays awake" : "May sleep again"); } },
+        { id: "keepAwake", group: "Session", name: "Keep awake", desc: "No lock, no dark screen and no sleep until you switch it off", symbol: "coffee", words: "caffeine idle inhibit", now: () => state(Idle.keepAwake), run: () => { Idle.keepAwake = !Idle.keepAwake; Indicator.say("coffee", Idle.keepAwake ? "Stays awake" : "May sleep again"); } },
         { id: "suspend", group: "Session", name: "Sleep", desc: "Until you open the lid or press a key", symbol: "dark_mode", words: "suspend standby", locked: true, run: () => Session.suspend() },
         { id: "hibernate", group: "Session", name: "Hibernate", desc: "Turns the laptop off, and later everything is as before", symbol: "mode_standby", words: "suspend to disk", run: () => Visibilities.open("session", "hibernate") },
         { id: "logout", group: "Session", name: "Log out", symbol: "logout", words: "sign out exit", run: () => Visibilities.open("session", "logout") },
@@ -188,8 +194,8 @@ Singleton {
 
         // ----- looks -----
         { id: "wallpaper", group: "Looks", name: "Wallpaper and colors", desc: "Choose a picture or a theme", symbol: "wallpaper", words: "background theme scheme", run: arg => Visibilities.toggle("wallpaper", arg) },
-        { id: "darkMode", group: "Looks", name: "Light or dark", desc: "Switch between the two", symbol: "dark_mode", words: "theme night day", run: () => Schemes.toggleDark() },
-        { id: "nightLight", group: "Looks", name: "Night light", desc: "Warmer colors for the evening", symbol: "nightlight", words: "blue light redshift gammastep hyprsunset", run: () => NightLight.toggle() },
+        { id: "darkMode", group: "Looks", name: "Light or dark", desc: "Switch between the two", symbol: "dark_mode", words: "theme night day", now: () => Theme.isDark ? "Dark" : "Light", run: () => Schemes.toggleDark() },
+        { id: "nightLight", group: "Looks", name: "Night light", desc: "Warmer colors for the evening", symbol: "nightlight", words: "blue light redshift gammastep hyprsunset", now: () => state(NightLight.on), run: () => NightLight.toggle() },
         { id: "widgets", group: "Looks", name: "Widgets on the desktop", desc: "Add some, move them, take them away", symbol: "widgets", words: "clock conky", run: () => Widgets.arranging = !Widgets.arranging },
         { id: "invert", group: "Looks", name: "Invert the colors", desc: "Of the whole screen", symbol: "invert_colors", words: "accessibility negative", run: () => Config.filters.invert = !Config.filters.invert },
         { id: "grayscale", group: "Looks", name: "Only gray", desc: "The screen without colors", symbol: "filter_b_and_w", words: "accessibility monochrome black white", run: () => Config.filters.gray = Config.filters.gray > 0 ? 0 : 1 },
@@ -197,7 +203,7 @@ Singleton {
         { id: "dynamicColors", group: "Looks", name: "Colors from the wallpaper", desc: "Make a color scheme that fits it", symbol: "palette", run: () => Schemes.set("dynamic") },
 
         // ----- notifications -----
-        { id: "dnd", group: "Notifications", name: "Do not disturb", desc: "Hold back notification popups", symbol: "notifications_off", locked: true, run: () => Notifs.toggleDnd() },
+        { id: "dnd", group: "Notifications", name: "Do not disturb", desc: "Hold back notification popups", symbol: "notifications_off", locked: true, now: () => state(Notifs.quiet), run: () => Notifs.toggleDnd() },
         { id: "quietHour", group: "Notifications", name: "Do not disturb for an hour", symbol: "notifications_paused", run: () => Notifs.quietFor(60) },
         { id: "clearNotifications", group: "Notifications", name: "Clear notifications", desc: "Dismiss all of them", symbol: "clear_all", run: () => Notifs.clearAll() },
 
@@ -206,7 +212,7 @@ Singleton {
         { id: "volumeDown", group: "Sound", name: "Quieter", symbol: "volume_down", locked: true, run: () => Audio.decrement() },
         { id: "volumeMute", group: "Sound", name: "Mute", symbol: "volume_off", locked: true, run: () => Audio.toggleMute() },
         { id: "talk", group: "Sound", name: "Talk while you hold the key", desc: "The microphone is only on while you hold it. Switch it on in Settings, Sound", symbol: "record_voice_over", words: "push to talk microphone walkie", when: () => Config.sound.pushToTalk, run: () => Audio.listen(true), up: () => { if (Config.sound.pushToTalk) Audio.listen(false); } },
-        { id: "equalizer", group: "Sound", name: "Equalizer on or off", symbol: "graphic_eq", words: "bass treble sound effects", run: () => Config.sound.equalizer = !Config.sound.equalizer },
+        { id: "equalizer", group: "Sound", name: "Equalizer on or off", symbol: "graphic_eq", words: "bass treble sound effects", now: () => state(Config.sound.equalizer), run: () => Config.sound.equalizer = !Config.sound.equalizer },
         { id: "micMute", group: "Sound", name: "Mute the microphone", symbol: "mic_off", locked: true, run: () => Audio.toggleMicMute() },
         { id: "repairSound", group: "Sound", name: "Restart the sound", desc: "If there is nothing to hear, or it crackles", symbol: "restart_alt", words: "fix repair broken pipewire audio", run: () => repair("volume_up", "The sound starts again", "systemctl --user restart pipewire.service pipewire-pulse.service wireplumber.service") },
         { id: "nextOutput", group: "Sound", name: "Switch the speakers", desc: "Or headphones: the next ones in the list", symbol: "speaker_group", words: "output device headphones", locked: true, run: () => Audio.nextOutput() },
@@ -221,14 +227,14 @@ Singleton {
         { id: "kbdLightDown", group: "Laptop", name: "Darker keyboard light", symbol: "backlight_low", locked: true, when: () => KeyboardLight.available, run: () => KeyboardLight.decrement() },
         { id: "kbdLightToggle", group: "Laptop", name: "Keyboard light on or off", symbol: "backlight_high_off", locked: true, when: () => KeyboardLight.available, run: () => KeyboardLight.toggle() },
         { id: "keyboard", group: "Laptop", name: "On-screen keyboard", desc: "For a touchscreen", symbol: "keyboard_alt", words: "osk virtual touch tablet", run: () => ScreenKeyboard.toggle() },
-        { id: "tabletMode", group: "Laptop", name: "Tablet mode", desc: "Swipes from the edges of the screen", symbol: "tablet", words: "touch 2-in-1 convertible fold", run: () => Tablet.toggle() },
-        { id: "autoBrightness", group: "Laptop", name: "Automatic brightness on or off", symbol: "brightness_auto", words: "light sensor", when: () => AutoBrightness.available, run: () => Config.power.autoBrightness = !Config.power.autoBrightness },
+        { id: "tabletMode", group: "Laptop", name: "Tablet mode", desc: "Swipes from the edges of the screen", symbol: "tablet", words: "touch 2-in-1 convertible fold", now: () => state(Tablet.on), run: () => Tablet.toggle() },
+        { id: "autoBrightness", group: "Laptop", name: "Automatic brightness on or off", symbol: "brightness_auto", words: "light sensor", now: () => state(Config.power.autoBrightness), when: () => AutoBrightness.available, run: () => Config.power.autoBrightness = !Config.power.autoBrightness },
         { id: "repairWifi", group: "Laptop", name: "Restart Wi-Fi", desc: "If it does not work any more, for example after sleep", symbol: "wifi_protected_setup", words: "fix repair broken network", run: () => repair("wifi", "Wi-Fi starts again", "nmcli radio wifi off; sleep 1; nmcli radio wifi on") },
         { id: "repairBluetooth", group: "Laptop", name: "Restart Bluetooth", desc: "If a device does not connect any more", symbol: "bluetooth_searching", words: "fix repair broken headphones", run: () => repair("bluetooth", "Bluetooth starts again", "bluetoothctl power off; sleep 1; rfkill unblock bluetooth; bluetoothctl power on") },
         { id: "chargeLimit", group: "Laptop", name: "Stop charging early", desc: "At about 80 %, to keep the battery healthy", symbol: "battery_change", when: () => Battery.canLimit, run: () => Battery.setLimit(!Battery.limited) },
-        { id: "touchpad", group: "Laptop", name: "Touchpad on or off", symbol: "touchpad_mouse", words: "trackpad", when: () => Touchpad.available, run: () => Touchpad.toggle() },
+        { id: "touchpad", group: "Laptop", name: "Touchpad on or off", symbol: "touchpad_mouse", words: "trackpad", now: () => state(Touchpad.on), when: () => Touchpad.available, run: () => Touchpad.toggle() },
         { id: "powerButton", hidden: true, run: () => Session.powerButton() },
         { id: "capsLock", hidden: true, locked: true, run: () => KeyboardLayout.capsPressed() },
-        { id: "autoRotate", group: "Laptop", name: "Automatic rotation on or off", symbol: "screen_rotation", locked: true, when: () => ScreenRotation.available, run: () => ScreenRotation.toggleAuto() }
+        { id: "autoRotate", group: "Laptop", name: "Automatic rotation on or off", symbol: "screen_rotation", locked: true, now: () => state(ScreenRotation.auto), when: () => ScreenRotation.available, run: () => ScreenRotation.toggleAuto() }
     ]
 }
